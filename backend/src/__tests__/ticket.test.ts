@@ -100,15 +100,15 @@ describe('Staff QR Ticket Validation (/api/tickets)', () => {
     expect(res.status).toBe(403);
   });
 
-  it('validates an ACTIVE signed QR ticket, marks it USED, and logs VALID', async () => {
+  it('1st scan: checks in an ACTIVE signed QR ticket (ACTIVE -> CHECKED_IN) and logs CHECK_IN', async () => {
     vi.spyOn(prisma.user, 'findUnique').mockResolvedValue(mockStaff);
     const ticket = buildTicketRecord();
 
     vi.spyOn(prisma.ticket, 'findUnique').mockResolvedValue(ticket as any);
     const updateSpy = vi.spyOn(prisma.ticket, 'update').mockResolvedValue({
       ...ticket,
-      status: 'USED',
-      usedAt: new Date(),
+      status: 'CHECKED_IN',
+      checkedInAt: new Date(),
     } as any);
     const logSpy = vi
       .spyOn(prisma.ticketValidation, 'create')
@@ -117,9 +117,9 @@ describe('Staff QR Ticket Validation (/api/tickets)', () => {
         ticketId: TICKET_ID,
         employeeId: STAFF_ID,
         scannedCode: ticket.qrPayload,
-        result: 'VALID',
+        result: 'CHECK_IN',
         stationName: 'Sadat',
-        notes: 'Entry granted',
+        notes: 'Check-in granted (Entry)',
         validatedAt: new Date(),
       } as any);
 
@@ -130,13 +130,60 @@ describe('Staff QR Ticket Validation (/api/tickets)', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.valid).toBe(true);
-    expect(res.body.data.result).toBe('VALID');
+    expect(res.body.data.result).toBe('CHECK_IN');
+    expect(res.body.data.ticket.status).toBe('CHECKED_IN');
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+    expect(logSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          result: 'CHECK_IN',
+          employeeId: STAFF_ID,
+          ticketId: TICKET_ID,
+        }),
+      })
+    );
+  });
+
+  it('2nd scan: checks out a CHECKED_IN ticket (CHECKED_IN -> USED) and logs CHECK_OUT', async () => {
+    vi.spyOn(prisma.user, 'findUnique').mockResolvedValue(mockStaff);
+    const checkedInTicket = buildTicketRecord({
+      status: 'CHECKED_IN',
+      checkedInAt: new Date(Date.now() - 10 * 60 * 1000),
+    });
+
+    vi.spyOn(prisma.ticket, 'findUnique').mockResolvedValue(checkedInTicket as any);
+    const updateSpy = vi.spyOn(prisma.ticket, 'update').mockResolvedValue({
+      ...checkedInTicket,
+      status: 'USED',
+      usedAt: new Date(),
+    } as any);
+    const logSpy = vi
+      .spyOn(prisma.ticketValidation, 'create')
+      .mockResolvedValue({
+        id: 'val-1b',
+        ticketId: TICKET_ID,
+        employeeId: STAFF_ID,
+        scannedCode: checkedInTicket.qrPayload,
+        result: 'CHECK_OUT',
+        stationName: 'Maadi',
+        notes: 'Check-out granted (Exit)',
+        validatedAt: new Date(),
+      } as any);
+
+    const res = await supertest(app)
+      .post('/api/tickets/validate')
+      .set('Authorization', staffAuth)
+      .send({ qrPayload: checkedInTicket.qrPayload, stationName: 'Maadi' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.valid).toBe(true);
+    expect(res.body.data.result).toBe('CHECK_OUT');
     expect(res.body.data.ticket.status).toBe('USED');
     expect(updateSpy).toHaveBeenCalledTimes(1);
     expect(logSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
-          result: 'VALID',
+          result: 'CHECK_OUT',
           employeeId: STAFF_ID,
           ticketId: TICKET_ID,
         }),

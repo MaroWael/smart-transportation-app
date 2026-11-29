@@ -42,7 +42,8 @@ function formatTicketSummary(ticket: any) {
     status: ticket.status,
     issuedAt: ticket.issuedAt,
     expiresAt: ticket.expiresAt,
-    usedAt: ticket.usedAt,
+    checkedInAt: ticket.checkedInAt ?? null,
+    usedAt: ticket.usedAt ?? null,
     booking: {
       id: b.id,
       transportType: b.transportType,
@@ -121,7 +122,7 @@ export async function validateTicket(
     };
   }
 
-  // 3. Reject already-used tickets
+  // 3. Reject already-used tickets (completed both check-in and check-out)
   if (ticket.status === 'USED') {
     const validation = await prisma.ticketValidation.create({
       data: {
@@ -130,13 +131,13 @@ export async function validateTicket(
         scannedCode,
         result: ValidationResult.ALREADY_USED,
         stationName,
-        notes: 'Ticket already used',
+        notes: 'Ticket already used (checked in and checked out)',
       },
     });
     return {
       valid: false,
       result: ValidationResult.ALREADY_USED,
-      message: 'Ticket has already been used.',
+      message: 'Ticket has already been used for check-in and check-out.',
       ticket: formatTicketSummary(ticket),
       validation,
     };
@@ -144,7 +145,7 @@ export async function validateTicket(
 
   // 4. Reject expired tickets (and persist EXPIRED status if still ACTIVE)
   const now = new Date();
-  if (ticket.status === 'EXPIRED' || ticket.expiresAt < now) {
+  if (ticket.status === 'EXPIRED' || (ticket.status === 'ACTIVE' && ticket.expiresAt < now)) {
     const expiredTicket =
       ticket.status === 'ACTIVE'
         ? await prisma.ticket.update({
@@ -194,8 +195,39 @@ export async function validateTicket(
     };
   }
 
-  // 6. Valid ACTIVE ticket -> mark USED and log VALID scan
-  const updatedTicket = await prisma.ticket.update({
+  // 6. 1st Scan: ACTIVE -> CHECKED_IN (Entry granted)
+  if (ticket.status === 'ACTIVE') {
+    const checkedInTicket = await prisma.ticket.update({
+      where: { id: ticket.id },
+      data: {
+        status: 'CHECKED_IN',
+        checkedInAt: now,
+      },
+      include: ticketInclude,
+    });
+
+    const validation = await prisma.ticketValidation.create({
+      data: {
+        ticketId: ticket.id,
+        employeeId,
+        scannedCode,
+        result: ValidationResult.CHECK_IN,
+        stationName,
+        notes: 'Check-in granted (Entry)',
+      },
+    });
+
+    return {
+      valid: true,
+      result: ValidationResult.CHECK_IN,
+      message: 'Check-in successful. Entry granted.',
+      ticket: formatTicketSummary(checkedInTicket),
+      validation,
+    };
+  }
+
+  // 7. 2nd Scan: CHECKED_IN -> USED (Exit granted, trip completed)
+  const checkedOutTicket = await prisma.ticket.update({
     where: { id: ticket.id },
     data: {
       status: 'USED',
@@ -209,17 +241,17 @@ export async function validateTicket(
       ticketId: ticket.id,
       employeeId,
       scannedCode,
-      result: ValidationResult.VALID,
+      result: ValidationResult.CHECK_OUT,
       stationName,
-      notes: 'Entry granted',
+      notes: 'Check-out granted (Exit)',
     },
   });
 
   return {
     valid: true,
-    result: ValidationResult.VALID,
-    message: 'Ticket is valid. Entry granted.',
-    ticket: formatTicketSummary(updatedTicket),
+    result: ValidationResult.CHECK_OUT,
+    message: 'Check-out successful. Exit granted.',
+    ticket: formatTicketSummary(checkedOutTicket),
     validation,
   };
 }

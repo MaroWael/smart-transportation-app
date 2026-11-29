@@ -43,12 +43,15 @@ enum PaymentStatus {
 
 enum TicketStatus {
   ACTIVE
+  CHECKED_IN
   USED
   EXPIRED
   REVOKED
 }
 
 enum ValidationResult {
+  CHECK_IN
+  CHECK_OUT
   VALID
   ALREADY_USED
   EXPIRED
@@ -216,6 +219,7 @@ model Ticket {
   status      TicketStatus       @default(ACTIVE)
   issuedAt    DateTime           @default(now())
   expiresAt   DateTime
+  checkedInAt DateTime?
   usedAt      DateTime?
 
   booking     Booking            @relation(fields: [bookingId], references: [id], onDelete: Cascade)

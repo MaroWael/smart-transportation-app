@@ -118,7 +118,9 @@ export default function HomeScreen() {
 
   // Dedicated Station Employee Dashboard (no passenger booking/my-tickets clutter)
   if (isStaffOnly) {
-    const validCount = recentScans.filter((s) => s.result === 'VALID').length;
+    const isValidScan = (res: string) =>
+      res === 'CHECK_IN' || res === 'CHECK_OUT' || res === 'VALID';
+    const validCount = recentScans.filter((s) => isValidScan(s.result)).length;
     const rejectedCount = recentScans.length - validCount;
 
     return (
@@ -308,17 +310,22 @@ export default function HomeScreen() {
           ) : (
             <View style={styles.recentList}>
               {recentScans.slice(0, 5).map((scan) => {
-                const isValid = scan.result === 'VALID';
-                const iconBg = isValid
-                  ? '#DCFCE7'
-                  : scan.result === 'ALREADY_USED'
-                    ? '#FEF3C7'
-                    : '#FEE2E2';
-                const iconColor = isValid
-                  ? '#16A34A'
-                  : scan.result === 'ALREADY_USED'
-                    ? '#D97706'
-                    : '#DC2626';
+                const isCheckIn = scan.result === 'CHECK_IN';
+                const isValid = isValidScan(scan.result);
+                const iconBg = isCheckIn
+                  ? '#DBEAFE'
+                  : isValid
+                    ? '#DCFCE7'
+                    : scan.result === 'ALREADY_USED'
+                      ? '#FEF3C7'
+                      : '#FEE2E2';
+                const iconColor = isCheckIn
+                  ? '#0B4F8A'
+                  : isValid
+                    ? '#16A34A'
+                    : scan.result === 'ALREADY_USED'
+                      ? '#D97706'
+                      : '#DC2626';
                 return (
                   <Card
                     key={scan.id}
@@ -604,7 +611,9 @@ export default function HomeScreen() {
           <View style={styles.recentList}>
             {recentBookings.map((b) => {
               const isActive =
-                b.status === 'CONFIRMED' && b.ticket?.status === 'ACTIVE';
+                b.status === 'CONFIRMED' &&
+                (b.ticket?.status === 'ACTIVE' ||
+                  b.ticket?.status === 'CHECKED_IN');
               return (
                 <Card
                   key={b.id}
@@ -645,7 +654,13 @@ export default function HomeScreen() {
                   </View>
 
                   <Badge
-                    label={isActive ? 'QR Ready' : b.ticket?.status ?? b.status}
+                    label={
+                      b.ticket?.status === 'CHECKED_IN'
+                        ? 'Checked In'
+                        : isActive
+                          ? 'QR Ready'
+                          : (b.ticket?.status ?? b.status)
+                    }
                     variant={isActive ? 'accent' : 'neutral'}
                     size="sm"
                   />

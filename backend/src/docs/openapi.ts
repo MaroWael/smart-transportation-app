@@ -745,7 +745,7 @@ export const openapi = {
         tags: ["Tickets"],
         summary: "Validate a passenger QR ticket or manual ticket code (Station Staff / Admin)",
         description:
-          "Verifies the HMAC-SHA256 QR signature (or looks up by ticketCode), marks valid ACTIVE tickets as USED to prevent reuse, and logs every validation attempt.",
+          "Verifies the HMAC-SHA256 QR signature (or looks up by ticketCode). 1st scan transitions ACTIVE -> CHECKED_IN (entry), 2nd scan transitions CHECKED_IN -> USED (exit), and 3rd+ scans return ALREADY_USED.",
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
@@ -763,7 +763,7 @@ export const openapi = {
           },
         },
         responses: {
-          "200": { description: "Validation outcome (VALID, ALREADY_USED, EXPIRED, INVALID)" },
+          "200": { description: "Validation outcome (CHECK_IN, CHECK_OUT, ALREADY_USED, EXPIRED, INVALID)" },
           "400": { description: "Missing qrPayload and ticketCode" },
           "401": { description: "Unauthorized" },
           "403": { description: "Forbidden (requires STATION_EMPLOYEE or ADMIN role)" },

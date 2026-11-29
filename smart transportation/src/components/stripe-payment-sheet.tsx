@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -109,9 +110,12 @@ export function StripePaymentSheet({
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [androidKeyboardHeight, setAndroidKeyboardHeight] = useState(0);
+  const [containerHeight, setContainerHeight] = useState(0);
+  const { height: windowHeight } = useWindowDimensions();
 
-  // Android Modals often ignore softwareKeyboardLayoutMode="resize";
-  // tracking keyboard height lifts the entire bottom sheet cleanly above the keyboard.
+  // Android Modals resize automatically on some builds (Expo Go) but not on others
+  // (Android 15 edge-to-edge APK). Measure containerHeight vs windowHeight so we ONLY
+  // apply paddingBottom when Android hasn't already shrunk the Modal window.
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
@@ -125,6 +129,14 @@ export function StripePaymentSheet({
       hideSub.remove();
     };
   }, []);
+
+  const androidAlreadyResized =
+    containerHeight > 0 &&
+    windowHeight - containerHeight >= Math.max(80, androidKeyboardHeight - 60);
+  const effectiveAndroidPadding =
+    Platform.OS === 'android' && androidKeyboardHeight > 0 && !androidAlreadyResized
+      ? androidKeyboardHeight
+      : 0;
 
   // Reset inline cancel confirmation whenever sheet opens/closes
   useEffect(() => {
@@ -230,10 +242,11 @@ export function StripePaymentSheet({
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        onLayout={(e) => setContainerHeight(e.nativeEvent.layout.height)}
         style={[
           styles.overlay,
-          Platform.OS === 'android' && androidKeyboardHeight > 0
-            ? { paddingBottom: androidKeyboardHeight }
+          effectiveAndroidPadding > 0
+            ? { paddingBottom: effectiveAndroidPadding }
             : null,
         ]}
       >

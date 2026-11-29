@@ -148,6 +148,22 @@ export default function StaffScannerScreen() {
 
   const getResultVisuals = (result: ValidationResultType) => {
     switch (result) {
+      case 'CHECK_IN':
+        return {
+          icon: 'enter-outline' as const,
+          color: '#0B4F8A',
+          bg: '#DBEAFE',
+          title: 'Checked In · Entry Granted',
+          badgeVariant: 'accent' as const,
+        };
+      case 'CHECK_OUT':
+        return {
+          icon: 'checkmark-done-circle' as const,
+          color: '#16A34A',
+          bg: '#DCFCE7',
+          title: 'Checked Out · Exit Granted',
+          badgeVariant: 'success' as const,
+        };
       case 'VALID':
         return {
           icon: 'checkmark-circle' as const,
@@ -554,9 +570,17 @@ export default function StaffScannerScreen() {
                       {lastResult.ticket.booking.currency}
                     </Text>
                   </View>
+                  {lastResult.ticket.checkedInAt ? (
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Checked In</Text>
+                      <Text style={styles.detailValue}>
+                        {new Date(lastResult.ticket.checkedInAt).toLocaleTimeString()}
+                      </Text>
+                    </View>
+                  ) : null}
                   {lastResult.ticket.usedAt ? (
                     <View style={styles.detailRow}>
-                      <Text style={styles.detailLabel}>Used At</Text>
+                      <Text style={styles.detailLabel}>Checked Out</Text>
                       <Text style={styles.detailValue}>
                         {new Date(lastResult.ticket.usedAt).toLocaleTimeString()}
                       </Text>

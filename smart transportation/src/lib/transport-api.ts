@@ -147,7 +147,7 @@ export type CalculateJourneyPayload =
 
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'FAILED';
 export type PaymentStatus = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
-export type TicketStatus = 'ACTIVE' | 'USED' | 'EXPIRED' | 'REVOKED';
+export type TicketStatus = 'ACTIVE' | 'CHECKED_IN' | 'USED' | 'EXPIRED' | 'REVOKED';
 export type TestPaymentOutcome = 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
 
 export type StripeTestCardToken =
@@ -175,6 +175,7 @@ export interface BookingTicketItem {
   status: TicketStatus;
   issuedAt: string;
   expiresAt: string;
+  checkedInAt?: string | null;
   usedAt: string | null;
 }
 
@@ -767,14 +768,21 @@ export function useBusRoute(id: string | undefined) {
 // Staff Ticket Validation API (O8)
 // ---------------------------------------------------------------------------
 
-export type ValidationResultType = 'VALID' | 'ALREADY_USED' | 'EXPIRED' | 'INVALID';
+export type ValidationResultType =
+  | 'CHECK_IN'
+  | 'CHECK_OUT'
+  | 'VALID'
+  | 'ALREADY_USED'
+  | 'EXPIRED'
+  | 'INVALID';
 
 export type ValidatedTicketSummary = {
   id: string;
   ticketCode: string;
-  status: 'ACTIVE' | 'USED' | 'EXPIRED' | 'REVOKED';
+  status: 'ACTIVE' | 'CHECKED_IN' | 'USED' | 'EXPIRED' | 'REVOKED';
   issuedAt: string;
   expiresAt: string;
+  checkedInAt: string | null;
   usedAt: string | null;
   booking: {
     id: string;

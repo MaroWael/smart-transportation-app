@@ -65,7 +65,8 @@ async function formatBooking(record: any, includeQrImage = true) {
       status: isExpired ? 'EXPIRED' : record.ticket.status,
       issuedAt: record.ticket.issuedAt,
       expiresAt: record.ticket.expiresAt,
-      usedAt: record.ticket.usedAt,
+      checkedInAt: record.ticket.checkedInAt ?? null,
+      usedAt: record.ticket.usedAt ?? null,
     };
   }
 

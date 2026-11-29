@@ -70,19 +70,17 @@ export default function MyTicketsScreen() {
     await loadBookings();
   };
 
+  const isActiveTicket = (b: BookingRecord) =>
+    b.status === 'CONFIRMED' &&
+    (b.ticket?.status === 'ACTIVE' || b.ticket?.status === 'CHECKED_IN');
+
   const activeBookings = useMemo(
-    () =>
-      bookings.filter(
-        (b) => b.status === 'CONFIRMED' && b.ticket?.status === 'ACTIVE'
-      ),
+    () => bookings.filter(isActiveTicket),
     [bookings]
   );
 
   const historyBookings = useMemo(
-    () =>
-      bookings.filter(
-        (b) => !(b.status === 'CONFIRMED' && b.ticket?.status === 'ACTIVE')
-      ),
+    () => bookings.filter((b) => !isActiveTicket(b)),
     [bookings]
   );
 
@@ -91,6 +89,7 @@ export default function MyTicketsScreen() {
 
   const getStatusLabel = (b: BookingRecord) => {
     if (b.status === 'CONFIRMED' && b.ticket) {
+      if (b.ticket.status === 'CHECKED_IN') return 'Checked In';
       if (b.ticket.status === 'ACTIVE') return 'QR Ready';
       if (b.ticket.status === 'USED') return t('tickets.ticketUsed');
       return t('tickets.ticketExpired');
