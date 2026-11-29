@@ -27,6 +27,55 @@ import {
   TicketValidationLogItem,
 } from '@/lib/transport-api';
 
+/**
+ * Lightweight 60fps spring-press wrapper for tactile card taps on Home.
+ */
+function SpringPressable({
+  children,
+  onPress,
+  style,
+  accessibilityLabel,
+}: {
+  children: React.ReactNode;
+  onPress: () => void;
+  style?: any;
+  accessibilityLabel?: string;
+}) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () => {
+    Animated.spring(scale, {
+      toValue: 0.965,
+      tension: 280,
+      friction: 18,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scale, {
+      toValue: 1,
+      tension: 240,
+      friction: 15,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  return (
+    <Animated.View style={[style, { transform: [{ scale }] }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+      >
+        {children}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 export default function HomeScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -57,6 +106,12 @@ export default function HomeScreen() {
   const dotWave2 = useRef(new Animated.Value(0)).current;
   const dotWave3 = useRef(new Animated.Value(0)).current;
   const arrowNudge = useRef(new Animated.Value(0)).current;
+
+  // Choreographed staggered section entrance (Header -> Hero -> Grid -> Recent)
+  const enterHeader = useRef(new Animated.Value(0)).current;
+  const enterHero = useRef(new Animated.Value(0)).current;
+  const enterGrid = useRef(new Animated.Value(0)).current;
+  const enterRecent = useRef(new Animated.Value(0)).current;
 
   // Catchy typewriter animation for Hero CTA ("Plan a Journey" / "Book Metro Pass" / "Ride Ring Road BRT")
   const CTA_PHRASES = useRef([
@@ -221,13 +276,45 @@ export default function HomeScreen() {
 
   useEffect(() => {
     if (!isInitialLoading) {
+      enterHeader.setValue(0);
+      enterHero.setValue(0);
+      enterGrid.setValue(0);
+      enterRecent.setValue(0);
+
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 280,
+        duration: 220,
         useNativeDriver: true,
       }).start();
+
+      Animated.stagger(75, [
+        Animated.spring(enterHeader, {
+          toValue: 1,
+          tension: 75,
+          friction: 12,
+          useNativeDriver: true,
+        }),
+        Animated.spring(enterHero, {
+          toValue: 1,
+          tension: 72,
+          friction: 11,
+          useNativeDriver: true,
+        }),
+        Animated.spring(enterGrid, {
+          toValue: 1,
+          tension: 72,
+          friction: 11,
+          useNativeDriver: true,
+        }),
+        Animated.spring(enterRecent, {
+          toValue: 1,
+          tension: 72,
+          friction: 11,
+          useNativeDriver: true,
+        }),
+      ]).start();
     }
-  }, [isInitialLoading, fadeAnim]);
+  }, [isInitialLoading, fadeAnim, enterHeader, enterHero, enterGrid, enterRecent]);
 
   useFocusEffect(
     useCallback(() => {
@@ -552,11 +639,23 @@ export default function HomeScreen() {
     );
   }
 
+  const sectionAnimStyle = (anim: Animated.Value) => ({
+    opacity: anim,
+    transform: [
+      {
+        translateY: anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [14, 0],
+        }),
+      },
+    ],
+  });
+
   return (
     <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
     <Screen scrollable={false}>
       {/* Top Bar: User Greeting + Avatar */}
-      <View style={styles.topHeader}>
+      <Animated.View style={[styles.topHeader, sectionAnimStyle(enterHeader)]}>
         <View style={styles.greetingContainer}>
           <Text style={[styles.greetingTitle, { color: theme.textPrimary }]}>
             {greeting}
@@ -571,7 +670,7 @@ export default function HomeScreen() {
         >
           <Avatar name={user?.fullName ?? user?.email ?? ''} size={44} />
         </Pressable>
-      </View>
+      </Animated.View>
 
       {/* Admin QR Scanner shortcut (ADMIN can access both passenger & staff flows) */}
       {isStaffOrAdmin ? (
@@ -612,17 +711,12 @@ export default function HomeScreen() {
       ) : null}
 
       {/* Branded Hero "Where to?" Card */}
-      <View style={styles.searchSection}>
-        <Pressable
-          accessibilityRole="button"
+      <Animated.View style={[styles.searchSection, sectionAnimStyle(enterHero)]}>
+        <SpringPressable
           accessibilityLabel={t('home.whereTo')}
           onPress={() => router.push('/journey' as any)}
-          style={({ pressed }) => [
-            styles.heroCard,
-            { backgroundColor: theme.primary },
-            pressed && { opacity: 0.94 },
-          ]}
         >
+          <View style={[styles.heroCard, { backgroundColor: theme.primary }]}>
           <View style={styles.heroTopRow}>
             <Text style={styles.heroEyebrow}>CAIRO SMART TRANSIT</Text>
             <View style={styles.heroLineDots}>
@@ -682,21 +776,25 @@ export default function HomeScreen() {
               <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
             </Animated.View>
           </View>
-        </Pressable>
-      </View>
+          </View>
+        </SpringPressable>
+      </Animated.View>
 
       {/* Clean 2x2 Quick Actions Grid */}
-      <View style={styles.section}>
+      <Animated.View style={[styles.section, sectionAnimStyle(enterGrid)]}>
         <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
           {t('home.quickActions')}
         </Text>
         <View style={styles.gridWrap}>
           <View style={styles.gridRow}>
-            <Card
-              variant="default"
+            <SpringPressable
               onPress={() => router.push('/metro' as any)}
               accessibilityLabel={t('home.metroLines')}
               style={styles.gridCard}
+            >
+            <Card
+              variant="default"
+              style={styles.gridCardInner}
               contentStyle={styles.gridCardContent}
             >
               <View style={[styles.gridIconWrap, { backgroundColor: '#DBEAFE' }]}>
@@ -717,12 +815,16 @@ export default function HomeScreen() {
                 </Text>
               </View>
             </Card>
+            </SpringPressable>
 
-            <Card
-              variant="default"
+            <SpringPressable
               onPress={() => router.push('/bus' as any)}
               accessibilityLabel={t('home.buses')}
               style={styles.gridCard}
+            >
+            <Card
+              variant="default"
+              style={styles.gridCardInner}
               contentStyle={styles.gridCardContent}
             >
               <View style={[styles.gridIconWrap, { backgroundColor: '#E0E7FF' }]}>
@@ -743,14 +845,18 @@ export default function HomeScreen() {
                 </Text>
               </View>
             </Card>
+            </SpringPressable>
           </View>
 
           <View style={styles.gridRow}>
-            <Card
-              variant="default"
+            <SpringPressable
               onPress={() => router.push('/map' as any)}
               accessibilityLabel="Live Map"
               style={styles.gridCard}
+            >
+            <Card
+              variant="default"
+              style={styles.gridCardInner}
               contentStyle={styles.gridCardContent}
             >
               <View style={[styles.gridIconWrap, { backgroundColor: '#DCFCE7' }]}>
@@ -779,12 +885,16 @@ export default function HomeScreen() {
                 </Text>
               </View>
             </Card>
+            </SpringPressable>
 
-            <Card
-              variant="default"
+            <SpringPressable
               onPress={() => router.push('/tickets' as any)}
               accessibilityLabel={t('home.myTickets')}
               style={styles.gridCard}
+            >
+            <Card
+              variant="default"
+              style={styles.gridCardInner}
               contentStyle={styles.gridCardContent}
             >
               <View style={[styles.gridIconWrap, { backgroundColor: '#FEF3C7' }]}>
@@ -805,12 +915,13 @@ export default function HomeScreen() {
                 </Text>
               </View>
             </Card>
+            </SpringPressable>
           </View>
         </View>
-      </View>
+      </Animated.View>
 
       {/* Live Recent Journeys & Active Tickets */}
-      <View style={styles.section}>
+      <Animated.View style={[styles.section, sectionAnimStyle(enterRecent)]}>
         <View style={styles.sectionHeaderRow}>
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
             {t('home.recentJourneys')}
@@ -906,7 +1017,7 @@ export default function HomeScreen() {
             })}
           </View>
         )}
-      </View>
+      </Animated.View>
     </Screen>
     </Animated.View>
   );
@@ -1086,6 +1197,9 @@ const styles = StyleSheet.create({
   },
   gridCard: {
     flex: 1,
+  },
+  gridCardInner: {
+    width: '100%',
   },
   gridCardContent: {
     flexDirection: 'row',
