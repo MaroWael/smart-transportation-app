@@ -158,72 +158,40 @@ interface BusRouteData {
 
 const busRoutes: BusRouteData[] = [
   {
-    code: 'BUS-101',
-    nameEn: 'Tahrir - Nasr City - New Cairo',
+    code: 'BRT-1',
+    nameEn: 'Ring Road BRT Phase 1 (Alexandria Agric. Rd - Police Academy)',
     stops: [
-      { nameEn: 'Abdel Moneim Riad Terminal', lat: 30.0485, lng: 31.2335 },
-      { nameEn: 'Tahrir Square Stop', lat: 30.0444, lng: 31.2357 },
-      { nameEn: 'Ramses Railway Stop', lat: 30.0630, lng: 31.2485 },
-      { nameEn: 'Abbassiya Square Stop', lat: 30.0682, lng: 31.2829 },
-      { nameEn: 'Cairo Stadium West', lat: 30.0715, lng: 31.3150 },
-      { nameEn: 'Abbas El-Akkad', lat: 30.0570, lng: 31.3415 },
-      { nameEn: 'Makram Ebeid Intersection', lat: 30.0535, lng: 31.3480 },
-      { nameEn: 'New Cairo AUC Terminal', lat: 30.0195, lng: 31.4990 },
+      { nameEn: 'Alexandria Agricultural Road', lat: 30.1408, lng: 31.2398 },
+      { nameEn: 'El-Sharqawya (Col. Ahmed Abdel Rahim)', lat: 30.1455, lng: 31.2602 },
+      { nameEn: 'Shubra - Banha', lat: 30.1482, lng: 31.2755 },
+      { nameEn: 'Bahtim', lat: 30.1476, lng: 31.2925 },
+      { nameEn: 'Mostorod', lat: 30.1458, lng: 31.3105 },
+      { nameEn: 'El-Khosous', lat: 30.1505, lng: 31.3260 },
+      { nameEn: 'El-Marg (Metro L1)', lat: 30.1545, lng: 31.3410 },
+      { nameEn: 'El-Qalag', lat: 30.1560, lng: 31.3635 },
+      { nameEn: 'Zakat Foundation', lat: 30.1538, lng: 31.3840 },
+      { nameEn: 'General Ibrahim El-Oraby', lat: 30.1512, lng: 31.3995 },
+      { nameEn: 'El-Salam', lat: 30.1490, lng: 31.4105 },
+      { nameEn: 'Adly Mansour (Metro L3 & LRT)', lat: 30.1472, lng: 31.4206 },
+      { nameEn: 'Suez Road', lat: 30.0885, lng: 31.4265 },
+      { nameEn: 'Police Academy', lat: 30.0435, lng: 31.4190 },
     ],
   },
   {
-    code: 'BUS-102',
-    nameEn: 'Giza Square - Dokki - Heliopolis',
+    code: 'BRT-2',
+    nameEn: 'Ring Road BRT Phase 2 (Police Academy - Maadi - GEM)',
     stops: [
-      { nameEn: 'Giza Square Bus Stand', lat: 30.0106, lng: 31.2069 },
-      { nameEn: 'Cairo University Gate', lat: 30.0260, lng: 31.2090 },
-      { nameEn: 'Dokki Square Stop', lat: 30.0384, lng: 31.2119 },
-      { nameEn: 'Cairo Opera Stop', lat: 30.0421, lng: 31.2255 },
-      { nameEn: 'Ramses Station North', lat: 30.0614, lng: 31.2464 },
-      { nameEn: 'Roxy Heliopolis', lat: 30.0930, lng: 31.3175 },
-      { nameEn: 'El-Korba Heritage Stop', lat: 30.0905, lng: 31.3250 },
-      { nameEn: 'Triumph Square Terminal', lat: 30.0965, lng: 31.3380 },
-    ],
-  },
-  {
-    code: 'BUS-103',
-    nameEn: 'Maadi Grand Mall - Sayeda Zeinab - Ramses',
-    stops: [
-      { nameEn: 'Degla Maadi Hub', lat: 29.9620, lng: 31.2790 },
-      { nameEn: 'Maadi Grand Mall Terminal', lat: 29.9695, lng: 31.2820 },
-      { nameEn: 'Zahraa El-Maadi Stop', lat: 29.9740, lng: 31.2910 },
-      { nameEn: 'Dar El-Salam Bridge', lat: 29.9870, lng: 31.2420 },
-      { nameEn: 'Al-Sayeda Zeinab Mosque', lat: 30.0298, lng: 31.2360 },
-      { nameEn: 'Lazoghly Square', lat: 30.0410, lng: 31.2390 },
-      { nameEn: 'Tahrir Mugamma Stop', lat: 30.0435, lng: 31.2345 },
-      { nameEn: 'Ramses Interchange Stop', lat: 30.0620, lng: 31.2470 },
-    ],
-  },
-  {
-    code: 'BUS-104',
-    nameEn: 'Shubra - Zamalek - Mohandessin',
-    stops: [
-      { nameEn: 'Shubra El-Kheima Terminal', lat: 30.1226, lng: 31.2444 },
-      { nameEn: 'Rod El-Farag Central', lat: 30.0809, lng: 31.2456 },
-      { nameEn: 'Kit Kat Square Bus Stop', lat: 30.0635, lng: 31.2132 },
-      { nameEn: 'Zamalek 26th July', lat: 30.0600, lng: 31.2200 },
-      { nameEn: 'Sphinx Square Mohandessin', lat: 30.0575, lng: 31.2055 },
-      { nameEn: 'Lebanon Square Terminal', lat: 30.0540, lng: 31.1980 },
-      { nameEn: 'Mustafa Mahmoud Square', lat: 30.0480, lng: 31.2010 },
-    ],
-  },
-  {
-    code: 'BUS-105',
-    nameEn: 'Ring Road Express (Helwan - Maadi - 5th Settlement)',
-    stops: [
-      { nameEn: 'Helwan Metro Bus Terminal', lat: 29.8490, lng: 31.3340 },
-      { nameEn: 'Wadi Hof Bridge Stop', lat: 29.8800, lng: 31.3130 },
-      { nameEn: 'Autostrad Maadi Stop', lat: 29.9710, lng: 31.2850 },
-      { nameEn: 'Carrefour Maadi Interchange', lat: 29.9850, lng: 31.3050 },
-      { nameEn: 'Ring Road New Maadi', lat: 29.9980, lng: 31.3250 },
-      { nameEn: 'Police Academy Junction', lat: 30.0270, lng: 31.4420 },
-      { nameEn: 'Downtown Katameya Mall', lat: 30.0150, lng: 31.4280 },
-      { nameEn: '90th Street North Terminal', lat: 30.0250, lng: 31.4850 },
+      { nameEn: 'Police Academy', lat: 30.0435, lng: 31.4190 },
+      { nameEn: 'New Cairo (90th Street)', lat: 30.0250, lng: 31.4100 },
+      { nameEn: 'Katameya', lat: 29.9975, lng: 31.3830 },
+      { nameEn: 'Carrefour Maadi', lat: 29.9830, lng: 31.3170 },
+      { nameEn: 'Autostrad Maadi', lat: 29.9795, lng: 31.2910 },
+      { nameEn: 'Dar El-Salam (Ring Road)', lat: 29.9845, lng: 31.2420 },
+      { nameEn: 'El-Moneib (Metro L2)', lat: 29.9813, lng: 31.2053 },
+      { nameEn: 'El-Mariouteya', lat: 29.9885, lng: 31.1640 },
+      { nameEn: 'El-Haram', lat: 29.9985, lng: 31.1480 },
+      { nameEn: 'El-Remaya Square', lat: 29.9955, lng: 31.1245 },
+      { nameEn: 'Grand Egyptian Museum (GEM)', lat: 29.9942, lng: 31.1194 },
     ],
   },
 ];
@@ -375,19 +343,20 @@ async function main(): Promise<void> {
     { transportType: 'METRO', minStops: 10, maxStops: 16, price: 12, currency: 'EGP' },
     { transportType: 'METRO', minStops: 17, maxStops: 23, price: 15, currency: 'EGP' },
     { transportType: 'METRO', minStops: 24, maxStops: 100, price: 20, currency: 'EGP' },
-    // Bus base fare rule (actual bus fare is distance-based: base + 1.5 EGP/km)
-    { transportType: 'BUS', minStops: 1, maxStops: 100, price: 8, currency: 'EGP' },
+    // Official Egyptian Ring Road BRT 3-tier pricing (5 / 10 / 15 EGP)
+    { transportType: 'BUS', minStops: 1, maxStops: 4, price: 5, currency: 'EGP' },
+    { transportType: 'BUS', minStops: 5, maxStops: 9, price: 10, currency: 'EGP' },
+    { transportType: 'BUS', minStops: 10, maxStops: 100, price: 15, currency: 'EGP' },
   ];
 
-  // Remove deprecated old Bus stop-tier rows so only the unified BUS base rule remains active
-  await prisma.fareRule.deleteMany({
+  // Deactivate legacy single 1-100 BUS base rule (keep row if referenced by past bookings)
+  await prisma.fareRule.updateMany({
     where: {
       transportType: 'BUS',
-      NOT: {
-        minStops: 1,
-        maxStops: 100,
-      },
+      minStops: 1,
+      maxStops: 100,
     },
+    data: { isActive: false },
   });
 
   for (const rule of fareRulesConfig) {

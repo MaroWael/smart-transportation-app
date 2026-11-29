@@ -210,11 +210,11 @@ describe('POST /api/journeys/calculate', () => {
     expect(res.body.data.fare.amount).toBe(10);
   });
 
-  it('calculates bus journey distance-based fare in reverse direction along a bus route', async () => {
+  it('calculates Egyptian BRT station-tier fare in reverse direction along a BRT route', async () => {
     vi.spyOn(prisma.busRoute, 'findUnique').mockResolvedValue({
       id: BUS_ROUTE_ID,
-      code: 'BUS-101',
-      nameEn: 'Tahrir - New Cairo',
+      code: 'BRT-1',
+      nameEn: 'Ring Road BRT Phase 1',
       routeStops: [
         { stopId: STOP_A, order: 1, stop: { id: STOP_A, nameEn: 'Stop A', lat: 30.0, lng: 31.2 } },
         { stopId: STOP_B, order: 2, stop: { id: STOP_B, nameEn: 'Stop B', lat: 30.02, lng: 31.22 } },
@@ -222,11 +222,11 @@ describe('POST /api/journeys/calculate', () => {
       ],
     } as any);
     vi.spyOn(prisma.fareRule, 'findFirst').mockResolvedValue({
-      id: 'fare-bus-1',
+      id: 'fare-brt-1',
       transportType: 'BUS',
       minStops: 1,
-      maxStops: 100,
-      price: 8,
+      maxStops: 4,
+      price: 5,
       currency: 'EGP',
       isActive: true,
       createdAt: new Date(),
@@ -246,8 +246,8 @@ describe('POST /api/journeys/calculate', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.stopCount).toBe(3);
     expect(res.body.data.distanceKm).toBeGreaterThan(0);
-    expect(res.body.data.fare.pricingModel).toBe('DISTANCE_BASED');
-    expect(res.body.data.fare.amount).toBeGreaterThanOrEqual(10);
+    expect(res.body.data.fare.pricingModel).toBe('STATION_TIERS');
+    expect(res.body.data.fare.amount).toBe(5);
     expect(res.body.data.path.map((s: any) => s.nameEn)).toEqual([
       'Stop C',
       'Stop B',

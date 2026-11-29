@@ -593,7 +593,7 @@ export default function HomeScreen() {
                   numberOfLines={1}
                   style={[styles.gridSub, { color: theme.textSecondary }]}
                 >
-                  Cairo routes
+                  Ring Road BRT
                 </Text>
               </View>
             </Card>

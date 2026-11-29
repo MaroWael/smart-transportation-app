@@ -70,7 +70,12 @@ if (!isExpoGo && Platform.OS !== 'web') {
   }
 }
 
-type LayerMode = 'ALL' | 'METRO' | 'TRAFFIC';
+type LayerMode = 'ALL' | 'METRO' | 'BRT' | 'TRAFFIC';
+
+const BRT_COLORS: Record<string, string> = {
+  'BRT-1': '#7C3AED', // Phase 1 Electric Purple
+  'BRT-2': '#A855F7', // Phase 2 Royal Violet
+};
 
 const TRAFFIC_COLORS: Record<
   CongestionLevel,
@@ -124,7 +129,8 @@ function buildGeoJsonData(
   metroLines: MetroLineDetail[],
   busRoutes: BusRouteDetail[],
   segments: TrafficSegmentItem[],
-  selectedMetroLine: number | null
+  selectedMetroLine: number | null,
+  selectedBrtCode: string | null
 ) {
   const metroLineFeatures: any[] = [];
   const metroStationFeatures: any[] = [];
@@ -190,8 +196,42 @@ function buildGeoJsonData(
   }
 
   const busRouteMap = new Map<string, BusRouteDetail>();
+  const brtLineFeatures: any[] = [];
+  const brtStationFeatures: any[] = [];
+
   for (const r of busRoutes) {
     busRouteMap.set(r.id, r);
+    // Only render active BRT routes (or all if no BRT exists)
+    if (!r.code.startsWith('BRT-')) continue;
+    if (selectedBrtCode && r.code !== selectedBrtCode) continue;
+
+    const color = BRT_COLORS[r.code] ?? '#7C3AED';
+    const sortedStops = [...(r.stops ?? [])].sort((a, b) => a.order - b.order);
+    if (sortedStops.length >= 2) {
+      const rawCoords: Array<[number, number]> = sortedStops.map((s) => [
+        s.lng,
+        s.lat,
+      ]);
+      brtLineFeatures.push({
+        type: 'Feature',
+        properties: { code: r.code, name: r.nameEn, color },
+        geometry: {
+          type: 'LineString',
+          coordinates: smoothLineCoords(rawCoords, 5),
+        },
+      });
+    }
+    for (const st of sortedStops) {
+      brtStationFeatures.push({
+        type: 'Feature',
+        properties: {
+          name: st.nameEn,
+          routeCode: r.code,
+          color,
+        },
+        geometry: { type: 'Point', coordinates: [st.lng, st.lat] },
+      });
+    }
   }
 
   const trafficFeatures: any[] = [];
@@ -260,6 +300,11 @@ function buildGeoJsonData(
       type: 'FeatureCollection',
       features: metroStationFeatures,
     },
+    brtLinesGeoJson: { type: 'FeatureCollection', features: brtLineFeatures },
+    brtStationsGeoJson: {
+      type: 'FeatureCollection',
+      features: brtStationFeatures,
+    },
     trafficGeoJson: { type: 'FeatureCollection', features: trafficFeatures },
     trafficNodesGeoJson: {
       type: 'FeatureCollection',
@@ -271,19 +316,25 @@ function buildGeoJsonData(
 function buildMapLibreWebViewHtml(
   metroLinesGeoJson: any,
   metroStationsGeoJson: any,
+  brtLinesGeoJson: any,
+  brtStationsGeoJson: any,
   trafficGeoJson: any,
   trafficNodesGeoJson: any,
   showMetro: boolean,
+  showBrt: boolean,
   showTraffic: boolean
 ): string {
   const payload = JSON.stringify({
     metroLinesGeoJson,
     metroStationsGeoJson,
+    brtLinesGeoJson,
+    brtStationsGeoJson,
     trafficGeoJson,
     trafficNodesGeoJson,
     showMetro,
+    showBrt,
     showTraffic,
-    isCombined: showMetro && showTraffic,
+    isCombined: (showMetro || showBrt) && showTraffic,
   });
 
   return `<!DOCTYPE html>
@@ -338,7 +389,9 @@ function buildMapLibreWebViewHtml(
       if (data.showTraffic) {
         map.addSource('traffic', { type: 'geojson', data: data.trafficGeoJson });
         map.addSource('traffic-nodes', { type: 'geojson', data: data.trafficNodesGeoJson });
-        // Soft glow halo; subtler when combined with Metro so the map stays clean and uncluttered
+        // When both BRT & Traffic are visible ('All' view), render Traffic as a wider
+        // glowing band underneath the thin purple BRT centerline so both remain 100% visible!
+        const brtOverlap = data.showBrt && data.showTraffic;
         map.addLayer({
           id: 'traffic-glow',
           type: 'line',
@@ -346,8 +399,8 @@ function buildMapLibreWebViewHtml(
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': data.isCombined ? 8 : 11,
-            'line-opacity': data.isCombined ? 0.14 : 0.24,
+            'line-width': brtOverlap ? 14 : 11,
+            'line-opacity': brtOverlap ? 0.28 : 0.22,
             'line-blur': 4
           }
         });
@@ -358,8 +411,8 @@ function buildMapLibreWebViewHtml(
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': data.isCombined ? 2.6 : 3.8,
-            'line-opacity': data.isCombined ? 0.55 : 0.9
+            'line-width': brtOverlap ? 8.5 : 4.2,
+            'line-opacity': brtOverlap ? 0.72 : 0.9
           }
         });
         map.addLayer({
@@ -378,7 +431,6 @@ function buildMapLibreWebViewHtml(
         function animateTrafficPulse(now) {
           const elapsed = (now - pulseStart) % 1800;
           const phase = elapsed < 900 ? elapsed / 900 : (1800 - elapsed) / 900;
-          // Smooth ease-in-out curve
           const eased = phase * phase * (3 - 2 * phase);
           const lineOpacity = (data.isCombined ? 0.3 : 0.35) + eased * (data.isCombined ? 0.48 : 0.6);
           const glowOpacity = 0.08 + eased * 0.16;
@@ -389,15 +441,6 @@ function buildMapLibreWebViewHtml(
           requestAnimationFrame(animateTrafficPulse);
         }
         requestAnimationFrame(animateTrafficPulse);
-        const openTrafficPopup = (e) => {
-          const p = e.features[0].properties;
-          new maplibregl.Popup({ closeButton: false })
-            .setLngLat(e.lngLat)
-            .setHTML('<b>' + p.routeCode + ' · ' + p.level + '</b><br/>' + p.name + '<br/>' + p.speed + ' km/h · +' + p.delay + ' min')
-            .addTo(map);
-        };
-        map.on('click', 'traffic-lines', openTrafficPopup);
-        map.on('click', 'traffic-nodes-layer', openTrafficPopup);
       }
 
       if (data.showMetro) {
@@ -422,7 +465,6 @@ function buildMapLibreWebViewHtml(
         });
 
         map.addSource('metro-stations', { type: 'geojson', data: data.metroStationsGeoJson });
-        // Show every station point clearly at all zoom levels with clickable station info popup
         map.addLayer({
           id: 'metro-stations-regular',
           type: 'circle',
@@ -447,16 +489,105 @@ function buildMapLibreWebViewHtml(
             'circle-stroke-width': 2.5
           }
         });
-        const openStationPopup = (e) => {
-          const p = e.features[0].properties;
-          new maplibregl.Popup({ closeButton: false })
-            .setLngLat(e.lngLat)
-            .setHTML('<b>' + p.name + '</b><br/>' + (p.isInterchange ? 'Interchange Station' : 'Metro Line ' + p.lineNumber))
-            .addTo(map);
-        };
-        map.on('click', 'metro-stations-regular', openStationPopup);
-        map.on('click', 'metro-stations-interchange', openStationPopup);
       }
+
+      if (data.showBrt) {
+        const brtOverlap = data.showBrt && data.showTraffic;
+        map.addSource('brt-lines', { type: 'geojson', data: data.brtLinesGeoJson });
+        if (!brtOverlap) {
+          map.addLayer({
+            id: 'brt-casing',
+            type: 'line',
+            source: 'brt-lines',
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-color': '#FFFFFF', 'line-width': 6, 'line-opacity': 0.92 }
+          });
+        }
+        map.addLayer({
+          id: 'brt-lines-layer',
+          type: 'line',
+          source: 'brt-lines',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': brtOverlap ? 2.2 : 3.6,
+            'line-opacity': 0.96
+          }
+        });
+
+        map.addSource('brt-stations', { type: 'geojson', data: data.brtStationsGeoJson });
+        map.addLayer({
+          id: 'brt-stations-layer',
+          type: 'circle',
+          source: 'brt-stations',
+          paint: {
+            'circle-radius': 3.5,
+            'circle-color': '#FFFFFF',
+            'circle-stroke-color': ['get', 'color'],
+            'circle-stroke-width': 2.2
+          }
+        });
+      }
+
+      // Single prioritized click handler so tapping a Metro or BRT station NEVER
+      // opens an overlapping road traffic popup underneath it.
+      let activePopup = null;
+      const showSinglePopup = (lngLat, html) => {
+        if (activePopup) {
+          activePopup.remove();
+          activePopup = null;
+        }
+        activePopup = new maplibregl.Popup({ closeButton: false })
+          .setLngLat(lngLat)
+          .setHTML(html)
+          .addTo(map);
+      };
+
+      map.on('click', (e) => {
+        const metroLayers = data.showMetro
+          ? ['metro-stations-interchange', 'metro-stations-regular'].filter((id) => map.getLayer(id))
+          : [];
+        if (metroLayers.length > 0) {
+          const hits = map.queryRenderedFeatures(e.point, { layers: metroLayers });
+          if (hits.length > 0) {
+            const p = hits[0].properties;
+            showSinglePopup(
+              e.lngLat,
+              '<b>' + p.name + '</b><br/>' + (p.isInterchange ? 'Interchange Station' : 'Metro Line ' + p.lineNumber)
+            );
+            return;
+          }
+        }
+
+        if (data.showBrt && map.getLayer('brt-stations-layer')) {
+          const brtHits = map.queryRenderedFeatures(e.point, { layers: ['brt-stations-layer'] });
+          if (brtHits.length > 0) {
+            const p = brtHits[0].properties;
+            showSinglePopup(e.lngLat, '<b>' + p.name + '</b><br/>Egyptian Ring Road ' + p.routeCode);
+            return;
+          }
+        }
+
+        const trafficLayers = data.showTraffic
+          ? ['traffic-nodes-layer', 'traffic-lines'].filter((id) => map.getLayer(id))
+          : [];
+        if (trafficLayers.length > 0) {
+          const tHits = map.queryRenderedFeatures(e.point, { layers: trafficLayers });
+          if (tHits.length > 0) {
+            const p = tHits[0].properties;
+            showSinglePopup(
+              e.lngLat,
+              '<b>' + p.routeCode + ' · ' + p.level + '</b><br/>' + p.name + '<br/>' + p.speed + ' km/h · +' + p.delay + ' min'
+            );
+            return;
+          }
+        }
+
+        if (activePopup) {
+          activePopup.remove();
+          activePopup = null;
+        }
+      });
     });
 
     window.flyToPoint = function(lng, lat, zoom) {
@@ -475,9 +606,10 @@ export default function InteractiveMapScreen() {
   const { token, logout } = useAuth();
   const webViewRef = useRef<any>(null);
 
-  // Default to clean Metro view (users can switch to Traffic or All anytime)
+  // Default to clean Metro view (users can switch to BRT, Traffic, or All anytime)
   const [layerMode, setLayerMode] = useState<LayerMode>('METRO');
   const [selectedMetroLine, setSelectedMetroLine] = useState<number | null>(null);
+  const [selectedBrtCode, setSelectedBrtCode] = useState<string | null>(null);
   const [sheetExpanded, setSheetExpanded] = useState(false);
 
   // Interactive 60fps spring-animated bottom sheet geometry
@@ -627,6 +759,8 @@ export default function InteractiveMapScreen() {
   const {
     metroLinesGeoJson,
     metroStationsGeoJson,
+    brtLinesGeoJson,
+    brtStationsGeoJson,
     trafficGeoJson,
     trafficNodesGeoJson,
   } = useMemo(
@@ -635,12 +769,21 @@ export default function InteractiveMapScreen() {
         metroLines,
         busRoutes,
         traffic?.segments ?? [],
-        layerMode === 'METRO' ? selectedMetroLine : null
+        layerMode === 'METRO' ? selectedMetroLine : null,
+        layerMode === 'BRT' ? selectedBrtCode : null
       ),
-    [metroLines, busRoutes, traffic?.segments, layerMode, selectedMetroLine]
+    [
+      metroLines,
+      busRoutes,
+      traffic?.segments,
+      layerMode,
+      selectedMetroLine,
+      selectedBrtCode,
+    ]
   );
 
   const showMetro = layerMode === 'ALL' || layerMode === 'METRO';
+  const showBrt = layerMode === 'ALL' || layerMode === 'BRT';
   const showTraffic = layerMode === 'ALL' || layerMode === 'TRAFFIC';
 
   const mapHtml = useMemo(
@@ -648,17 +791,23 @@ export default function InteractiveMapScreen() {
       buildMapLibreWebViewHtml(
         metroLinesGeoJson,
         metroStationsGeoJson,
+        brtLinesGeoJson,
+        brtStationsGeoJson,
         trafficGeoJson,
         trafficNodesGeoJson,
         showMetro,
+        showBrt,
         showTraffic
       ),
     [
       metroLinesGeoJson,
       metroStationsGeoJson,
+      brtLinesGeoJson,
+      brtStationsGeoJson,
       trafficGeoJson,
       trafficNodesGeoJson,
       showMetro,
+      showBrt,
       showTraffic,
     ]
   );
@@ -779,6 +928,52 @@ export default function InteractiveMapScreen() {
                 </MapLibreComponents.GeoJSONSource>
               </>
             ) : null}
+            {showBrt ? (
+              <>
+                <MapLibreComponents.GeoJSONSource
+                  id="brt-lines-src"
+                  data={brtLinesGeoJson}
+                >
+                  <MapLibreComponents.Layer
+                    id="brt-casing-layer"
+                    type="line"
+                    style={{
+                      lineColor: '#FFFFFF',
+                      lineWidth: 6,
+                      lineOpacity: 0.92,
+                      lineCap: 'round',
+                      lineJoin: 'round',
+                    }}
+                  />
+                  <MapLibreComponents.Layer
+                    id="brt-lines-layer"
+                    type="line"
+                    style={{
+                      lineColor: ['get', 'color'],
+                      lineWidth: 3.6,
+                      lineOpacity: 0.96,
+                      lineCap: 'round',
+                      lineJoin: 'round',
+                    }}
+                  />
+                </MapLibreComponents.GeoJSONSource>
+                <MapLibreComponents.GeoJSONSource
+                  id="brt-stations-src"
+                  data={brtStationsGeoJson}
+                >
+                  <MapLibreComponents.Layer
+                    id="brt-stations-layer"
+                    type="circle"
+                    style={{
+                      circleRadius: 3.5,
+                      circleColor: '#FFFFFF',
+                      circleStrokeColor: ['get', 'color'],
+                      circleStrokeWidth: 2.2,
+                    }}
+                  />
+                </MapLibreComponents.GeoJSONSource>
+              </>
+            ) : null}
           </MapLibreComponents.Map>
         ) : (
           <View style={[styles.fullCenter, { backgroundColor: theme.background }]}>
@@ -825,6 +1020,7 @@ export default function InteractiveMapScreen() {
             [
               { key: 'ALL', label: 'All' },
               { key: 'METRO', label: 'Metro' },
+              { key: 'BRT', label: 'BRT' },
               { key: 'TRAFFIC', label: 'Traffic' },
             ] as const
           ).map((tab) => {
@@ -900,6 +1096,60 @@ export default function InteractiveMapScreen() {
                   ]}
                 >
                   {opt.num !== null ? (
+                    <View
+                      style={[
+                        styles.metroFilterDot,
+                        { backgroundColor: active ? '#FFFFFF' : opt.color },
+                      ]}
+                    />
+                  ) : null}
+                  <Text
+                    style={[
+                      styles.metroFilterText,
+                      { color: active ? '#FFFFFF' : '#334155' },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
+
+      {/* Floating BRT Phase Sub-Filter (appears when BRT layer is selected) */}
+      {layerMode === 'BRT' ? (
+        <View
+          pointerEvents="box-none"
+          style={[
+            styles.metroFilterOverlay,
+            { top: Math.max(insets.top, 16) + 58 },
+          ]}
+        >
+          <View style={styles.metroFilterPillRow}>
+            {(
+              [
+                { code: null, label: 'All BRT', color: '#7C3AED' },
+                { code: 'BRT-1', label: 'Phase 1', color: '#7C3AED' },
+                { code: 'BRT-2', label: 'Phase 2', color: '#A855F7' },
+              ] as const
+            ).map((opt) => {
+              const active = selectedBrtCode === opt.code;
+              return (
+                <Pressable
+                  key={String(opt.code)}
+                  accessibilityRole="button"
+                  onPress={() => setSelectedBrtCode(opt.code)}
+                  style={[
+                    styles.metroFilterChip,
+                    active && {
+                      backgroundColor: opt.color,
+                      borderColor: opt.color,
+                    },
+                  ]}
+                >
+                  {opt.code !== null ? (
                     <View
                       style={[
                         styles.metroFilterDot,
@@ -1119,13 +1369,13 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   layerPillBtn: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 11,
     paddingVertical: 7,
     borderRadius: 999,
   },
   layerPillText: {
     fontFamily: fontFamily.semiBold,
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: '600',
   },
   metroFilterOverlay: {

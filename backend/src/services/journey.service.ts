@@ -444,41 +444,45 @@ async function calculateBusJourney(
   }
   const distanceKm = Math.round(rawKm * BUS_ROAD_WINDING_FACTOR * 10) / 10;
 
-  // Bus uses distance-based pricing: Base Fare (from FareRule) + 1.5 EGP/km (min 10 EGP)
-  const baseRule = await resolveFareRule('BUS', stopCount);
-  const computedAmount = Math.max(
-    BUS_MIN_FARE,
-    Math.round(baseRule.amount + distanceKm * BUS_RATE_PER_KM)
-  );
+  // Official Egyptian Ring Road BRT station-tier pricing:
+  // 1-4 stations = 5 EGP | 5-9 stations = 10 EGP | 10+ stations = 15 EGP
+  const fare = await resolveFareRule('BUS', stopCount);
 
-  const fare: JourneyFareInfo = {
-    ...baseRule,
-    amount: computedAmount,
-    pricingModel: 'DISTANCE_BASED',
-    baseFare: baseRule.amount,
-    ratePerKm: BUS_RATE_PER_KM,
-  };
+  // Dedicated-lane Egyptian Ring Road BRT ETA:
+  // BRT runs in separated lanes (~45-52 km/h, 45s dwell/station), with only mild
+  // slowdown during Ring Road congestion (LOW: 52 km/h, MODERATE: 45 km/h, HIGH: 38 km/h).
+  const isBrtRoute = route.code.startsWith('BRT-');
+  let effectiveBusSpeedKmh = isBrtRoute ? 48 : BUS_AVG_SPEED_KMH;
+  const dwellMinutesPerStop = isBrtRoute ? 0.75 : 1.5;
 
-  // Bus ETA: dynamically uses live Cairo traffic speed for this bus route
-  // (falls back to 20 km/h urban speed if no traffic segments exist)
-  let effectiveBusSpeedKmh = BUS_AVG_SPEED_KMH;
   try {
     const traffic = await getTrafficOverview({ busRouteId });
     if (traffic.segments.length > 0) {
-      const avgSpeed =
-        traffic.segments.reduce((acc, s) => acc + s.averageSpeedKmh, 0) /
-        traffic.segments.length;
-      if (avgSpeed > 0) {
-        effectiveBusSpeedKmh = avgSpeed;
+      if (isBrtRoute) {
+        const avgScore =
+          traffic.segments.reduce((acc, s) => acc + s.congestionScore, 0) /
+          traffic.segments.length;
+        // Dedicated BRT lanes stay fast: 54 km/h (empty) down to 36 km/h (peak rush)
+        effectiveBusSpeedKmh = Math.round((54 - avgScore * 18) * 10) / 10;
+      } else {
+        const avgSpeed =
+          traffic.segments.reduce((acc, s) => acc + s.averageSpeedKmh, 0) /
+          traffic.segments.length;
+        if (avgSpeed > 0) {
+          effectiveBusSpeedKmh = avgSpeed;
+        }
       }
     }
   } catch {
-    // Fallback to default urban speed when traffic table isn't mocked/available
+    // Fallback to baseline speed when traffic table isn't mocked/available
   }
 
   const estimatedMinutes = Math.max(
-    5,
-    Math.round((distanceKm / effectiveBusSpeedKmh) * 60 + (stopCount - 1) * 1.5)
+    4,
+    Math.round(
+      (distanceKm / effectiveBusSpeedKmh) * 60 +
+        (stopCount - 1) * dwellMinutesPerStop
+    )
   );
 
   return {

@@ -44,7 +44,12 @@ export const getBusRoutes = async (): Promise<BusRouteSummary[]> => {
     },
   });
 
-  return routes.map((r) => ({
+  const hasBrt = routes.some((r) => r.code.startsWith('BRT-'));
+  const activeRoutes = hasBrt
+    ? routes.filter((r) => r.code.startsWith('BRT-'))
+    : routes;
+
+  return activeRoutes.map((r) => ({
     id: r.id,
     code: r.code,
     nameEn: r.nameEn,

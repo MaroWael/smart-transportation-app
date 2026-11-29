@@ -1,9 +1,8 @@
 // ---------------------------------------------------------------
-// Smart Transportation — Cairo Traffic Corridors Seed Script (O10)
+// Smart Transportation — Cairo Ring Road BRT Traffic Seed (O10)
 // ---------------------------------------------------------------
-// Seeds 10 realistic Cairo bus traffic segments across BUS-101..BUS-105
-// with corridor congestion weights and real GPS endpoints.
-// Idempotent via upsert on (busRouteId, segmentName).
+// Seeds 6 realistic Cairo Ring Road BRT traffic segments across
+// BRT-1 (Phase 1) and BRT-2 (Phase 2), replacing legacy BUS-* segments.
 // ---------------------------------------------------------------
 
 import { CongestionLevel, PrismaClient } from '@prisma/client';
@@ -13,115 +12,88 @@ const prisma = new PrismaClient();
 interface TrafficSeedSpec {
   busRouteCode: string;
   segmentName: string;
-  corridorWeight: number; // -0.10 (lighter) .. +0.12 (heavy bottleneck)
+  corridorWeight: number;
   startLat: number;
   startLng: number;
   endLat: number;
   endLng: number;
 }
 
-const CAIRO_CORRIDORS: TrafficSeedSpec[] = [
-  // BUS-101: Tahrir - Nasr City - New Cairo
+const BRT_CORRIDORS: TrafficSeedSpec[] = [
+  // BRT-1: Alexandria Agricultural Road -> Police Academy
   {
-    busRouteCode: 'BUS-101',
-    segmentName: 'Tahrir Square — Ramses — Abbassiya',
-    corridorWeight: 0.11, // Heavy downtown bottleneck
-    startLat: 30.0444,
-    startLng: 31.2357,
-    endLat: 30.0682,
-    endLng: 31.2829,
+    busRouteCode: 'BRT-1',
+    segmentName: 'Alexandria Agric. Rd — Shubra — Mostorod',
+    corridorWeight: 0.1,
+    startLat: 30.1408,
+    startLng: 31.2398,
+    endLat: 30.1458,
+    endLng: 31.3105,
   },
   {
-    busRouteCode: 'BUS-101',
-    segmentName: 'Nasr City (Abbas El-Akkad) — New Cairo AUC',
-    corridorWeight: 0.04,
-    startLat: 30.057,
-    startLng: 31.3415,
-    endLat: 30.0195,
-    endLng: 31.499,
-  },
-  // BUS-102: Giza Square - Dokki - Heliopolis
-  {
-    busRouteCode: 'BUS-102',
-    segmentName: 'Giza Square — Cairo University — Dokki',
-    corridorWeight: 0.1, // University & Giza commute hotspot
-    startLat: 30.0106,
-    startLng: 31.2069,
-    endLat: 30.0384,
-    endLng: 31.2119,
+    busRouteCode: 'BRT-1',
+    segmentName: 'El-Khosous — El-Marg — El-Salam',
+    corridorWeight: 0.12,
+    startLat: 30.1505,
+    startLng: 31.326,
+    endLat: 30.149,
+    endLng: 31.4105,
   },
   {
-    busRouteCode: 'BUS-102',
-    segmentName: 'Ramses — Roxy — Triumph Heliopolis',
-    corridorWeight: 0.06,
-    startLat: 30.0614,
-    startLng: 31.2464,
-    endLat: 30.0965,
-    endLng: 31.338,
-  },
-  // BUS-103: Maadi Grand Mall - Sayeda Zeinab - Ramses
-  {
-    busRouteCode: 'BUS-103',
-    segmentName: 'Degla Maadi — Dar El-Salam Corniche',
-    corridorWeight: 0.02,
-    startLat: 29.962,
-    startLng: 31.279,
-    endLat: 29.987,
-    endLng: 31.242,
-  },
-  {
-    busRouteCode: 'BUS-103',
-    segmentName: 'Sayeda Zeinab — Tahrir — Ramses',
-    corridorWeight: 0.09,
-    startLat: 30.0298,
-    startLng: 31.236,
-    endLat: 30.062,
-    endLng: 31.247,
-  },
-  // BUS-104: Shubra - Zamalek - Mohandessin
-  {
-    busRouteCode: 'BUS-104',
-    segmentName: 'Shubra El-Kheima — Rod El-Farag — Kit Kat',
+    busRouteCode: 'BRT-1',
+    segmentName: 'Adly Mansour — Suez Road — Police Academy',
     corridorWeight: 0.05,
-    startLat: 30.1226,
-    startLng: 31.2444,
-    endLat: 30.0635,
-    endLng: 31.2132,
+    startLat: 30.1472,
+    startLng: 31.4206,
+    endLat: 30.0435,
+    endLng: 31.419,
+  },
+  // BRT-2: Police Academy -> Maadi -> Moneib -> Grand Egyptian Museum
+  {
+    busRouteCode: 'BRT-2',
+    segmentName: 'Police Academy — 90th Street — Katameya',
+    corridorWeight: 0.06,
+    startLat: 30.0435,
+    startLng: 31.419,
+    endLat: 29.9975,
+    endLng: 31.383,
   },
   {
-    busRouteCode: 'BUS-104',
-    segmentName: '26th July Corridor (Zamalek — Mohandessin)',
-    corridorWeight: 0.12, // Famous 26th July / Lebanon Sq bottleneck
-    startLat: 30.06,
-    startLng: 31.22,
-    endLat: 30.048,
-    endLng: 31.201,
-  },
-  // BUS-105: Ring Road Express (Helwan - Maadi - 5th Settlement)
-  {
-    busRouteCode: 'BUS-105',
-    segmentName: 'Helwan — Autostrad — Carrefour Maadi',
-    corridorWeight: -0.02,
-    startLat: 29.849,
-    startLng: 31.334,
-    endLat: 29.985,
-    endLng: 31.305,
+    busRouteCode: 'BRT-2',
+    segmentName: 'Carrefour Maadi — Autostrad — El-Moneib',
+    corridorWeight: 0.11,
+    startLat: 29.983,
+    startLng: 31.317,
+    endLat: 29.9813,
+    endLng: 31.2053,
   },
   {
-    busRouteCode: 'BUS-105',
-    segmentName: 'Ring Road Maadi — Katameya — 90th Street',
-    corridorWeight: 0.08, // Ring Road peak congestion
-    startLat: 29.998,
-    startLng: 31.325,
-    endLat: 30.025,
-    endLng: 31.485,
+    busRouteCode: 'BRT-2',
+    segmentName: 'El-Mariouteya — El-Haram — Grand Egyptian Museum',
+    corridorWeight: 0.08,
+    startLat: 29.9885,
+    startLng: 31.164,
+    endLat: 29.9942,
+    endLng: 31.1194,
   },
 ];
 
 async function main(): Promise<void> {
-  let count = 0;
+  // Remove legacy BUS-* traffic segments & unused legacy BUS-* routes
+  const legacyRoutes = await prisma.busRoute.findMany({
+    where: { code: { startsWith: 'BUS-' } },
+    include: { _count: { select: { bookings: true } } },
+  });
 
-  for (const item of CAIRO_CORRIDORS) {
+  for (const legacy of legacyRoutes) {
+    await prisma.trafficSegment.deleteMany({ where: { busRouteId: legacy.id } });
+    if (legacy._count.bookings === 0) {
+      await prisma.busRoute.delete({ where: { id: legacy.id } });
+    }
+  }
+
+  let count = 0;
+  for (const item of BRT_CORRIDORS) {
     const route = await prisma.busRoute.findUnique({
       where: { code: item.busRouteCode },
     });
@@ -144,7 +116,7 @@ async function main(): Promise<void> {
         corridorWeight: item.corridorWeight,
         congestionLevel: CongestionLevel.MODERATE,
         congestionScore: 0.5,
-        averageSpeedKmh: 22,
+        averageSpeedKmh: 24,
         delayMinutes: 5,
         startLat: item.startLat,
         startLng: item.startLng,
@@ -162,7 +134,7 @@ async function main(): Promise<void> {
     count++;
   }
 
-  console.log(`✅  Seeded ${count} Cairo traffic segments.`);
+  console.log(`✅  Seeded ${count} Egyptian Ring Road BRT traffic segments.`);
 }
 
 main()
