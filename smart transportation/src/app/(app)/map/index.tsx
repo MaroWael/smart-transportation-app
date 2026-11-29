@@ -313,6 +313,57 @@ function buildGeoJsonData(
   };
 }
 
+function computeGeoBounds(
+  collections: Array<{ features: Array<{ geometry: any }> }>
+): {
+  bounds: [[number, number], [number, number]] | null;
+  center: [number, number];
+  zoom: number;
+} {
+  let minLng = Infinity;
+  let maxLng = -Infinity;
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+
+  const visitCoord = (c: [number, number]) => {
+    if (c[0] < minLng) minLng = c[0];
+    if (c[0] > maxLng) maxLng = c[0];
+    if (c[1] < minLat) minLat = c[1];
+    if (c[1] > maxLat) maxLat = c[1];
+  };
+
+  for (const fc of collections) {
+    for (const f of fc.features) {
+      const g = f.geometry;
+      if (!g) continue;
+      if (g.type === 'Point') {
+        visitCoord(g.coordinates);
+      } else if (g.type === 'LineString') {
+        for (const c of g.coordinates) visitCoord(c);
+      }
+    }
+  }
+
+  if (!Number.isFinite(minLng)) {
+    return { bounds: null, center: [31.2357, 30.0444], zoom: 11.4 };
+  }
+
+  const centerLng = (minLng + maxLng) / 2;
+  const centerLat = (minLat + maxLat) / 2;
+  const maxSpan = Math.max(maxLng - minLng, maxLat - minLat);
+  const zoom =
+    maxSpan > 0.28 ? 10.2 : maxSpan > 0.18 ? 10.9 : maxSpan > 0.1 ? 11.6 : 12.4;
+
+  return {
+    bounds: [
+      [minLng, minLat],
+      [maxLng, maxLat],
+    ],
+    center: [centerLng, centerLat],
+    zoom,
+  };
+}
+
 function buildMapLibreWebViewHtml(
   metroLinesGeoJson: any,
   metroStationsGeoJson: any,
@@ -322,7 +373,8 @@ function buildMapLibreWebViewHtml(
   trafficNodesGeoJson: any,
   showMetro: boolean,
   showBrt: boolean,
-  showTraffic: boolean
+  showTraffic: boolean,
+  fitBounds: [[number, number], [number, number]] | null
 ): string {
   const payload = JSON.stringify({
     metroLinesGeoJson,
@@ -335,6 +387,7 @@ function buildMapLibreWebViewHtml(
     showBrt,
     showTraffic,
     isCombined: (showMetro || showBrt) && showTraffic,
+    fitBounds,
   });
 
   return `<!DOCTYPE html>
@@ -588,6 +641,15 @@ function buildMapLibreWebViewHtml(
           activePopup = null;
         }
       });
+
+      // Automatically fit camera to the active filtered layer/line
+      if (data.fitBounds) {
+        map.fitBounds(data.fitBounds, {
+          padding: { top: 120, bottom: 165, left: 32, right: 32 },
+          duration: 550,
+          maxZoom: 13.2
+        });
+      }
     });
 
     window.flyToPoint = function(lng, lat, zoom) {
@@ -786,6 +848,20 @@ export default function InteractiveMapScreen() {
   const showBrt = layerMode === 'ALL' || layerMode === 'BRT';
   const showTraffic = layerMode === 'ALL' || layerMode === 'TRAFFIC';
 
+  const activeFocus = useMemo(() => {
+    const activeCollections: Array<{ features: Array<{ geometry: any }> }> = [];
+    if (showMetro) activeCollections.push(metroLinesGeoJson);
+    if (showBrt) activeCollections.push(brtLinesGeoJson);
+    if (showTraffic) activeCollections.push(trafficGeoJson);
+    return computeGeoBounds(activeCollections);
+  }, [showMetro, showBrt, showTraffic, metroLinesGeoJson, brtLinesGeoJson, trafficGeoJson]);
+
+  // Keep native MapLibre camera centered on the active filtered layer/line
+  useEffect(() => {
+    setCameraCenter(activeFocus.center);
+    setCameraZoom(activeFocus.zoom);
+  }, [activeFocus]);
+
   const mapHtml = useMemo(
     () =>
       buildMapLibreWebViewHtml(
@@ -797,7 +873,8 @@ export default function InteractiveMapScreen() {
         trafficNodesGeoJson,
         showMetro,
         showBrt,
-        showTraffic
+        showTraffic,
+        activeFocus.bounds
       ),
     [
       metroLinesGeoJson,
@@ -809,6 +886,7 @@ export default function InteractiveMapScreen() {
       showMetro,
       showBrt,
       showTraffic,
+      activeFocus.bounds,
     ]
   );
 
