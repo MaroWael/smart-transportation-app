@@ -52,6 +52,65 @@ export default function HomeScreen() {
   // Calm green opacity-breathing live dot (starts once Home is mounted)
   const liveDotOpacity = useRef(new Animated.Value(1)).current;
 
+  // Staggered RGB Metro dot wave + gentle CTA arrow nudge inside the Hero Card
+  const dotWave1 = useRef(new Animated.Value(0)).current;
+  const dotWave2 = useRef(new Animated.Value(0)).current;
+  const dotWave3 = useRef(new Animated.Value(0)).current;
+  const arrowNudge = useRef(new Animated.Value(0)).current;
+
+  // Catchy typewriter animation for Hero CTA ("Plan a Journey" / "Book Metro Pass" / "Ride Ring Road BRT")
+  const CTA_PHRASES = useRef([
+    'Plan a Journey',
+    'Book Metro Pass',
+    'Ride Ring Road BRT',
+  ]).current;
+  const [typedCta, setTypedCta] = useState('Plan a Journey');
+  const [cursorVisible, setCursorVisible] = useState(true);
+
+  useEffect(() => {
+    if (isInitialLoading || isStaffOnly) return;
+
+    let phraseIdx = 0;
+    let charIdx = CTA_PHRASES[0].length;
+    let deleting = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const tick = () => {
+      const current = CTA_PHRASES[phraseIdx];
+      if (!deleting) {
+        if (charIdx < current.length) {
+          charIdx++;
+          setTypedCta(current.slice(0, charIdx));
+          timer = setTimeout(tick, 68);
+        } else {
+          // Pause nicely on the completed phrase
+          deleting = true;
+          timer = setTimeout(tick, 2200);
+        }
+      } else {
+        if (charIdx > 0) {
+          charIdx--;
+          setTypedCta(current.slice(0, charIdx));
+          timer = setTimeout(tick, 38);
+        } else {
+          deleting = false;
+          phraseIdx = (phraseIdx + 1) % CTA_PHRASES.length;
+          timer = setTimeout(tick, 260);
+        }
+      }
+    };
+
+    timer = setTimeout(tick, 1800);
+    const cursorInterval = setInterval(() => {
+      setCursorVisible((prev) => !prev);
+    }, 520);
+
+    return () => {
+      clearTimeout(timer);
+      clearInterval(cursorInterval);
+    };
+  }, [isInitialLoading, isStaffOnly, CTA_PHRASES]);
+
   useEffect(() => {
     if (isInitialLoading) return;
     liveDotOpacity.setValue(1);
@@ -71,9 +130,63 @@ export default function HomeScreen() {
         }),
       ])
     );
+
+    const makeWave = (val: Animated.Value, delay: number) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(delay),
+          Animated.timing(val, {
+            toValue: 1,
+            duration: 420,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(val, {
+            toValue: 0,
+            duration: 420,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.delay(1400 - delay),
+        ])
+      );
+
+    const arrowLoop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(1400),
+        Animated.timing(arrowNudge, {
+          toValue: 3.5,
+          duration: 380,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(arrowNudge, {
+          toValue: 0,
+          duration: 380,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+
+    const w1 = makeWave(dotWave1, 0);
+    const w2 = makeWave(dotWave2, 180);
+    const w3 = makeWave(dotWave3, 360);
+
     loop.start();
-    return () => loop.stop();
-  }, [liveDotOpacity, isInitialLoading]);
+    w1.start();
+    w2.start();
+    w3.start();
+    arrowLoop.start();
+
+    return () => {
+      loop.stop();
+      w1.stop();
+      w2.stop();
+      w3.stop();
+      arrowLoop.stop();
+    };
+  }, [liveDotOpacity, dotWave1, dotWave2, dotWave3, arrowNudge, isInitialLoading]);
 
   // Reset cached state whenever a different user logs in
   useEffect(() => {
@@ -513,9 +626,35 @@ export default function HomeScreen() {
           <View style={styles.heroTopRow}>
             <Text style={styles.heroEyebrow}>CAIRO SMART TRANSIT</Text>
             <View style={styles.heroLineDots}>
-              <View style={[styles.heroLineDot, { backgroundColor: '#60A5FA' }]} />
-              <View style={[styles.heroLineDot, { backgroundColor: '#F87171' }]} />
-              <View style={[styles.heroLineDot, { backgroundColor: '#4ADE80' }]} />
+              {[
+                { color: '#60A5FA', anim: dotWave1 },
+                { color: '#F87171', anim: dotWave2 },
+                { color: '#4ADE80', anim: dotWave3 },
+              ].map((dot, idx) => (
+                <Animated.View
+                  key={idx}
+                  style={[
+                    styles.heroLineDot,
+                    {
+                      backgroundColor: dot.color,
+                      transform: [
+                        {
+                          translateY: dot.anim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [0, -4],
+                          }),
+                        },
+                        {
+                          scale: dot.anim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [1, 1.25],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                />
+              ))}
             </View>
           </View>
           <Text style={styles.heroTitle}>{t('home.whereTo')}</Text>
@@ -524,17 +663,24 @@ export default function HomeScreen() {
           </Text>
           <View style={styles.heroCtaBtn}>
             <Ionicons name="navigate" size={17} color={theme.primary} />
-            <Text style={[styles.heroCtaText, { color: theme.primary }]}>
-              Plan a Journey
+            <Text
+              numberOfLines={1}
+              style={[styles.heroCtaText, { color: theme.primary }]}
+            >
+              {typedCta}
+              <Text style={{ opacity: cursorVisible ? 0.85 : 0 }}>|</Text>
             </Text>
-            <View
+            <Animated.View
               style={[
                 styles.heroGoCircle,
-                { backgroundColor: theme.primary },
+                {
+                  backgroundColor: theme.primary,
+                  transform: [{ translateX: arrowNudge }],
+                },
               ]}
             >
               <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
-            </View>
+            </Animated.View>
           </View>
         </Pressable>
       </View>
