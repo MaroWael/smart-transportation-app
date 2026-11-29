@@ -43,6 +43,14 @@
         {
           "cameraPermission": "Allow Smart Transportation to use your camera to scan passenger QR tickets."
         }
+      ],
+      [
+        "@maplibre/maplibre-react-native",
+        {
+          "android": {
+            "locationEngine": "default"
+          }
+        }
       ]
     ],
     "experiments": {

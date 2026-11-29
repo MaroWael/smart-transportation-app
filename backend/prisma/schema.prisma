@@ -58,6 +58,12 @@ enum ValidationResult {
   INVALID
 }
 
+enum CongestionLevel {
+  LOW
+  MODERATE
+  HIGH
+}
+
 model User {
   id           String             @id @default(uuid())
   fullName     String
@@ -112,13 +118,14 @@ model MetroLineStation {
 }
 
 model BusRoute {
-  id         String         @id @default(uuid())
-  code       String         @unique
-  nameEn     String
-  createdAt  DateTime       @default(now())
-  updatedAt  DateTime       @updatedAt
-  routeStops BusRouteStop[]
-  bookings   Booking[]
+  id              String           @id @default(uuid())
+  code            String           @unique
+  nameEn          String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  routeStops      BusRouteStop[]
+  bookings        Booking[]
+  trafficSegments TrafficSegment[]
 }
 
 model BusStop {
@@ -243,4 +250,26 @@ model TicketValidation {
 
   @@index([employeeId, validatedAt])
   @@index([ticketId, validatedAt])
+}
+
+model TrafficSegment {
+  id               String          @id @default(uuid())
+  busRouteId       String
+  segmentName      String
+  corridorWeight   Float           @default(0.0)
+  congestionLevel  CongestionLevel @default(MODERATE)
+  congestionScore  Float           @default(0.5)
+  averageSpeedKmh  Float           @default(22)
+  delayMinutes     Int             @default(5)
+  startLat         Float
+  startLng         Float
+  endLat           Float
+  endLng           Float
+  updatedAt        DateTime        @updatedAt
+
+  busRoute BusRoute @relation(fields: [busRouteId], references: [id], onDelete: Cascade)
+
+  @@unique([busRouteId, segmentName])
+  @@index([congestionLevel])
+  @@index([busRouteId])
 }

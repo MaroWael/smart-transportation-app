@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
   Modal,
   Pressable,
   RefreshControl,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +32,10 @@ export default function HomeScreen() {
   const theme = useTheme();
   const { user, token, logout } = useAuth();
   const router = useRouter();
+  const { height: windowHeight } = useWindowDimensions();
+
+  // Adapt visible recent journeys to screen height so Home fits cleanly with zero scrolling
+  const maxRecentVisible = windowHeight >= 940 ? 3 : windowHeight >= 680 ? 2 : 1;
 
   const isStaffOnly = user?.role === 'STATION_EMPLOYEE';
   const isStaffOrAdmin =
@@ -42,6 +48,32 @@ export default function HomeScreen() {
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const isInitialLoading = Boolean(user?.id && loadedUserId !== user.id);
+
+  // Calm green opacity-breathing live dot (starts once Home is mounted)
+  const liveDotOpacity = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (isInitialLoading) return;
+    liveDotOpacity.setValue(1);
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(liveDotOpacity, {
+          toValue: 0.2,
+          duration: 850,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(liveDotOpacity, {
+          toValue: 1,
+          duration: 850,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [liveDotOpacity, isInitialLoading]);
 
   // Reset cached state whenever a different user logs in
   useEffect(() => {
@@ -267,6 +299,29 @@ export default function HomeScreen() {
                 {t('home.buses')}
               </Text>
             </Card>
+
+            <Card
+              variant="default"
+              onPress={() => router.push('/map' as any)}
+              accessibilityLabel="Transit Map"
+              style={styles.actionCard}
+              contentStyle={styles.actionCardContent}
+            >
+              <View
+                style={[
+                  styles.actionIconCircle,
+                  { backgroundColor: '#DCFCE7' },
+                ]}
+              >
+                <Ionicons name="map" size={20} color="#16A34A" />
+              </View>
+              <Text
+                numberOfLines={1}
+                style={[styles.actionLabel, { color: theme.textPrimary }]}
+              >
+                Live Map
+              </Text>
+            </Card>
           </View>
         </View>
 
@@ -386,17 +441,7 @@ export default function HomeScreen() {
 
   return (
     <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
-    <Screen
-      scrollable
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={theme.primary}
-          colors={[theme.primary]}
-        />
-      }
-    >
+    <Screen scrollable={false}>
       {/* Top Bar: User Greeting + Avatar */}
       <View style={styles.topHeader}>
         <View style={styles.greetingContainer}>
@@ -453,122 +498,168 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      {/* Prominent "Where to?" Journey Planner Card */}
+      {/* Branded Hero "Where to?" Card */}
       <View style={styles.searchSection}>
-        <Card
-          onPress={() => router.push('/journey' as any)}
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel={t('home.whereTo')}
-          style={styles.searchCard}
-          contentStyle={styles.searchCardContent}
+          onPress={() => router.push('/journey' as any)}
+          style={({ pressed }) => [
+            styles.heroCard,
+            { backgroundColor: theme.primary },
+            pressed && { opacity: 0.94 },
+          ]}
         >
-          <View
-            style={[
-              styles.searchIconCircle,
-              { backgroundColor: theme.accentSoft },
-            ]}
-          >
-            <Ionicons name="navigate" size={20} color={theme.primary} />
+          <View style={styles.heroTopRow}>
+            <Text style={styles.heroEyebrow}>CAIRO SMART TRANSIT</Text>
+            <View style={styles.heroLineDots}>
+              <View style={[styles.heroLineDot, { backgroundColor: '#60A5FA' }]} />
+              <View style={[styles.heroLineDot, { backgroundColor: '#F87171' }]} />
+              <View style={[styles.heroLineDot, { backgroundColor: '#4ADE80' }]} />
+            </View>
           </View>
-          <View style={styles.searchTextWrapper}>
-            <Text style={[styles.searchTitle, { color: theme.textPrimary }]}>
-              {t('home.whereTo')}
+          <Text style={styles.heroTitle}>{t('home.whereTo')}</Text>
+          <Text style={styles.heroSubtitle}>
+            Calculate exact fares & get your instant QR pass
+          </Text>
+          <View style={styles.heroCtaBtn}>
+            <Ionicons name="navigate" size={17} color={theme.primary} />
+            <Text style={[styles.heroCtaText, { color: theme.primary }]}>
+              Plan a Journey
             </Text>
-            <Text
-              style={[styles.searchPlaceholder, { color: theme.textSecondary }]}
-              numberOfLines={1}
+            <View
+              style={[
+                styles.heroGoCircle,
+                { backgroundColor: theme.primary },
+              ]}
             >
-              {t('home.whereToPlaceholder')}
-            </Text>
+              <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
+            </View>
           </View>
-          <Ionicons
-            name="arrow-forward-circle"
-            size={26}
-            color={theme.primary}
-            style={styles.searchTrailing}
-          />
-        </Card>
+        </Pressable>
       </View>
 
-      {/* Quick Actions Row */}
+      {/* Clean 2x2 Quick Actions Grid */}
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
           {t('home.quickActions')}
         </Text>
-        <View style={styles.quickActionsRow}>
-          <Card
-            variant="default"
-            onPress={() => router.push('/metro' as any)}
-            accessibilityLabel={t('home.metroLines')}
-            style={styles.actionCard}
-            contentStyle={styles.actionCardContent}
-          >
-            <View
-              style={[
-                styles.actionIconCircle,
-                { backgroundColor: theme.accentSoft },
-              ]}
+        <View style={styles.gridWrap}>
+          <View style={styles.gridRow}>
+            <Card
+              variant="default"
+              onPress={() => router.push('/metro' as any)}
+              accessibilityLabel={t('home.metroLines')}
+              style={styles.gridCard}
+              contentStyle={styles.gridCardContent}
             >
-              <Ionicons name="subway" size={20} color={theme.primary} />
-            </View>
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.82}
-              style={[styles.actionLabel, { color: theme.textPrimary }]}
-            >
-              {t('home.metroLines')}
-            </Text>
-          </Card>
+              <View style={[styles.gridIconWrap, { backgroundColor: '#DBEAFE' }]}>
+                <Ionicons name="subway" size={20} color="#0B4F8A" />
+              </View>
+              <View style={styles.gridTextCol}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.gridTitle, { color: theme.textPrimary }]}
+                >
+                  {t('home.metroLines')}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.gridSub, { color: theme.textSecondary }]}
+                >
+                  Lines 1, 2 & 3
+                </Text>
+              </View>
+            </Card>
 
-          <Card
-            variant="default"
-            onPress={() => router.push('/bus' as any)}
-            accessibilityLabel={t('home.buses')}
-            style={styles.actionCard}
-            contentStyle={styles.actionCardContent}
-          >
-            <View
-              style={[
-                styles.actionIconCircle,
-                { backgroundColor: theme.accentSoft },
-              ]}
+            <Card
+              variant="default"
+              onPress={() => router.push('/bus' as any)}
+              accessibilityLabel={t('home.buses')}
+              style={styles.gridCard}
+              contentStyle={styles.gridCardContent}
             >
-              <Ionicons name="bus" size={20} color={theme.primary} />
-            </View>
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.82}
-              style={[styles.actionLabel, { color: theme.textPrimary }]}
-            >
-              {t('home.buses')}
-            </Text>
-          </Card>
+              <View style={[styles.gridIconWrap, { backgroundColor: '#E0E7FF' }]}>
+                <Ionicons name="bus" size={20} color="#4338CA" />
+              </View>
+              <View style={styles.gridTextCol}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.gridTitle, { color: theme.textPrimary }]}
+                >
+                  {t('home.buses')}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.gridSub, { color: theme.textSecondary }]}
+                >
+                  Cairo routes
+                </Text>
+              </View>
+            </Card>
+          </View>
 
-          <Card
-            variant="default"
-            onPress={() => router.push('/tickets' as any)}
-            accessibilityLabel={t('home.myTickets')}
-            style={styles.actionCard}
-            contentStyle={styles.actionCardContent}
-          >
-            <View
-              style={[
-                styles.actionIconCircle,
-                { backgroundColor: theme.accentSoft },
-              ]}
+          <View style={styles.gridRow}>
+            <Card
+              variant="default"
+              onPress={() => router.push('/map' as any)}
+              accessibilityLabel="Live Map"
+              style={styles.gridCard}
+              contentStyle={styles.gridCardContent}
             >
-              <Ionicons name="ticket" size={20} color={theme.primary} />
-            </View>
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.82}
-              style={[styles.actionLabel, { color: theme.textPrimary }]}
+              <View style={[styles.gridIconWrap, { backgroundColor: '#DCFCE7' }]}>
+                <Ionicons name="map" size={20} color="#16A34A" />
+              </View>
+              <View style={styles.gridTextCol}>
+                <View style={styles.gridTitleRow}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.gridTitle, { color: theme.textPrimary }]}
+                  >
+                    Live Map
+                  </Text>
+                  <Animated.View
+                    style={[
+                      styles.liveGreenDot,
+                      { opacity: liveDotOpacity },
+                    ]}
+                  />
+                </View>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.gridSub, { color: theme.textSecondary }]}
+                >
+                  Metro & traffic
+                </Text>
+              </View>
+            </Card>
+
+            <Card
+              variant="default"
+              onPress={() => router.push('/tickets' as any)}
+              accessibilityLabel={t('home.myTickets')}
+              style={styles.gridCard}
+              contentStyle={styles.gridCardContent}
             >
-              {t('home.myTickets')}
-            </Text>
-          </Card>
+              <View style={[styles.gridIconWrap, { backgroundColor: '#FEF3C7' }]}>
+                <Ionicons name="ticket" size={20} color="#D97706" />
+              </View>
+              <View style={styles.gridTextCol}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.gridTitle, { color: theme.textPrimary }]}
+                >
+                  {t('home.myTickets')}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.gridSub, { color: theme.textSecondary }]}
+                >
+                  QR passes
+                </Text>
+              </View>
+            </Card>
+          </View>
         </View>
       </View>
 
@@ -609,7 +700,7 @@ export default function HomeScreen() {
           </Card>
         ) : (
           <View style={styles.recentList}>
-            {recentBookings.map((b) => {
+            {recentBookings.slice(0, maxRecentVisible).map((b) => {
               const isActive =
                 b.status === 'CONFIRMED' &&
                 (b.ticket?.status === 'ACTIVE' ||
@@ -680,7 +771,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   greetingContainer: {
     flex: 1,
@@ -770,7 +861,135 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   searchSection: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  heroCard: {
+    borderRadius: 22,
+    padding: 16,
+    gap: 8,
+    shadowColor: '#0B4F8A',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    elevation: 6,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  heroEyebrow: {
+    fontFamily: fontFamily.bold,
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 1,
+    color: 'rgba(255, 255, 255, 0.78)',
+  },
+  heroLineDots: {
+    flexDirection: 'row',
+    gap: 5,
+  },
+  heroLineDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
+  heroTitle: {
+    fontFamily: fontFamily.bold,
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+  },
+  heroSubtitle: {
+    fontFamily: fontFamily.regular,
+    fontSize: 12.5,
+    color: 'rgba(255, 255, 255, 0.84)',
+    marginBottom: 4,
+  },
+  heroCtaBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingStart: 14,
+    paddingEnd: 8,
+  },
+  heroCtaText: {
+    flex: 1,
+    fontFamily: fontFamily.bold,
+    fontSize: 14.5,
+    fontWeight: '700',
+  },
+  heroGoCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gridWrap: {
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  gridRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  gridCard: {
+    flex: 1,
+  },
+  gridCardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    gap: 11,
+  },
+  gridIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gridTextCol: {
+    flex: 1,
+    gap: 2,
+  },
+  gridTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  gridTitle: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  gridSub: {
+    fontFamily: fontFamily.regular,
+    fontSize: 11.5,
+  },
+  liveDotStage: {
+    width: 14,
+    height: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  liveDotRing: {
+    position: 'absolute',
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
+  liveGreenDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#16A34A',
   },
   searchCard: {
     width: '100%',
@@ -808,7 +1027,7 @@ const styles = StyleSheet.create({
     marginStart: spacing.sm,
   },
   section: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   sectionHeaderRow: {
     flexDirection: 'row',

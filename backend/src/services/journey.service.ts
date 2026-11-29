@@ -11,6 +11,7 @@ import { TransportType } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../middlewares/error.middleware';
 import { CalculateJourneyInput } from '../validators/journey.validator';
+import { getTrafficOverview } from './traffic.service';
 
 export interface JourneyFareInfo {
   fareRuleId: string;
@@ -458,10 +459,26 @@ async function calculateBusJourney(
     ratePerKm: BUS_RATE_PER_KM,
   };
 
-  // Bus ETA: travel time at ~20 km/h urban speed + 1.5 min dwell per stop
+  // Bus ETA: dynamically uses live Cairo traffic speed for this bus route
+  // (falls back to 20 km/h urban speed if no traffic segments exist)
+  let effectiveBusSpeedKmh = BUS_AVG_SPEED_KMH;
+  try {
+    const traffic = await getTrafficOverview({ busRouteId });
+    if (traffic.segments.length > 0) {
+      const avgSpeed =
+        traffic.segments.reduce((acc, s) => acc + s.averageSpeedKmh, 0) /
+        traffic.segments.length;
+      if (avgSpeed > 0) {
+        effectiveBusSpeedKmh = avgSpeed;
+      }
+    }
+  } catch {
+    // Fallback to default urban speed when traffic table isn't mocked/available
+  }
+
   const estimatedMinutes = Math.max(
     5,
-    Math.round((distanceKm / BUS_AVG_SPEED_KMH) * 60 + (stopCount - 1) * 1.5)
+    Math.round((distanceKm / effectiveBusSpeedKmh) * 60 + (stopCount - 1) * 1.5)
   );
 
   return {

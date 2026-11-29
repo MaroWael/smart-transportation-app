@@ -837,3 +837,73 @@ export async function fetchTicketValidations(
   return fetchWithAuth<TicketValidationLogItem[]>('/tickets/validations', token, signal);
 }
 
+// ---------------------------------------------------------------------------
+// Cairo Traffic Congestion Simulation API (O10)
+// ---------------------------------------------------------------------------
+
+export type CongestionLevel = 'LOW' | 'MODERATE' | 'HIGH';
+
+export interface CairoTimeContext {
+  dayOfWeek: number;
+  hour: number;
+  minute: number;
+  dayName: string;
+  periodLabel: string;
+  isWeekendOrHoliday: boolean;
+  isRushHour: boolean;
+}
+
+export interface TrafficSegmentItem {
+  id: string;
+  busRouteId: string;
+  busRouteCode: string;
+  busRouteName: string;
+  segmentName: string;
+  corridorWeight: number;
+  congestionLevel: CongestionLevel;
+  congestionScore: number;
+  averageSpeedKmh: number;
+  delayMinutes: number;
+  startLat: number;
+  startLng: number;
+  endLat: number;
+  endLng: number;
+  updatedAt: string;
+}
+
+export interface TrafficOverview {
+  context: CairoTimeContext;
+  summary: {
+    total: number;
+    high: number;
+    moderate: number;
+    low: number;
+  };
+  segments: TrafficSegmentItem[];
+}
+
+export async function fetchTrafficOverview(
+  token: string,
+  params?: { busRouteId?: string; simulateDay?: number; simulateHour?: number },
+  signal?: AbortSignal
+): Promise<TrafficOverview> {
+  const query = new URLSearchParams();
+  if (params?.busRouteId) query.append('busRouteId', params.busRouteId);
+  if (typeof params?.simulateDay === 'number') {
+    query.append('simulateDay', String(params.simulateDay));
+  }
+  if (typeof params?.simulateHour === 'number') {
+    query.append('simulateHour', String(params.simulateHour));
+  }
+  const qs = query.toString();
+  return fetchWithAuth<TrafficOverview>(qs ? `/traffic?${qs}` : '/traffic', token, signal);
+}
+
+export async function simulateTrafficRefresh(
+  token: string,
+  params?: { simulateDay?: number; simulateHour?: number }
+): Promise<TrafficOverview> {
+  return postWithAuth<TrafficOverview>('/traffic/simulate', params ?? {}, token);
+}
+
+

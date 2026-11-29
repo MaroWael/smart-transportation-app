@@ -782,6 +782,64 @@ export const openapi = {
         },
       },
     },
+    "/api/traffic": {
+      get: {
+        tags: ["Traffic"],
+        summary: "Get Cairo time-aware semi-stochastic traffic congestion across bus corridors",
+        description:
+          "Simulates realistic Cairo traffic: Sun–Thu 6–9 AM & 3–6 PM peak rush (mostly HIGH), Thu evening / Fri / Sat weekend intermediate flow (MODERATE), late night light flow (LOW), combined with corridor bottleneck weights and bounded variation.",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "busRouteId", in: "query", schema: { type: "string", format: "uuid" } },
+          { name: "simulateDay", in: "query", schema: { type: "integer", minimum: 0, maximum: 6 }, description: "Optional day preview (0=Sun..6=Sat)" },
+          { name: "simulateHour", in: "query", schema: { type: "integer", minimum: 0, maximum: 23 }, description: "Optional hour preview (0..23)" },
+        ],
+        responses: {
+          "200": { description: "Traffic overview with Cairo time context, summary counts, and corridor segments" },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/traffic/simulate": {
+      post: {
+        tags: ["Traffic"],
+        summary: "Run a fresh semi-stochastic traffic simulation tick and persist to DB",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "Updated traffic overview" },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
+    "/api/traffic/{id}": {
+      patch: {
+        tags: ["Traffic"],
+        summary: "Manually override a corridor congestion level (Admin only)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  congestionLevel: { type: "string", enum: ["LOW", "MODERATE", "HIGH"] },
+                },
+                required: ["congestionLevel"],
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Updated traffic segment" },
+          "403": { description: "Forbidden (Admin only)" },
+          "404": { description: "Traffic segment not found" },
+        },
+      },
+    },
   },
   components: {
     securitySchemes: {
