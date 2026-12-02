@@ -89,6 +89,23 @@ describe('Staff QR Ticket Validation (/api/tickets)', () => {
     expect(res.status).toBe(401);
   });
 
+  it('returns 403 when ADMIN attempts to scan a ticket (strict Separation of Duties)', async () => {
+    const adminId = '99999999-9999-9999-9999-999999999999';
+    const adminAuth = `Bearer ${signToken(adminId)}`;
+    vi.spyOn(prisma.user, 'findUnique').mockResolvedValue({
+      ...mockStaff,
+      id: adminId,
+      email: 'admin@smarttransit.eg',
+      role: 'ADMIN' as Role,
+    });
+
+    const res = await supertest(app)
+      .post('/api/tickets/validate')
+      .set('Authorization', adminAuth)
+      .send({ ticketCode: 'ST-ABCD1234' });
+    expect(res.status).toBe(403);
+  });
+
   it('returns 403 when a PASSENGER attempts to validate a ticket', async () => {
     vi.spyOn(prisma.user, 'findUnique').mockResolvedValue(mockPassenger);
 

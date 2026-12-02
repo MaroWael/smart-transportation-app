@@ -1,0 +1,741 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+
+import { Avatar, Card, Screen } from '@/components/ui';
+import { TransitLoadingScreen } from '@/components/transit-loading-screen';
+import { fontFamily, spacing } from '@/constants/theme';
+import { useAuth } from '@/context/auth-context';
+import { useTheme } from '@/hooks/use-theme';
+import { ApiError } from '@/lib/api';
+import {
+  AdminStats,
+  fetchAdminStats,
+  fetchTrafficOverview,
+  TrafficOverview,
+} from '@/lib/transport-api';
+
+function formatCompactNumber(value: number | undefined | null): string {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  if (value >= 1_000_000) {
+    const num = value / 1_000_000;
+    return `${num >= 10 ? Math.round(num) : num.toFixed(1).replace(/\.0$/, '')}M`;
+  }
+  if (value >= 1_000) {
+    const num = value / 1_000;
+    return `${num >= 10 ? Math.round(num) : num.toFixed(1).replace(/\.0$/, '')}K`;
+  }
+  return String(value);
+}
+
+function formatTrafficMood(
+  summary?: { high: number; moderate: number; low: number } | null
+): string {
+  if (!summary) return 'Ring Road live';
+  if (summary.high > 0 && summary.moderate > 0) {
+    return `${summary.high} High · ${summary.moderate} Medium`;
+  }
+  if (summary.high > 0) {
+    return `${summary.high} High · ${summary.low} Low`;
+  }
+  if (summary.moderate > 0) {
+    return `${summary.moderate} Medium · ${summary.low} Low`;
+  }
+  return 'All Low';
+}
+
+function SpringTile({
+  children,
+  onPress,
+  style,
+  accessibilityLabel,
+}: {
+  children: React.ReactNode;
+  onPress: () => void;
+  style?: any;
+  accessibilityLabel?: string;
+}) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  return (
+    <Animated.View style={[style, { transform: [{ scale }] }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+        onPressIn={() =>
+          Animated.spring(scale, {
+            toValue: 0.965,
+            tension: 280,
+            friction: 18,
+            useNativeDriver: true,
+          }).start()
+        }
+        onPressOut={() =>
+          Animated.spring(scale, {
+            toValue: 1,
+            tension: 240,
+            friction: 15,
+            useNativeDriver: true,
+          }).start()
+        }
+      >
+        {children}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+export function AdminDashboard() {
+  const theme = useTheme();
+  const router = useRouter();
+  const { user, token, logout } = useAuth();
+
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [traffic, setTraffic] = useState<TrafficOverview | null>(null);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const isInitialLoading = Boolean(user?.id && loadedUserId !== user.id);
+
+  // Staggered entrance + calm live dot breathing
+  const enterHeader = useRef(new Animated.Value(0)).current;
+  const enterHero = useRef(new Animated.Value(0)).current;
+  const enterGrid = useRef(new Animated.Value(0)).current;
+  const liveDotOpacity = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (isInitialLoading) return;
+    enterHeader.setValue(0);
+    enterHero.setValue(0);
+    enterGrid.setValue(0);
+
+    Animated.stagger(70, [
+      Animated.spring(enterHeader, {
+        toValue: 1,
+        tension: 75,
+        friction: 12,
+        useNativeDriver: true,
+      }),
+      Animated.spring(enterHero, {
+        toValue: 1,
+        tension: 72,
+        friction: 11,
+        useNativeDriver: true,
+      }),
+      Animated.spring(enterGrid, {
+        toValue: 1,
+        tension: 72,
+        friction: 11,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(liveDotOpacity, {
+          toValue: 0.25,
+          duration: 900,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(liveDotOpacity, {
+          toValue: 1,
+          duration: 900,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    pulse.start();
+    return () => pulse.stop();
+  }, [isInitialLoading, enterHeader, enterHero, enterGrid, liveDotOpacity]);
+
+  const loadSummary = useCallback(async () => {
+    if (!token || !user?.id) return;
+    const targetUserId = user.id;
+    try {
+      const [statsRes, trafficRes] = await Promise.all([
+        fetchAdminStats(token),
+        fetchTrafficOverview(token),
+      ]);
+      setStats(statsRes);
+      setTraffic(trafficRes);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        await logout();
+        return;
+      }
+    } finally {
+      setLoadedUserId(targetUserId);
+    }
+  }, [token, user?.id, logout]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadSummary();
+    }, [loadSummary])
+  );
+
+  const sectionAnim = (anim: Animated.Value) => ({
+    opacity: anim,
+    transform: [
+      {
+        translateY: anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [14, 0],
+        }),
+      },
+    ],
+  });
+
+  if (isInitialLoading) {
+    return (
+      <Modal
+        visible
+        transparent={false}
+        animationType="none"
+        statusBarTranslucent
+      >
+        <TransitLoadingScreen
+          isAdmin
+          userName={user?.fullName ?? undefined}
+        />
+      </Modal>
+    );
+  }
+
+  const firstName = user?.fullName?.trim()?.split(/\s+/)?.[0] ?? 'Admin';
+
+  return (
+    <Screen scrollable={false}>
+      {/* Top Executive Header */}
+      <Animated.View style={[styles.topHeader, sectionAnim(enterHeader)]}>
+        <View style={{ flex: 1 }}>
+          <View style={styles.rolePillRow}>
+            <View style={[styles.rolePill, { backgroundColor: theme.accentSoft }]}>
+              <Ionicons name="shield-checkmark" size={11} color={theme.primary} />
+              <Text style={[styles.rolePillText, { color: theme.primary }]}>
+                ADMIN COMMAND CENTER
+              </Text>
+            </View>
+          </View>
+          <Text style={[styles.greetingTitle, { color: theme.textPrimary }]}>
+            Hi, {firstName}
+          </Text>
+          <Text style={[styles.greetingSub, { color: theme.textSecondary }]}>
+            Cairo Smart Transit · Operations
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/(app)/(tabs)/profile' as any)}
+        >
+          <Avatar name={user?.fullName ?? user?.email ?? ''} size={46} />
+        </Pressable>
+      </Animated.View>
+
+      {/* Hero Telemetry Card */}
+      <Animated.View style={[styles.heroWrap, sectionAnim(enterHero)]}>
+        <View style={[styles.heroCard, { backgroundColor: theme.primary }]}>
+          <View style={styles.heroTopRow}>
+            <View style={styles.heroStatusPill}>
+              <Animated.View
+                style={[styles.heroLiveDot, { opacity: liveDotOpacity }]}
+              />
+              <Text style={styles.heroStatusText}>NETWORK LIVE</Text>
+            </View>
+            <Text style={styles.heroPeriod} numberOfLines={1}>
+              {traffic?.context.periodLabel ?? 'Cairo Metro & BRT'}
+            </Text>
+          </View>
+
+          <View style={styles.kpiGrid}>
+            <View style={styles.kpiTile}>
+              <View style={styles.kpiTileHeader}>
+                <Ionicons name="people" size={14} color="#93C5FD" />
+                <Text style={styles.kpiLabel} numberOfLines={1}>
+                  Users
+                </Text>
+              </View>
+              <Text
+                style={styles.kpiValue}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                {formatCompactNumber(stats?.users.total)}
+              </Text>
+              <Text style={styles.kpiMeta} numberOfLines={1}>
+                {stats
+                  ? `${formatCompactNumber(stats.users.passengers)} riders · ${formatCompactNumber(stats.users.stationEmployees)} staff`
+                  : 'Loading…'}
+              </Text>
+            </View>
+
+            <View style={styles.kpiTile}>
+              <View style={styles.kpiTileHeader}>
+                <Ionicons name="ticket" size={14} color="#86EFAC" />
+                <Text style={styles.kpiLabel} numberOfLines={1}>
+                  Tickets
+                </Text>
+              </View>
+              <Text
+                style={styles.kpiValue}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                {formatCompactNumber(stats?.bookings.confirmed)}
+              </Text>
+              <Text style={styles.kpiMeta} numberOfLines={1}>
+                {stats
+                  ? `${formatCompactNumber(stats.bookings.total)} total bookings`
+                  : 'Loading…'}
+              </Text>
+            </View>
+
+            <View style={styles.kpiTile}>
+              <View style={styles.kpiTileHeader}>
+                <Ionicons name="cash" size={14} color="#FDE68A" />
+                <Text style={styles.kpiLabel} numberOfLines={1}>
+                  Revenue
+                </Text>
+              </View>
+              <View style={styles.kpiValueRow}>
+                <Text
+                  style={styles.kpiValue}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                >
+                  {formatCompactNumber(stats?.revenue.totalEgp)}
+                </Text>
+                {stats ? <Text style={styles.kpiUnit}>EGP</Text> : null}
+              </View>
+              <Text style={styles.kpiMeta} numberOfLines={1}>
+                {stats
+                  ? `${formatCompactNumber(stats.validations.total)} gate scans`
+                  : 'Confirmed sales'}
+              </Text>
+            </View>
+
+            <View style={styles.kpiTile}>
+              <View style={styles.kpiTileHeader}>
+                <Ionicons name="pulse" size={14} color="#FCA5A5" />
+                <Text style={styles.kpiLabel} numberOfLines={1}>
+                  BRT Roads
+                </Text>
+              </View>
+              <Text
+                style={styles.kpiValue}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
+                {formatCompactNumber(stats?.trafficSegments)}
+              </Text>
+              <Text style={styles.kpiMeta} numberOfLines={1}>
+                {formatTrafficMood(traffic?.summary)}
+              </Text>
+            </View>
+          </View>
+        </View>
+      </Animated.View>
+
+      {/* Clean 2x2 Management Hub */}
+      <Animated.View style={[styles.section, sectionAnim(enterGrid)]}>
+        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          CONTROL MODULES
+        </Text>
+
+        <View style={styles.gridWrap}>
+          <View style={styles.gridRow}>
+            <SpringTile
+              onPress={() => router.push('/admin?section=fares' as any)}
+              accessibilityLabel="Manage Fare Pricing"
+              style={styles.gridCell}
+            >
+              <Card style={styles.hubCard} contentStyle={styles.hubCardContent}>
+                <View style={styles.hubTopRow}>
+                  <View
+                    style={[styles.hubIconWrap, { backgroundColor: '#DBEAFE' }]}
+                  >
+                    <Ionicons name="pricetag" size={20} color="#0B4F8A" />
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={theme.textSecondary}
+                  />
+                </View>
+                <Text style={[styles.hubTitle, { color: theme.textPrimary }]}>
+                  Fare Pricing
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.hubSub, { color: theme.textSecondary }]}
+                >
+                  {stats
+                    ? `${stats.activeFareRules} active tiers`
+                    : 'Metro & BRT fares'}
+                </Text>
+              </Card>
+            </SpringTile>
+
+            <SpringTile
+              onPress={() => router.push('/admin?section=traffic' as any)}
+              accessibilityLabel="Manage BRT Traffic"
+              style={styles.gridCell}
+            >
+              <Card style={styles.hubCard} contentStyle={styles.hubCardContent}>
+                <View style={styles.hubTopRow}>
+                  <View
+                    style={[styles.hubIconWrap, { backgroundColor: '#FEF3C7' }]}
+                  >
+                    <Ionicons name="pulse" size={20} color="#D97706" />
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={theme.textSecondary}
+                  />
+                </View>
+                <Text style={[styles.hubTitle, { color: theme.textPrimary }]}>
+                  Traffic Monitor
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.hubSub, { color: theme.textSecondary }]}
+                >
+                  {traffic
+                    ? formatTrafficMood(traffic.summary)
+                    : 'Ring Road overrides'}
+                </Text>
+              </Card>
+            </SpringTile>
+          </View>
+
+          <View style={styles.gridRow}>
+            <SpringTile
+              onPress={() => router.push('/admin?section=users' as any)}
+              accessibilityLabel="Manage User Roles"
+              style={styles.gridCell}
+            >
+              <Card style={styles.hubCard} contentStyle={styles.hubCardContent}>
+                <View style={styles.hubTopRow}>
+                  <View
+                    style={[styles.hubIconWrap, { backgroundColor: '#EDE9FE' }]}
+                  >
+                    <Ionicons name="people" size={20} color="#7C3AED" />
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={theme.textSecondary}
+                  />
+                </View>
+                <Text style={[styles.hubTitle, { color: theme.textPrimary }]}>
+                  Users & Access
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.hubSub, { color: theme.textSecondary }]}
+                >
+                  {stats
+                    ? stats.users.blocked > 0
+                      ? `${formatCompactNumber(stats.users.total)} total · ${stats.users.blocked} blocked`
+                      : `${formatCompactNumber(stats.users.total)} active accounts`
+                    : 'Roles & blocking'}
+                </Text>
+              </Card>
+            </SpringTile>
+
+            <SpringTile
+              onPress={() => router.push('/map' as any)}
+              accessibilityLabel="Open Live Transit Map"
+              style={styles.gridCell}
+            >
+              <Card style={styles.hubCard} contentStyle={styles.hubCardContent}>
+                <View style={styles.hubTopRow}>
+                  <View
+                    style={[styles.hubIconWrap, { backgroundColor: '#DCFCE7' }]}
+                  >
+                    <Ionicons name="map" size={20} color="#16A34A" />
+                  </View>
+                  <Animated.View
+                    style={[styles.hubLiveDot, { opacity: liveDotOpacity }]}
+                  />
+                </View>
+                <Text style={[styles.hubTitle, { color: theme.textPrimary }]}>
+                  Live Map
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.hubSub, { color: theme.textSecondary }]}
+                >
+                  Metro, BRT & traffic
+                </Text>
+              </Card>
+            </SpringTile>
+          </View>
+        </View>
+
+        {/* Bookings & Gate Audit Bar */}
+        <SpringTile
+          onPress={() => router.push('/admin?section=audit' as any)}
+          accessibilityLabel="Open Bookings and Gate Audit"
+          style={styles.auditBarWrap}
+        >
+          <Card style={styles.auditCard} contentStyle={styles.auditCardContent}>
+            <View style={[styles.auditIconWrap, { backgroundColor: '#E0F2FE' }]}>
+              <Ionicons name="receipt" size={20} color="#0284C7" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.auditTitle, { color: theme.textPrimary }]}>
+                Bookings & Gate Audit
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={[styles.auditSub, { color: theme.textSecondary }]}
+              >
+                Inspect platform bookings & gate scan log
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={theme.textSecondary}
+            />
+          </Card>
+        </SpringTile>
+      </Animated.View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  topHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
+    gap: spacing.sm,
+  },
+  rolePillRow: {
+    flexDirection: 'row',
+    marginBottom: 4,
+  },
+  rolePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 999,
+  },
+  rolePillText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 10,
+    letterSpacing: 0.7,
+  },
+  greetingTitle: {
+    fontFamily: fontFamily.bold,
+    fontSize: 22,
+    letterSpacing: -0.4,
+  },
+  greetingSub: {
+    fontFamily: fontFamily.regular,
+    fontSize: 12.5,
+    marginTop: 1,
+  },
+  heroWrap: {
+    marginBottom: spacing.md,
+  },
+  heroCard: {
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    shadowColor: '#0B4F8A',
+    shadowOpacity: 0.22,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 5,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    gap: 8,
+  },
+  heroStatusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  heroLiveDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: '#4ADE80',
+  },
+  heroStatusText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 10,
+    color: '#FFFFFF',
+    letterSpacing: 0.8,
+  },
+  heroPeriod: {
+    fontFamily: fontFamily.regular,
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.85)',
+    flexShrink: 1,
+  },
+  kpiGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  kpiTile: {
+    width: '47%',
+    flexGrow: 1,
+    backgroundColor: 'rgba(255,255,255,0.11)',
+    borderRadius: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+  },
+  kpiTileHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  kpiValueRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 4,
+  },
+  kpiValue: {
+    fontFamily: fontFamily.bold,
+    fontSize: 23,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+    flexShrink: 1,
+  },
+  kpiUnit: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.72)',
+    letterSpacing: 0.4,
+  },
+  kpiLabel: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.82)',
+    letterSpacing: 0.3,
+  },
+  kpiMeta: {
+    fontFamily: fontFamily.regular,
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.72)',
+    marginTop: 2,
+  },
+  section: {
+    marginBottom: spacing.lg,
+  },
+  sectionTitle: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 11.5,
+    letterSpacing: 0.6,
+    marginBottom: spacing.sm,
+  },
+  gridWrap: {
+    gap: spacing.sm,
+  },
+  gridRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  gridCell: {
+    flex: 1,
+  },
+  hubCard: {
+    width: '100%',
+  },
+  hubCardContent: {
+    paddingVertical: 13,
+    paddingHorizontal: 13,
+  },
+  hubTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  hubIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hubLiveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#16A34A',
+  },
+  hubTitle: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 14.5,
+    letterSpacing: -0.2,
+  },
+  hubSub: {
+    fontFamily: fontFamily.regular,
+    fontSize: 11.5,
+    marginTop: 2,
+  },
+  auditBarWrap: {
+    marginTop: spacing.sm,
+  },
+  auditCard: {
+    width: '100%',
+  },
+  auditCardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 13,
+  },
+  auditIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  auditTitle: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 14.5,
+  },
+  auditSub: {
+    fontFamily: fontFamily.regular,
+    fontSize: 11.5,
+    marginTop: 1,
+  },
+});

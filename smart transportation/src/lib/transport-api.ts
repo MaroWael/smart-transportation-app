@@ -906,4 +906,199 @@ export async function simulateTrafficRefresh(
   return postWithAuth<TrafficOverview>('/traffic/simulate', params ?? {}, token);
 }
 
+async function patchWithAuth<T>(
+  path: string,
+  body: unknown,
+  token: string,
+  signal?: AbortSignal
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err;
+    }
+    throw new ApiError(0, 'Network request failed', err);
+  }
+
+  if (!response.ok) {
+    let parsed: unknown;
+    try {
+      parsed = await response.json();
+    } catch {
+      parsed = null;
+    }
+    throw new ApiError(response.status, response.statusText, parsed);
+  }
+
+  const json = (await response.json()) as { status: string; data: T };
+  return json.data;
+}
+
+export async function overrideTrafficSegmentApi(
+  segmentId: string,
+  congestionLevel: CongestionLevel,
+  token: string
+): Promise<TrafficSegmentItem> {
+  return patchWithAuth<TrafficSegmentItem>(
+    `/traffic/${segmentId}`,
+    { congestionLevel },
+    token
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Admin Control Panel API (O12)
+// ---------------------------------------------------------------------------
+
+export type AdminUserRole = 'PASSENGER' | 'STATION_EMPLOYEE' | 'ADMIN';
+
+export interface AdminStats {
+  users: {
+    total: number;
+    passengers: number;
+    stationEmployees: number;
+    admins: number;
+    blocked: number;
+  };
+  bookings: {
+    total: number;
+    confirmed: number;
+    metro: number;
+    bus: number;
+  };
+  revenue: {
+    totalEgp: number;
+  };
+  validations: {
+    total: number;
+  };
+  activeFareRules: number;
+  trafficSegments: number;
+}
+
+export interface AdminBookingItem {
+  id: string;
+  transportType: TransportType;
+  originName: string;
+  destinationName: string;
+  busRouteCode: string | null;
+  stopCount: number;
+  totalAmount: number;
+  currency: string;
+  status: BookingStatus;
+  createdAt: string;
+  passenger: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
+  ticket: {
+    id: string;
+    ticketCode: string;
+    status: TicketStatus;
+    issuedAt: string;
+    expiresAt: string;
+    checkedInAt: string | null;
+    usedAt: string | null;
+  } | null;
+}
+
+export interface AdminUserItem {
+  id: string;
+  fullName: string;
+  email: string;
+  role: AdminUserRole;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminFareRuleItem {
+  id: string;
+  transportType: TransportType;
+  minStops: number;
+  maxStops: number;
+  price: number;
+  currency: string;
+  isActive: boolean;
+}
+
+export async function fetchAdminStats(
+  token: string,
+  signal?: AbortSignal
+): Promise<AdminStats> {
+  return fetchWithAuth<AdminStats>('/admin/stats', token, signal);
+}
+
+export async function fetchAdminUsers(
+  token: string,
+  signal?: AbortSignal
+): Promise<AdminUserItem[]> {
+  return fetchWithAuth<AdminUserItem[]>('/admin/users', token, signal);
+}
+
+export async function updateAdminUserRole(
+  userId: string,
+  role: AdminUserRole,
+  token: string
+): Promise<AdminUserItem> {
+  return patchWithAuth<AdminUserItem>(`/admin/users/${userId}/role`, { role }, token);
+}
+
+export async function fetchAdminFareRules(
+  token: string,
+  signal?: AbortSignal
+): Promise<AdminFareRuleItem[]> {
+  return fetchWithAuth<AdminFareRuleItem[]>('/admin/fare-rules', token, signal);
+}
+
+export async function updateAdminFareRulePrice(
+  fareRuleId: string,
+  price: number,
+  token: string
+): Promise<AdminFareRuleItem> {
+  return patchWithAuth<AdminFareRuleItem>(`/admin/fare-rules/${fareRuleId}`, { price }, token);
+}
+
+export async function updateAdminUserStatus(
+  userId: string,
+  isActive: boolean,
+  token: string
+): Promise<AdminUserItem> {
+  return patchWithAuth<AdminUserItem>(
+    `/admin/users/${userId}/status`,
+    { isActive },
+    token
+  );
+}
+
+export async function fetchAdminBookings(
+  token: string,
+  signal?: AbortSignal
+): Promise<AdminBookingItem[]> {
+  return fetchWithAuth<AdminBookingItem[]>('/admin/bookings', token, signal);
+}
+
+export async function revokeAdminTicket(
+  ticketId: string,
+  token: string
+): Promise<{ id: string; ticketCode: string; status: TicketStatus }> {
+  return patchWithAuth<{ id: string; ticketCode: string; status: TicketStatus }>(
+    `/admin/tickets/${ticketId}/revoke`,
+    {},
+    token
+  );
+}
+
+
 

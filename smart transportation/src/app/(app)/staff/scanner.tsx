@@ -57,8 +57,7 @@ export default function StaffScannerScreen() {
   const [loadingLogs, setLoadingLogs] = useState(false);
   const [refreshingLogs, setRefreshingLogs] = useState(false);
 
-  const isStaff =
-    user?.role === 'STATION_EMPLOYEE' || user?.role === 'ADMIN';
+  const isStaff = user?.role === 'STATION_EMPLOYEE';
 
   const loadLogs = useCallback(async () => {
     if (!token || !isStaff) return;

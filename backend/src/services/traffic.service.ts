@@ -92,19 +92,19 @@ export function getCairoTimeContext(
   const isWeekendOrHoliday = isFriOrSat || isThuEvening;
   const isRushHour = isMorningRush || isAfternoonRush;
 
-  let periodLabel = 'Midday Moderate Flow';
+  let periodLabel = 'Midday Traffic';
   if (isMorningRush) {
-    periodLabel = 'Morning Rush (Sun–Thu, 6–9 AM · School & Work)';
+    periodLabel = 'Morning Rush';
   } else if (isAfternoonRush) {
-    periodLabel = 'Afternoon Rush (Sun–Thu, 3–6 PM · School & Work)';
+    periodLabel = 'Afternoon Rush';
   } else if (isFriOrSat && hour >= 9 && hour < 23) {
-    periodLabel = 'Weekend Holiday Flow (Thu–Sat · Intermediate)';
+    periodLabel = 'Weekend Traffic';
   } else if (isThuEvening) {
-    periodLabel = 'Thursday Evening Leisure Flow (Intermediate)';
+    periodLabel = 'Thursday Evening';
   } else if (hour >= 22 || hour < 6) {
-    periodLabel = 'Off-Peak Night Flow (Light Traffic)';
+    periodLabel = 'Night Traffic';
   } else if (hour >= 19 && hour < 22) {
-    periodLabel = 'Evening Commute Flow';
+    periodLabel = 'Evening Traffic';
   }
 
   return {

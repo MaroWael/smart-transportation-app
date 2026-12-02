@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
@@ -663,13 +663,22 @@ function buildMapLibreWebViewHtml(
 export default function InteractiveMapScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const params = useLocalSearchParams<{ layer?: string }>();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const { token, logout } = useAuth();
   const webViewRef = useRef<any>(null);
 
-  // Default to clean Metro view (users can switch to BRT, Traffic, or All anytime)
-  const [layerMode, setLayerMode] = useState<LayerMode>('METRO');
+  const initialLayer: LayerMode = (() => {
+    const raw = (Array.isArray(params.layer) ? params.layer[0] : params.layer)?.toUpperCase();
+    if (raw === 'ALL' || raw === 'METRO' || raw === 'BRT' || raw === 'TRAFFIC') {
+      return raw;
+    }
+    return 'METRO';
+  })();
+
+  // Default to clean Metro view (or pre-selected layer when opened via ?layer=TRAFFIC etc.)
+  const [layerMode, setLayerMode] = useState<LayerMode>(initialLayer);
   const [selectedMetroLine, setSelectedMetroLine] = useState<number | null>(null);
   const [selectedBrtCode, setSelectedBrtCode] = useState<string | null>(null);
   const [sheetExpanded, setSheetExpanded] = useState(false);

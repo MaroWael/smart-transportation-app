@@ -840,6 +840,155 @@ export const openapi = {
         },
       },
     },
+    "/api/admin/stats": {
+      get: {
+        tags: ["Admin"],
+        summary: "Get system-wide overview metrics (Admin only)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "Users, bookings, validations, fare rules, and traffic counts" },
+          "403": { description: "Forbidden (Admin only)" },
+        },
+      },
+    },
+    "/api/admin/users": {
+      get: {
+        tags: ["Admin"],
+        summary: "List all registered users (Admin only)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "List of users without password hashes" },
+          "403": { description: "Forbidden (Admin only)" },
+        },
+      },
+    },
+    "/api/admin/users/{id}/role": {
+      patch: {
+        tags: ["Admin"],
+        summary: "Update a user's role (Admin only)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  role: { type: "string", enum: ["PASSENGER", "STATION_EMPLOYEE", "ADMIN"] },
+                },
+                required: ["role"],
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Updated user" },
+          "400": { description: "Invalid role or self-demotion attempt" },
+          "403": { description: "Forbidden (Admin only)" },
+          "404": { description: "User not found" },
+        },
+      },
+    },
+    "/api/admin/fare-rules": {
+      get: {
+        tags: ["Admin"],
+        summary: "List active Metro & BRT fare rules (Admin only)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "Active fare rules" },
+          "403": { description: "Forbidden (Admin only)" },
+        },
+      },
+    },
+    "/api/admin/fare-rules/{id}": {
+      patch: {
+        tags: ["Admin"],
+        summary: "Update a Metro or BRT fare rule price (Admin only)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  price: { type: "number", example: 12 },
+                },
+                required: ["price"],
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Updated fare rule" },
+          "400": { description: "Invalid price" },
+          "403": { description: "Forbidden (Admin only)" },
+          "404": { description: "Fare rule not found" },
+        },
+      },
+    },
+    "/api/admin/users/{id}/status": {
+      patch: {
+        tags: ["Admin"],
+        summary: "Block or unblock a user account (Admin only)",
+        description: "Soft-disables (isActive=false) or reactivates a user account. Admins cannot block themselves.",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: { isActive: { type: "boolean", example: false } },
+                required: ["isActive"],
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Updated user status" },
+          "400": { description: "Invalid input or self-block attempted" },
+          "403": { description: "Forbidden (Admin only)" },
+          "404": { description: "User not found" },
+        },
+      },
+    },
+    "/api/admin/bookings": {
+      get: {
+        tags: ["Admin"],
+        summary: "List recent platform bookings (Admin only)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "Recent bookings across all passengers" },
+          "403": { description: "Forbidden (Admin only)" },
+        },
+      },
+    },
+    "/api/admin/tickets/{id}/revoke": {
+      patch: {
+        tags: ["Admin"],
+        summary: "Revoke an ACTIVE or CHECKED_IN ticket (Admin only)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          "200": { description: "Ticket revoked" },
+          "400": { description: "Ticket cannot be revoked in current state" },
+          "403": { description: "Forbidden (Admin only)" },
+          "404": { description: "Ticket not found" },
+        },
+      },
+    },
   },
   components: {
     securitySchemes: {

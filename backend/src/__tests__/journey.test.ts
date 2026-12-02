@@ -232,6 +232,8 @@ describe('POST /api/journeys/calculate', () => {
       createdAt: new Date(),
       updatedAt: new Date(),
     });
+    vi.spyOn(prisma.trafficSegment, 'findMany').mockResolvedValue([]);
+    vi.spyOn(prisma.trafficSegment, 'findMany').mockResolvedValue([]);
 
     const res = await supertest(app)
       .post('/api/journeys/calculate')

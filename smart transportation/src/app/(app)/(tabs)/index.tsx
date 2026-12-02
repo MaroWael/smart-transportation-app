@@ -15,6 +15,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Screen, Card, Badge, Avatar } from '@/components/ui';
+import { AdminDashboard } from '@/components/admin-dashboard';
 import { TransitLoadingScreen } from '@/components/transit-loading-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { fontFamily, fontSize, spacing } from '@/constants/theme';
@@ -86,9 +87,8 @@ export default function HomeScreen() {
   // Adapt visible recent journeys to screen height so Home fits cleanly with zero scrolling
   const maxRecentVisible = windowHeight >= 940 ? 3 : windowHeight >= 680 ? 2 : 1;
 
+  const isAdminOnly = user?.role === 'ADMIN';
   const isStaffOnly = user?.role === 'STATION_EMPLOYEE';
-  const isStaffOrAdmin =
-    user?.role === 'STATION_EMPLOYEE' || user?.role === 'ADMIN';
 
   const [recentBookings, setRecentBookings] = useState<BookingRecord[]>([]);
   const [recentScans, setRecentScans] = useState<TicketValidationLogItem[]>([]);
@@ -96,7 +96,9 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const isInitialLoading = Boolean(user?.id && loadedUserId !== user.id);
+  const isInitialLoading = Boolean(
+    user?.id && !isAdminOnly && loadedUserId !== user.id
+  );
 
   // Calm green opacity-breathing live dot (starts once Home is mounted)
   const liveDotOpacity = useRef(new Animated.Value(1)).current;
@@ -253,7 +255,7 @@ export default function HomeScreen() {
   }, [user?.id, loadedUserId, fadeAnim]);
 
   const loadHomeData = useCallback(async () => {
-    if (!token || !user?.id) return;
+    if (!token || !user?.id || isAdminOnly) return;
     const targetUserId = user.id;
     try {
       if (isStaffOnly) {
@@ -272,7 +274,7 @@ export default function HomeScreen() {
       setLoadedUserId(targetUserId);
       setRefreshing(false);
     }
-  }, [token, user?.id, isStaffOnly, logout]);
+  }, [token, user?.id, isAdminOnly, isStaffOnly, logout]);
 
   useEffect(() => {
     if (!isInitialLoading) {
@@ -326,6 +328,11 @@ export default function HomeScreen() {
     setRefreshing(true);
     await loadHomeData();
   };
+
+  // Dedicated Admin Command Center Home (no passenger booking/my-tickets clutter)
+  if (isAdminOnly) {
+    return <AdminDashboard />;
+  }
 
   if (isInitialLoading) {
     return (
@@ -671,44 +678,6 @@ export default function HomeScreen() {
           <Avatar name={user?.fullName ?? user?.email ?? ''} size={44} />
         </Pressable>
       </Animated.View>
-
-      {/* Admin QR Scanner shortcut (ADMIN can access both passenger & staff flows) */}
-      {isStaffOrAdmin ? (
-        <View style={styles.searchSection}>
-          <Card
-            onPress={() => router.push('/staff/scanner' as any)}
-            accessibilityLabel="Scan passenger QR ticket"
-            style={[styles.searchCard, { borderColor: theme.primary }]}
-            contentStyle={styles.searchCardContent}
-          >
-            <View
-              style={[
-                styles.searchIconCircle,
-                { backgroundColor: theme.primary },
-              ]}
-            >
-              <Ionicons name="qr-code" size={20} color="#FFFFFF" />
-            </View>
-            <View style={styles.searchTextWrapper}>
-              <Text style={[styles.searchTitle, { color: theme.textPrimary }]}>
-                Scan Passenger Ticket
-              </Text>
-              <Text
-                style={[styles.searchPlaceholder, { color: theme.textSecondary }]}
-                numberOfLines={1}
-              >
-                Verify QR boarding passes & view scan log
-              </Text>
-            </View>
-            <Ionicons
-              name="arrow-forward-circle"
-              size={26}
-              color={theme.primary}
-              style={styles.searchTrailing}
-            />
-          </Card>
-        </View>
-      ) : null}
 
       {/* Branded Hero "Where to?" Card */}
       <Animated.View style={[styles.searchSection, sectionAnimStyle(enterHero)]}>

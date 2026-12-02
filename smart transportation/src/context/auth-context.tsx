@@ -79,7 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setToken(null);
           setUser(null);
           setStatus('unauthenticated');
-          setError(null);
+          setError(apiErr.status === 403 ? 'errors.inactiveAccount' : null);
           setFieldErrors(null);
         } else {
           // Network failure / timeout: keep token, show retry overlay.
@@ -112,6 +112,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setError('auth.invalidCredentials');
           return;
         }
+        if (apiErr.status === 403) {
+          setError('errors.inactiveAccount');
+          return;
+        }
         if (apiErr.status === 409) {
           setError('errors.emailTaken');
           return;
@@ -141,6 +145,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // 401 on login/register must NOT log out.
         if (apiErr.status === 401) {
           setError('auth.invalidCredentials');
+          return;
+        }
+        if (apiErr.status === 403) {
+          setError('errors.inactiveAccount');
           return;
         }
         if (apiErr.status === 409) {

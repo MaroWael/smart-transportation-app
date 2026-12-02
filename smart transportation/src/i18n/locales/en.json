@@ -85,7 +85,7 @@
     "invalidInput": "Invalid input provided. Please check and try again.",
     "invalidCredentials": "Invalid email or password. Please try again.",
     "emailTaken": "This email is already taken. Please use another email.",
-    "inactiveAccount": "Your account is inactive. Please contact support.",
+    "inactiveAccount": "Your account has been blocked by an administrator.",
     "sessionExpired": "Your session has expired. Please log in again.",
     "networkError": "Unable to connect. Please try again.",
     "somethingWentWrong": "Something went wrong. Please try again.",

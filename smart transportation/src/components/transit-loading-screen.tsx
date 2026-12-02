@@ -7,11 +7,13 @@ import { fontFamily } from '@/constants/theme';
 
 type TransitLoadingScreenProps = {
   isStaff?: boolean;
+  isAdmin?: boolean;
   userName?: string;
 };
 
 export function TransitLoadingScreen({
   isStaff = false,
+  isAdmin = false,
   userName,
 }: TransitLoadingScreenProps) {
   const theme = useTheme();
@@ -153,7 +155,7 @@ export function TransitLoadingScreen({
             ]}
           >
             <Ionicons
-              name={isStaff ? 'qr-code' : 'subway'}
+              name={isAdmin ? 'shield-checkmark' : isStaff ? 'qr-code' : 'subway'}
               size={34}
               color="#FFFFFF"
             />
@@ -166,7 +168,11 @@ export function TransitLoadingScreen({
             numberOfLines={1}
             style={[styles.brandPillText, { color: theme.primary }]}
           >
-            {isStaff ? 'STATION STAFF' : 'SMART TRANSIT'}
+            {isAdmin
+              ? 'ADMIN COMMAND CENTER'
+              : isStaff
+                ? 'STATION STAFF'
+                : 'SMART TRANSIT'}
           </Text>
         </View>
 
@@ -175,9 +181,11 @@ export function TransitLoadingScreen({
           {firstName ? `Welcome, ${firstName}` : 'Smart Transit'}
         </Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          {isStaff
-            ? 'Loading gate scanner & recent validations...'
-            : 'Loading your tickets & Cairo transit network...'}
+          {isAdmin
+            ? 'Loading network telemetry & control modules...'
+            : isStaff
+              ? 'Loading gate scanner & recent validations...'
+              : 'Loading your tickets & Cairo transit network...'}
         </Text>
 
         {/* Animated 3-Dot Wave */}
