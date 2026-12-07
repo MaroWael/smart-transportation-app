@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1140" viewBox="0 0 1900 1140" style="background:#FFFFFF;font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="112%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1E293B"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#4338CA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-extend" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1E3A8A"/>
+    </marker>
+    
+  </defs>
+  <rect width="1900" height="1140" fill="#FFFFFF"/>
+  
+  <g>
+    <rect x="0" y="0" width="1900" height="68" fill="#1E293B"/>
+    <rect x="0" y="64" width="1900" height="4" fill="#3B82F6"/>
+    <text x="36" y="34" font-size="22" font-weight="700" fill="#FFFFFF">Data Flow Diagram — Level 2</text>
+    <text x="36" y="54" font-size="13" font-weight="400" fill="#CBD5E1">Gane &amp; Sarson Notation — Detailed Decomposition of Process 4.0 (Booking, Payment &amp; QR) and Process 5.0 (QR Validation)</text>
+    <text x="1864" y="42" font-size="13" font-weight="600" fill="#93C5FD" text-anchor="end">Smart Transportation App — System Analysis &amp; Design</text>
+  </g>
+
+  <g>
+    <rect x="40" y="92" width="1820" height="495" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="8,5"/>
+    <rect x="60" y="106" width="445" height="32" rx="6" fill="#0284C7"/>
+    <text x="282" y="127" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Decomposition of Process 4.0 — Booking, Payment &amp; QR Issuance</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="62.5" y="308.0" width="165" height="74" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.2"/>
+    <text x="145" y="349.9" font-size="14" font-weight="700" fill="#7C2D12" text-anchor="middle"><tspan x="145" dy="0">Passenger</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1652.5" y="188.0" width="185" height="74" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.2"/>
+    <text x="1745" y="220.9" font-size="14" font-weight="700" fill="#7C2D12" text-anchor="middle"><tspan x="1745" dy="0">Stripe Payment</tspan><tspan x="1745" dy="18">Gateway</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1627.5" y="336.0" width="215" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="1627.5" y="336.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1842.5,336.0 L 1627.5,336.0 L 1627.5,394.0 L 1842.5,394.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="1669.5" y1="336.0" x2="1669.5" y2="394.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="1648.5" y="370.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D5</text>
+    <text x="1756.0" y="369.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1756.0" dy="0">Payments</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1627.5" y="476.0" width="215" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="1627.5" y="476.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1842.5,476.0 L 1627.5,476.0 L 1627.5,534.0 L 1842.5,534.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="1669.5" y1="476.0" x2="1669.5" y2="534.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="1648.5" y="510.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D4</text>
+    <text x="1756.0" y="509.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1756.0" dy="0">Bookings &amp; Tickets</tspan></text>
+  </g>
+<path d="M 228.0,325.0 L 295.0,325.0 L 295.0,265.0 L 344.0,265.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="242.9" y="234.2" width="104.2" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="295" y="249.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="295" dy="0">Submit Journey</tspan></text>
+<path d="M 556.0,245.0 L 729.0,225.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="573.8" y="201.2" width="136.4" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="642" y="216.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="642" dy="0">Booking ID &amp; Amount</tspan></text>
+<path d="M 450.0,315.0 L 450.0,520.0 L 1626.0,520.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="768.6" y="525.2" width="142.8" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="840" y="540.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="840" dy="0">Save PENDING Booking</tspan></text>
+<path d="M 941.0,208.0 L 1114.0,208.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="968.5" y="179.2" width="117.0" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1027" y="194.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1027" dy="0">Intent Reference</tspan></text>
+<path d="M 835.0,175.0 L 835.0,140.0 L 1745.0,140.0 L 1745.0,186.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1222.8" y="116.2" width="194.3" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1320" y="131.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1320" dy="0">Create PaymentIntent Request</tspan></text>
+<path d="M 1652.0,225.0 L 1327.0,225.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1434.7" y="197.2" width="110.6" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1490" y="212.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1490" dy="0">Payment Outcome</tspan></text>
+<path d="M 1327.0,248.0 L 1460.0,248.0 L 1460.0,365.0 L 1626.0,365.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1463.6" y="337.2" width="142.8" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1535" y="352.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1535" dy="0">Store Payment Record</tspan></text>
+<path d="M 1300.0,275.0 L 1385.0,275.0 L 1385.0,488.0 L 1626.0,488.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1220.0,275.0 L 1220.0,405.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1158.3" y="329.2" width="123.5" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1220" y="344.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1220" dy="0">Payment Succeeded</tspan></text>
+<path d="M 1327.0,455.0 L 1440.0,455.0 L 1440.0,505.0 L 1626.0,505.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1441.0" y="461.5" width="168.0" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1525" y="475.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1525" dy="0">Update Status = CONFIRMED</tspan></text>
+<rect x="1456.8" y="511.2" width="136.4" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1525" y="526.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1525" dy="0">Persist Ticket &amp; QR</tspan></text>
+<path d="M 1114.0,455.0 L 295.0,455.0 L 295.0,365.0 L 228.0,365.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="645.7" y="427.2" width="168.6" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="730" y="442.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="730" dy="0">Return Digital QR Ticket</tspan></text>
+
+  <g filter="url(#shadow)">
+    <rect x="345.0" y="217.0" width="210" height="96" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 357.0,217.0 L 543.0,217.0 Q 555.0,217.0 555.0,229.0 L 555.0,245.0 L 345.0,245.0 L 345.0,229.0 Q 345.0,217.0 357.0,217.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="450.0" y="236.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">4.1</text>
+    <text x="450" y="275.1" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="450" dy="0">Create Pending</tspan><tspan x="450" dy="17">Booking</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="730.0" y="177.0" width="210" height="96" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 742.0,177.0 L 928.0,177.0 Q 940.0,177.0 940.0,189.0 L 940.0,205.0 L 730.0,205.0 L 730.0,189.0 Q 730.0,177.0 742.0,177.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="835.0" y="196.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">4.2</text>
+    <text x="835" y="235.1" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="835" dy="0">Initiate Stripe</tspan><tspan x="835" dy="17">Test Payment</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1115.0" y="177.0" width="210" height="96" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 1127.0,177.0 L 1313.0,177.0 Q 1325.0,177.0 1325.0,189.0 L 1325.0,205.0 L 1115.0,205.0 L 1115.0,189.0 Q 1115.0,177.0 1127.0,177.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="1220.0" y="196.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">4.3</text>
+    <text x="1220" y="235.1" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1220" dy="0">Verify Payment</tspan><tspan x="1220" dy="17">Outcome</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1115.0" y="407.0" width="210" height="96" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 1127.0,407.0 L 1313.0,407.0 Q 1325.0,407.0 1325.0,419.0 L 1325.0,435.0 L 1115.0,435.0 L 1115.0,419.0 Q 1115.0,407.0 1127.0,407.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="1220.0" y="426.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">4.4</text>
+    <text x="1220" y="465.1" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1220" dy="0">Generate Unique</tspan><tspan x="1220" dy="17">QR Ticket</tspan></text>
+  </g>
+
+  <g>
+    <rect x="40" y="612" width="1820" height="430" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="8,5"/>
+    <rect x="60" y="626" width="415" height="32" rx="6" fill="#0284C7"/>
+    <text x="267" y="647" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Decomposition of Process 5.0 — Staff QR Ticket Validation</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="57.5" y="778.0" width="175" height="74" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.2"/>
+    <text x="145" y="810.9" font-size="14" font-weight="700" fill="#7C2D12" text-anchor="middle"><tspan x="145" dy="0">Station</tspan><tspan x="145" dy="18">Employee</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1627.5" y="721.0" width="215" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="1627.5" y="721.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1842.5,721.0 L 1627.5,721.0 L 1627.5,779.0 L 1842.5,779.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="1669.5" y1="721.0" x2="1669.5" y2="779.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="1648.5" y="755.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D4</text>
+    <text x="1756.0" y="754.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1756.0" dy="0">Bookings &amp; Tickets</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1627.5" y="906.0" width="215" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="1627.5" y="906.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1842.5,906.0 L 1627.5,906.0 L 1627.5,964.0 L 1842.5,964.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="1669.5" y1="906.0" x2="1669.5" y2="964.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="1648.5" y="940.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D6</text>
+    <text x="1756.0" y="939.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1756.0" dy="0">Validation Logs</tspan></text>
+  </g>
+<path d="M 233.0,815.0 L 398.0,815.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="269.4" y="784.2" width="91.3" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="315" y="799.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="315" dy="0">Scan QR Code</tspan></text>
+<path d="M 611.0,815.0 L 808.0,815.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="638.6" y="784.2" width="142.8" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="710" y="799.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="710" dy="0">Decoded Ticket Token</tspan></text>
+<path d="M 1626.0,738.0 L 915.0,738.0 L 915.0,765.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1197.2" y="711.2" width="155.7" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1275" y="726.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1275" dy="0">Ticket Record &amp; Expiry</tspan></text>
+<path d="M 915.0,865.0 L 915.0,965.0 L 145.0,965.0 L 145.0,854.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="394.2" y="937.2" width="271.6" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="530" y="952.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="530" dy="0">Reject: Already Used / Expired / Invalid</tspan></text>
+<path d="M 1021.0,815.0 L 1223.0,815.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1069.9" y="784.2" width="104.2" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1122" y="799.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1122" dy="0">Valid &amp; Active</tspan></text>
+<path d="M 1330.0,765.0 L 1330.0,760.0 L 1626.0,760.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1436.0,830.0 L 1530.0,830.0 L 1530.0,935.0 L 1626.0,935.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1466.5" y="904.2" width="117.0" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1525" y="919.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1525" dy="0">Insert Audit Log</tspan></text>
+<path d="M 1330.0,865.0 L 1330.0,1008.0 L 110.0,1008.0 L 110.0,854.0" fill="none" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="636.4" y="1011.2" width="207.2" height="21.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="740" y="1026.0" font-size="11.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="740" dy="0">Confirm Valid Entry / Check-In</tspan></text>
+
+  <g filter="url(#shadow)">
+    <rect x="400.0" y="767.0" width="210" height="96" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 412.0,767.0 L 598.0,767.0 Q 610.0,767.0 610.0,779.0 L 610.0,795.0 L 400.0,795.0 L 400.0,779.0 Q 400.0,767.0 412.0,767.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="505.0" y="786.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">5.1</text>
+    <text x="505" y="825.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="505" dy="0">Decode QR</tspan><tspan x="505" dy="17">Payload</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="810.0" y="767.0" width="210" height="96" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 822.0,767.0 L 1008.0,767.0 Q 1020.0,767.0 1020.0,779.0 L 1020.0,795.0 L 810.0,795.0 L 810.0,779.0 Q 810.0,767.0 822.0,767.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="915.0" y="786.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">5.2</text>
+    <text x="915" y="825.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="915" dy="0">Check Status</tspan><tspan x="915" dy="17">&amp; Expiry</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1225.0" y="767.0" width="210" height="96" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 1237.0,767.0 L 1423.0,767.0 Q 1435.0,767.0 1435.0,779.0 L 1435.0,795.0 L 1225.0,795.0 L 1225.0,779.0 Q 1225.0,767.0 1237.0,767.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="1330.0" y="786.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">5.3</text>
+    <text x="1330" y="825.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1330" dy="0">Mark Used &amp;</tspan><tspan x="1330" dy="17">Log Validation</tspan></text>
+  </g>
+<rect x="1425.6" y="767.5" width="198.8" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1525" y="781.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1525" dy="0">Set Status = USED / CHECKED_IN</tspan></text>
+
+  <g>
+    <rect x="420" y="1066" width="1060" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="440" y="1097" font-size="12.5" font-weight="700" fill="#334155">Gane &amp; Sarson Notation:</text>
+
+    <rect x="625" y="1079" width="38" height="26" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/>
+    <text x="672" y="1097" font-size="12" font-weight="600" fill="#334155">External Entity</text>
+
+    <rect x="795" y="1077" width="44" height="30" rx="6" fill="#FEF3C7" stroke="#0284C7" stroke-width="1.8"/>
+    <line x1="795" y1="1087" x2="839" y2="1087" stroke="#0284C7" stroke-width="1.6"/>
+    <text x="848" y="1097" font-size="12" font-weight="600" fill="#334155">Process (Number + Name)</text>
+
+    <rect x="1035" y="1079" width="48" height="26" fill="#E2E8F0"/>
+    <path d="M 1083,1079 L 1035,1079 L 1035,1105 L 1083,1105" fill="none" stroke="#334155" stroke-width="1.8"/>
+    <line x1="1053" y1="1079" x2="1053" y2="1105" stroke="#334155" stroke-width="1.8"/>
+    <text x="1044" y="1096" font-size="9.5" font-weight="700" fill="#0F172A" text-anchor="middle">D1</text>
+    <text x="1092" y="1097" font-size="12" font-weight="600" fill="#334155">Data Store (Open Right)</text>
+
+    <line x1="1270" y1="1092" x2="1320" y2="1092" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <text x="1330" y="1097" font-size="12" font-weight="600" fill="#334155">Data Flow</text>
+  </g>
+</svg>

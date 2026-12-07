@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1340" viewBox="0 0 2000 1340" style="background:#FFFFFF;font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="112%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1E293B"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#4338CA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-extend" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1E3A8A"/>
+    </marker>
+    
+  </defs>
+  <rect width="2000" height="1340" fill="#FFFFFF"/>
+  
+  <g>
+    <rect x="0" y="0" width="2000" height="68" fill="#1E293B"/>
+    <rect x="0" y="64" width="2000" height="4" fill="#3B82F6"/>
+    <text x="36" y="34" font-size="22" font-weight="700" fill="#FFFFFF">Data Flow Diagram — Level 1</text>
+    <text x="36" y="54" font-size="13" font-weight="400" fill="#CBD5E1">Gane &amp; Sarson Notation — Core System Processes (1.0–7.0), Data Stores (D1–D7), and Balanced External Entities</text>
+    <text x="1964" y="42" font-size="13" font-weight="600" fill="#93C5FD" text-anchor="end">Smart Transportation App — System Analysis &amp; Design</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="47.5" y="402.0" width="175" height="76" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.2"/>
+    <text x="135" y="444.9" font-size="14" font-weight="700" fill="#7C2D12" text-anchor="middle"><tspan x="135" dy="0">Passenger</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1757.5" y="160.0" width="195" height="70" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.2"/>
+    <text x="1855" y="199.9" font-size="14" font-weight="700" fill="#7C2D12" text-anchor="middle"><tspan x="1855" dy="0">Map Service</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1757.5" y="452.0" width="195" height="76" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.2"/>
+    <text x="1855" y="485.9" font-size="14" font-weight="700" fill="#7C2D12" text-anchor="middle"><tspan x="1855" dy="0">Stripe Payment</tspan><tspan x="1855" dy="18">Gateway</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1757.5" y="758.0" width="195" height="74" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.2"/>
+    <text x="1855" y="790.9" font-size="14" font-weight="700" fill="#7C2D12" text-anchor="middle"><tspan x="1855" dy="0">Station</tspan><tspan x="1855" dy="18">Employee</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1757.5" y="1048.0" width="195" height="74" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="2.2"/>
+    <text x="1855" y="1080.9" font-size="14" font-weight="700" fill="#7C2D12" text-anchor="middle"><tspan x="1855" dy="0">System</tspan><tspan x="1855" dy="18">Admin</tspan></text>
+  </g>
+<path d="M 135.0,402.0 L 135.0,178.0 L 426.0,178.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 426.0,212.0 L 170.0,212.0 L 170.0,402.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 223.0,422.0 L 426.0,422.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 426.0,448.0 L 223.0,448.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 195.0,478.0 L 195.0,642.0 L 426.0,642.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 426.0,678.0 L 165.0,678.0 L 165.0,478.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 135.0,478.0 L 135.0,895.0 L 426.0,895.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 426.0,928.0 L 105.0,928.0 L 105.0,478.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 223.0,406.0 L 260.0,406.0 L 260.0,285.0 L 1410.0,285.0 L 1410.0,441.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1445.0,441.0 L 1445.0,308.0 L 285.0,308.0 L 285.0,412.0 L 223.0,412.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 653.0,660.0 L 775.0,660.0 L 775.0,595.0 L 1295.0,595.0 L 1295.0,515.0 L 1341.0,515.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 653.0,180.0 L 891.0,180.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 891.0,200.0 L 653.0,200.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 891.0,352.0 L 710.0,352.0 L 710.0,420.0 L 653.0,420.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 455.0,372.0 L 455.0,345.0 L 382.0,345.0 L 382.0,108.0 L 1855.0,108.0 L 1855.0,158.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1756.0,195.0 L 1560.0,195.0 L 1560.0,132.0 L 404.0,132.0 L 404.0,330.0 L 495.0,330.0 L 495.0,372.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 891.0,362.0 L 745.0,362.0 L 745.0,635.0 L 653.0,635.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 891.0,505.0 L 785.0,505.0 L 785.0,680.0 L 653.0,680.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 891.0,1150.0 L 540.0,1150.0 L 540.0,958.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1568.0,472.0 L 1756.0,472.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1756.0,508.0 L 1568.0,508.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1341.0,490.0 L 1250.0,490.0 L 1250.0,655.0 L 1119.0,655.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1119.0,675.0 L 1275.0,675.0 L 1275.0,530.0 L 1341.0,530.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1380.0,538.0 L 1380.0,725.0 L 1185.0,725.0 L 1185.0,835.0 L 1119.0,835.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1756.0,778.0 L 1568.0,778.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1568.0,814.0 L 1756.0,814.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1855.0,756.0 L 1855.0,660.0 L 1655.0,660.0 L 1655.0,222.0 L 1165.0,222.0 L 1165.0,240.0 L 653.0,240.0" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M 1119.0,688.0 L 1215.0,688.0 L 1215.0,775.0 L 1341.0,775.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1341.0,808.0 L 1200.0,808.0 L 1200.0,698.0 L 1119.0,698.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1410.0,843.0 L 1410.0,995.0 L 1119.0,995.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1756.0,1068.0 L 1568.0,1068.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1568.0,1104.0 L 1756.0,1104.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1455.0,1133.0 L 1455.0,1165.0 L 1119.0,1165.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1119.0,1012.0 L 1235.0,1012.0 L 1235.0,1085.0 L 1341.0,1085.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1119.0,665.0 L 1152.0,665.0 L 1152.0,1110.0 L 1341.0,1110.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1341.0,1052.0 L 1168.0,1052.0 L 1168.0,505.0 L 1119.0,505.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1355.0,1038.0 L 1355.0,920.0 L 1140.0,920.0 L 1140.0,340.0 L 1119.0,340.0" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M 1490.0,1038.0 L 1490.0,900.0 L 1625.0,900.0 L 1625.0,175.0 L 1119.0,175.0" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="427.5" y="148.0" width="225" height="94" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 439.5,148.0 L 640.5,148.0 Q 652.5,148.0 652.5,160.0 L 652.5,176.0 L 427.5,176.0 L 427.5,160.0 Q 427.5,148.0 439.5,148.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="540.0" y="167.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">1.0</text>
+    <text x="540" y="205.1" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="540" dy="0">Manage Auth &amp;</tspan><tspan x="540" dy="17">User Profiles</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="427.5" y="373.0" width="225" height="94" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 439.5,373.0 L 640.5,373.0 Q 652.5,373.0 652.5,385.0 L 652.5,401.0 L 427.5,401.0 L 427.5,385.0 Q 427.5,373.0 439.5,373.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="540.0" y="392.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">2.0</text>
+    <text x="540" y="430.1" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="540" dy="0">Browse Transit</tspan><tspan x="540" dy="17">Network &amp; Map</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="427.5" y="613.0" width="225" height="94" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 439.5,613.0 L 640.5,613.0 Q 652.5,613.0 652.5,625.0 L 652.5,641.0 L 427.5,641.0 L 427.5,625.0 Q 427.5,613.0 439.5,613.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="540.0" y="632.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">3.0</text>
+    <text x="540" y="670.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="540" dy="0">Plan Journey &amp;</tspan><tspan x="540" dy="17">Calculate Fare</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="427.5" y="863.0" width="225" height="94" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 439.5,863.0 L 640.5,863.0 Q 652.5,863.0 652.5,875.0 L 652.5,891.0 L 427.5,891.0 L 427.5,875.0 Q 427.5,863.0 439.5,863.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="540.0" y="882.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">6.0</text>
+    <text x="540" y="920.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="540" dy="0">Simulate Live</tspan><tspan x="540" dy="17">Traffic Status</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1342.5" y="443.0" width="225" height="94" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 1354.5,443.0 L 1555.5,443.0 Q 1567.5,443.0 1567.5,455.0 L 1567.5,471.0 L 1342.5,471.0 L 1342.5,455.0 Q 1342.5,443.0 1354.5,443.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="1455.0" y="462.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">4.0</text>
+    <text x="1455" y="500.1" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1455" dy="0">Process Booking,</tspan><tspan x="1455" dy="17">Payment &amp; QR</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1342.5" y="748.0" width="225" height="94" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 1354.5,748.0 L 1555.5,748.0 Q 1567.5,748.0 1567.5,760.0 L 1567.5,776.0 L 1342.5,776.0 L 1342.5,760.0 Q 1342.5,748.0 1354.5,748.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="1455.0" y="767.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">5.0</text>
+    <text x="1455" y="805.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1455" dy="0">Validate QR</tspan><tspan x="1455" dy="17">Ticket</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1342.5" y="1038.0" width="225" height="94" rx="12" fill="#FEF3C7" stroke="#0284C7" stroke-width="2.2"/>
+    <path d="M 1354.5,1038.0 L 1555.5,1038.0 Q 1567.5,1038.0 1567.5,1050.0 L 1567.5,1066.0 L 1342.5,1066.0 L 1342.5,1050.0 Q 1342.5,1038.0 1354.5,1038.0 Z" fill="#FDE68A" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="1455.0" y="1057.0" font-size="13.5" font-weight="700" fill="#0369A1" text-anchor="middle">7.0</text>
+    <text x="1455" y="1095.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1455" dy="0">Manage System</tspan><tspan x="1455" dy="17">&amp; Reports</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="892.5" y="146.0" width="225" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="892.5" y="146.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1117.5,146.0 L 892.5,146.0 L 892.5,204.0 L 1117.5,204.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="934.5" y1="146.0" x2="934.5" y2="204.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="913.5" y="180.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D1</text>
+    <text x="1026.0" y="179.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1026.0" dy="0">Users</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="892.5" y="311.0" width="225" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="892.5" y="311.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1117.5,311.0 L 892.5,311.0 L 892.5,369.0 L 1117.5,369.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="934.5" y1="311.0" x2="934.5" y2="369.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="913.5" y="345.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D2</text>
+    <text x="1026.0" y="344.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1026.0" dy="0">Metro &amp; Bus Network</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="892.5" y="476.0" width="225" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="892.5" y="476.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1117.5,476.0 L 892.5,476.0 L 892.5,534.0 L 1117.5,534.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="934.5" y1="476.0" x2="934.5" y2="534.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="913.5" y="510.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D3</text>
+    <text x="1026.0" y="509.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1026.0" dy="0">Fare Rules</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="892.5" y="641.0" width="225" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="892.5" y="641.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1117.5,641.0 L 892.5,641.0 L 892.5,699.0 L 1117.5,699.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="934.5" y1="641.0" x2="934.5" y2="699.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="913.5" y="675.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D4</text>
+    <text x="1026.0" y="674.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1026.0" dy="0">Bookings &amp; Tickets</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="892.5" y="806.0" width="225" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="892.5" y="806.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1117.5,806.0 L 892.5,806.0 L 892.5,864.0 L 1117.5,864.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="934.5" y1="806.0" x2="934.5" y2="864.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="913.5" y="840.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D5</text>
+    <text x="1026.0" y="839.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1026.0" dy="0">Payments</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="892.5" y="966.0" width="225" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="892.5" y="966.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1117.5,966.0 L 892.5,966.0 L 892.5,1024.0 L 1117.5,1024.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="934.5" y1="966.0" x2="934.5" y2="1024.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="913.5" y="1000.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D6</text>
+    <text x="1026.0" y="999.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1026.0" dy="0">Validation Logs</tspan></text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="892.5" y="1121.0" width="225" height="58" fill="#E2E8F0" stroke="none"/>
+    <rect x="892.5" y="1121.0" width="42" height="58" fill="#CBD5E1" stroke="none"/>
+    <path d="M 1117.5,1121.0 L 892.5,1121.0 L 892.5,1179.0 L 1117.5,1179.0" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="square"/>
+    <line x1="934.5" y1="1121.0" x2="934.5" y2="1179.0" stroke="#334155" stroke-width="2.2"/>
+    <text x="913.5" y="1155.0" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">D7</text>
+    <text x="1026.0" y="1154.4" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle"><tspan x="1026.0" dy="0">Traffic Segments</tspan></text>
+  </g>
+<rect x="181.8" y="151.5" width="186.5" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="275" y="165.8" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="275" dy="0">Register / Login Credentials</tspan></text>
+<rect x="232.5" y="217.5" width="131.0" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="298" y="231.8" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="298" dy="0">JWT Token &amp; Profile</tspan></text>
+<rect x="259.5" y="394.5" width="131.0" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="325" y="408.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="325" dy="0">Browse Routes &amp; Map</tspan></text>
+<rect x="262.6" y="455.5" width="124.9" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="325" y="469.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="325" dy="0">Transit &amp; Map View</tspan></text>
+<rect x="241.4" y="614.5" width="137.2" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="310" y="628.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="310" dy="0">Origin &amp; Destination</tspan></text>
+<rect x="222.2" y="684.5" width="155.7" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="300" y="698.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="300" dy="0">Calculated Fare &amp; Route</tspan></text>
+<rect x="206.4" y="867.5" width="137.2" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="275" y="881.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="275" dy="0">View Traffic Request</tspan></text>
+<rect x="202.6" y="934.5" width="124.9" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="265" y="948.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="265" dy="0">Congestion Visuals</tspan></text>
+<rect x="681.4" y="259.5" width="217.3" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="790" y="273.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="790" dy="0">Confirm Booking / History Request</tspan></text>
+<rect x="699.8" y="311.5" width="180.3" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="790" y="325.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="790" dy="0">QR Ticket &amp; Booking History</tspan></text>
+<rect x="1139.1" y="569.5" width="161.8" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1220" y="583.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1220" dy="0">Validated Journey &amp; Fare</tspan></text>
+<rect x="706.2" y="154.8" width="131.6" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="772" y="168.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="772" dy="0">Create / Update User</tspan></text>
+<rect x="712.1" y="204.8" width="119.8" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="772" y="218.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="772" dy="0">User Record &amp; Role</tspan></text>
+<rect x="728.3" y="357.8" width="143.4" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="800" y="371.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="800" dy="0">Lines, Stations, Stops</tspan></text>
+<rect x="1097.5" y="84.5" width="205.0" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1200" y="98.8" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1200" dy="0">Map Tiles &amp; Coordinates Request</tspan></text>
+<rect x="1128.3" y="134.5" width="143.4" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1200" y="148.8" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1200" dy="0">Interactive Map Tiles</tspan></text>
+<rect x="769.8" y="444.8" width="90.4" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="815" y="458.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="815" dy="0">Station Graph</tspan></text>
+<rect x="773.0" y="511.8" width="114.0" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="830" y="525.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="830" dy="0">Active Fare Tiers</tspan></text>
+<rect x="632.2" y="1124.5" width="155.7" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="710" y="1138.8" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="710" dy="0">Congestion &amp; Delay Data</tspan></text>
+<rect x="1621.9" y="443.5" width="100.2" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1672" y="457.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1672" dy="0">Payment Intent</tspan></text>
+<rect x="1621.9" y="515.5" width="100.2" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1672" y="529.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1672" dy="0">Payment Status</tspan></text>
+<rect x="1168.0" y="627.8" width="114.0" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1225" y="641.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1225" dy="0">Save Booking &amp; QR</tspan></text>
+<rect x="1153.9" y="681.8" width="102.2" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1205" y="695.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1205" dy="0">Booking History</tspan></text>
+<rect x="1216.8" y="729.8" width="96.3" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1265" y="743.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1265" dy="0">Payment Record</tspan></text>
+<rect x="1605.6" y="749.5" width="124.9" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1668" y="763.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1668" dy="0">Scanned QR Payload</tspan></text>
+<rect x="1608.6" y="821.5" width="118.7" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1668" y="835.9" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1668" dy="0">Validation Result</tspan></text>
+<rect x="1462.1" y="199.8" width="125.7" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1525" y="213.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1525" dy="0">Staff / Admin Login</tspan></text>
+<rect x="1229.8" y="781.8" width="90.4" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1275" y="795.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1275" dy="0">Ticket Record</tspan></text>
+<rect x="1208.1" y="814.8" width="119.8" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1268" y="828.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1268" dy="0">Mark Status = USED</tspan></text>
+<rect x="1221.8" y="969.8" width="96.3" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1270" y="983.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1270" dy="0">Log Scan Event</tspan></text>
+<rect x="1593.4" y="1039.5" width="137.2" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1662" y="1053.8" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1662" dy="0">CRUD Transit / Fares</tspan></text>
+<rect x="1593.4" y="1111.5" width="137.2" height="21.0" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1662" y="1125.8" font-size="11" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1662" dy="0">Admin Reports &amp; Logs</tspan></text>
+<rect x="1221.3" y="1169.8" width="137.5" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1290" y="1183.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1290" dy="0">Update Traffic Levels</tspan></text>
+<rect x="1248.6" y="1057.8" width="72.8" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1285" y="1071.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1285" dy="0">Audit Logs</tspan></text>
+<rect x="1183.9" y="1114.8" width="102.2" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1235" y="1128.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1235" dy="0">Booking Reports</tspan></text>
+<rect x="1169.7" y="529.8" width="84.6" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1212" y="543.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1212" dy="0">Update Fares</tspan></text>
+<rect x="1163.8" y="381.8" width="96.3" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1212" y="395.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1212" dy="0">Update Network</tspan></text>
+<rect x="1503.0" y="149.8" width="114.0" height="20.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1560" y="163.7" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle"><tspan x="1560" dy="0">Manage User Roles</tspan></text>
+
+  <g>
+    <rect x="470" y="1264" width="1060" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="490" y="1295" font-size="12.5" font-weight="700" fill="#334155">Gane &amp; Sarson Notation:</text>
+
+    <rect x="675" y="1277" width="38" height="26" rx="2" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/>
+    <text x="722" y="1295" font-size="12" font-weight="600" fill="#334155">External Entity</text>
+
+    <rect x="845" y="1275" width="44" height="30" rx="6" fill="#FEF3C7" stroke="#0284C7" stroke-width="1.8"/>
+    <line x1="845" y1="1285" x2="889" y2="1285" stroke="#0284C7" stroke-width="1.6"/>
+    <text x="898" y="1295" font-size="12" font-weight="600" fill="#334155">Process (Number + Name)</text>
+
+    <rect x="1085" y="1277" width="48" height="26" fill="#E2E8F0"/>
+    <path d="M 1133,1277 L 1085,1277 L 1085,1303 L 1133,1303" fill="none" stroke="#334155" stroke-width="1.8"/>
+    <line x1="1103" y1="1277" x2="1103" y2="1303" stroke="#334155" stroke-width="1.8"/>
+    <text x="1094" y="1294" font-size="9.5" font-weight="700" fill="#0F172A" text-anchor="middle">D1</text>
+    <text x="1142" y="1295" font-size="12" font-weight="600" fill="#334155">Data Store (Open Right)</text>
+
+    <line x1="1320" y1="1290" x2="1370" y2="1290" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <text x="1380" y="1295" font-size="12" font-weight="600" fill="#334155">Data Flow</text>
+  </g>
+</svg>
