@@ -150,7 +150,7 @@ const METRO_CORRIDORS: MetroTrafficSeedSpec[] = [
   },
   {
     metroLineNumber: 2,
-    segmentName: 'Attaba — Al-Shohadaa — Ramses Hub',
+    segmentName: 'Attaba — Al-Shohadaa — Ramses',
     corridorWeight: 0.28,
     startLat: 30.0524,
     startLng: 31.2468,
