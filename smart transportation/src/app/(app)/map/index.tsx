@@ -13,7 +13,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -36,39 +35,6 @@ import {
 } from '@/lib/transport-api';
 
 const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
-
-const isExpoGo =
-  Constants.appOwnership === 'expo' ||
-  Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
-
-let MapLibreComponents: {
-  Map: any;
-  Camera: any;
-  GeoJSONSource: any;
-  Layer: any;
-} | null = null;
-
-if (!isExpoGo && Platform.OS !== 'web') {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mapModule = require('@maplibre/maplibre-react-native');
-    if (
-      mapModule?.Map &&
-      mapModule?.Camera &&
-      mapModule?.GeoJSONSource &&
-      mapModule?.Layer
-    ) {
-      MapLibreComponents = {
-        Map: mapModule.Map,
-        Camera: mapModule.Camera,
-        GeoJSONSource: mapModule.GeoJSONSource,
-        Layer: mapModule.Layer,
-      };
-    }
-  } catch {
-    MapLibreComponents = null;
-  }
-}
 
 type LayerMode = 'ALL' | 'METRO' | 'BRT' | 'TRAFFIC';
 
@@ -901,7 +867,7 @@ export default function InteractiveMapScreen() {
 
   return (
     <View style={styles.root}>
-      {/* Full-Screen Interactive Vector Map */}
+      {/* Full-Screen Interactive Vector Map (Unified MapLibre GL JS across Expo Go & Standalone APK) */}
       {loading ? (
         <View style={[styles.fullCenter, { backgroundColor: theme.background }]}>
           <ActivityIndicator size="large" color={theme.primary} />
@@ -909,164 +875,6 @@ export default function InteractiveMapScreen() {
             Loading Cairo Transit Map...
           </Text>
         </View>
-      ) : MapLibreComponents ? (
-        mapReady ? (
-          <MapLibreComponents.Map
-            style={styles.fullMap}
-            mapStyle={OPENFREEMAP_STYLE}
-            logoEnabled={false}
-            attributionEnabled={false}
-          >
-            <MapLibreComponents.Camera
-              centerCoordinate={cameraCenter}
-              zoomLevel={cameraZoom}
-              animationDuration={600}
-            />
-            {showTraffic ? (
-              <>
-                <MapLibreComponents.GeoJSONSource
-                  id="traffic-corridors-src"
-                  data={trafficGeoJson}
-                >
-                  <MapLibreComponents.Layer
-                    id="traffic-glow-layer"
-                    type="line"
-                    style={{
-                      lineColor: ['get', 'color'],
-                      lineWidth: 11,
-                      lineOpacity: 0.22,
-                      lineBlur: 4,
-                      lineCap: 'round',
-                      lineJoin: 'round',
-                    }}
-                  />
-                  <MapLibreComponents.Layer
-                    id="traffic-corridors-layer"
-                    type="line"
-                    style={{
-                      lineColor: ['get', 'color'],
-                      lineWidth: 3.6,
-                      lineOpacity: 0.9,
-                      lineCap: 'round',
-                      lineJoin: 'round',
-                    }}
-                  />
-                </MapLibreComponents.GeoJSONSource>
-                <MapLibreComponents.GeoJSONSource
-                  id="traffic-nodes-src"
-                  data={trafficNodesGeoJson}
-                >
-                  <MapLibreComponents.Layer
-                    id="traffic-nodes-layer"
-                    type="circle"
-                    style={{
-                      circleRadius: 5.5,
-                      circleColor: ['get', 'color'],
-                      circleStrokeColor: '#FFFFFF',
-                      circleStrokeWidth: 2,
-                    }}
-                  />
-                </MapLibreComponents.GeoJSONSource>
-              </>
-            ) : null}
-            {showMetro ? (
-              <>
-                <MapLibreComponents.GeoJSONSource
-                  id="metro-lines-src"
-                  data={metroLinesGeoJson}
-                >
-                  <MapLibreComponents.Layer
-                    id="metro-casing-layer"
-                    type="line"
-                    style={{
-                      lineColor: '#FFFFFF',
-                      lineWidth: 6,
-                      lineOpacity: 0.9,
-                      lineCap: 'round',
-                      lineJoin: 'round',
-                    }}
-                  />
-                  <MapLibreComponents.Layer
-                    id="metro-lines-layer"
-                    type="line"
-                    style={{
-                      lineColor: ['get', 'color'],
-                      lineWidth: 3.6,
-                      lineOpacity: 0.96,
-                      lineCap: 'round',
-                      lineJoin: 'round',
-                    }}
-                  />
-                </MapLibreComponents.GeoJSONSource>
-                <MapLibreComponents.GeoJSONSource
-                  id="metro-stations-src"
-                  data={metroStationsGeoJson}
-                >
-                  <MapLibreComponents.Layer
-                    id="metro-stations-layer"
-                    type="circle"
-                    style={{
-                      circleRadius: ['get', 'radius'],
-                      circleColor: '#FFFFFF',
-                      circleStrokeColor: ['get', 'color'],
-                      circleStrokeWidth: 2,
-                    }}
-                  />
-                </MapLibreComponents.GeoJSONSource>
-              </>
-            ) : null}
-            {showBrt ? (
-              <>
-                <MapLibreComponents.GeoJSONSource
-                  id="brt-lines-src"
-                  data={brtLinesGeoJson}
-                >
-                  <MapLibreComponents.Layer
-                    id="brt-casing-layer"
-                    type="line"
-                    style={{
-                      lineColor: '#FFFFFF',
-                      lineWidth: 6,
-                      lineOpacity: 0.92,
-                      lineCap: 'round',
-                      lineJoin: 'round',
-                    }}
-                  />
-                  <MapLibreComponents.Layer
-                    id="brt-lines-layer"
-                    type="line"
-                    style={{
-                      lineColor: ['get', 'color'],
-                      lineWidth: 3.6,
-                      lineOpacity: 0.96,
-                      lineCap: 'round',
-                      lineJoin: 'round',
-                    }}
-                  />
-                </MapLibreComponents.GeoJSONSource>
-                <MapLibreComponents.GeoJSONSource
-                  id="brt-stations-src"
-                  data={brtStationsGeoJson}
-                >
-                  <MapLibreComponents.Layer
-                    id="brt-stations-layer"
-                    type="circle"
-                    style={{
-                      circleRadius: 3.5,
-                      circleColor: '#FFFFFF',
-                      circleStrokeColor: ['get', 'color'],
-                      circleStrokeWidth: 2.2,
-                    }}
-                  />
-                </MapLibreComponents.GeoJSONSource>
-              </>
-            ) : null}
-          </MapLibreComponents.Map>
-        ) : (
-          <View style={[styles.fullCenter, { backgroundColor: theme.background }]}>
-            <ActivityIndicator size="large" color={theme.primary} />
-          </View>
-        )
       ) : Platform.OS === 'web' ? (
         <View style={[styles.fullCenter, { backgroundColor: theme.background }]}>
           <Ionicons name="map-outline" size={38} color={theme.primary} />
