@@ -91,27 +91,25 @@ const BRT_CORRIDORS: BrtTrafficSeedSpec[] = [
 ];
 
 const METRO_CORRIDORS: MetroTrafficSeedSpec[] = [
-  // Line 2 Downtown Hub — Attaba & Al-Shohadaa (consistently heavy Cairo hub)
+  // ---- LINE 1 (Helwan <-> New El-Marg) ----
   {
-    metroLineNumber: 2,
-    segmentName: 'Attaba — Al-Shohadaa — Ramses Hub',
-    corridorWeight: 0.28,
-    startLat: 30.0524,
-    startLng: 31.2468,
-    endLat: 30.062,
-    endLng: 31.2461,
+    metroLineNumber: 1,
+    segmentName: 'New El-Marg — El-Marg — Ain Shams — El-Matareya',
+    corridorWeight: 0.14,
+    startLat: 30.1636,
+    startLng: 31.3383,
+    endLat: 30.1213,
+    endLng: 31.3137,
   },
-  // Line 3 Attaba Interchange — Attaba -> Nasser -> Kit Kat (heavy interchange)
   {
-    metroLineNumber: 3,
-    segmentName: 'Attaba — Gamal Abdel Nasser — Kit Kat',
-    corridorWeight: 0.24,
-    startLat: 30.0524,
-    startLng: 31.2468,
-    endLat: 30.0666,
-    endLng: 31.2131,
+    metroLineNumber: 1,
+    segmentName: 'Saray El-Qobba — Demerdash — Ghamra',
+    corridorWeight: 0.13,
+    startLat: 30.0981,
+    startLng: 31.3046,
+    endLat: 30.0689,
+    endLng: 31.2646,
   },
-  // Line 1 Downtown Core — Sadat -> Nasser -> Orabi
   {
     metroLineNumber: 1,
     segmentName: 'Sadat — Nasser — Orabi Central',
@@ -121,17 +119,6 @@ const METRO_CORRIDORS: MetroTrafficSeedSpec[] = [
     endLat: 30.0574,
     endLng: 31.2424,
   },
-  // Line 2 University & Giza Commuter Stretch
-  {
-    metroLineNumber: 2,
-    segmentName: 'Giza — Cairo University — Dokki',
-    corridorWeight: 0.16,
-    startLat: 30.0106,
-    startLng: 31.2069,
-    endLat: 30.0385,
-    endLng: 31.2121,
-  },
-  // Line 1 Southern Commuter Stretch — Maadi -> Dar El-Salam -> Mar Girgis
   {
     metroLineNumber: 1,
     segmentName: 'Maadi — Dar El-Salam — Mar Girgis',
@@ -141,7 +128,46 @@ const METRO_CORRIDORS: MetroTrafficSeedSpec[] = [
     endLat: 30.0061,
     endLng: 31.2296,
   },
-  // Line 3 Eastern Corridor — Abbassia -> Heliopolis -> Adly Mansour
+  {
+    metroLineNumber: 1,
+    segmentName: 'Helwan — Tora El-Balad — Maadi',
+    corridorWeight: 0.07,
+    startLat: 29.8489,
+    startLng: 31.3342,
+    endLat: 29.9603,
+    endLng: 31.2576,
+  },
+
+  // ---- LINE 2 (Shubra El-Kheima <-> El-Moneib) ----
+  {
+    metroLineNumber: 2,
+    segmentName: 'Shubra El-Kheima — Mezallat — Rod El-Farag',
+    corridorWeight: 0.15,
+    startLat: 30.1225,
+    startLng: 31.2446,
+    endLat: 30.0806,
+    endLng: 31.2454,
+  },
+  {
+    metroLineNumber: 2,
+    segmentName: 'Attaba — Al-Shohadaa — Ramses Hub',
+    corridorWeight: 0.28,
+    startLat: 30.0524,
+    startLng: 31.2468,
+    endLat: 30.062,
+    endLng: 31.2461,
+  },
+  {
+    metroLineNumber: 2,
+    segmentName: 'Giza — Cairo University — Dokki — El-Moneib',
+    corridorWeight: 0.16,
+    startLat: 29.9813,
+    startLng: 31.2119,
+    endLat: 30.0385,
+    endLng: 31.2121,
+  },
+
+  // ---- LINE 3 (Adly Mansour <-> Kit Kat -> Rod El-Farag / Cairo Univ) ----
   {
     metroLineNumber: 3,
     segmentName: 'Abbassia — Heliopolis — Adly Mansour',
@@ -150,6 +176,33 @@ const METRO_CORRIDORS: MetroTrafficSeedSpec[] = [
     startLng: 31.2834,
     endLat: 30.1472,
     endLng: 31.4206,
+  },
+  {
+    metroLineNumber: 3,
+    segmentName: 'Attaba — Gamal Abdel Nasser — Kit Kat',
+    corridorWeight: 0.24,
+    startLat: 30.0524,
+    startLng: 31.2468,
+    endLat: 30.0666,
+    endLng: 31.2131,
+  },
+  {
+    metroLineNumber: 3,
+    segmentName: 'Kit Kat — Imbaba — Rod El-Farag Corridor',
+    corridorWeight: 0.11,
+    startLat: 30.0666,
+    startLng: 31.2131,
+    endLat: 30.1019,
+    endLng: 31.1843,
+  },
+  {
+    metroLineNumber: 3,
+    segmentName: 'Kit Kat — Mohandessin — Cairo University',
+    corridorWeight: 0.12,
+    startLat: 30.0666,
+    startLng: 31.2131,
+    endLat: 30.026,
+    endLng: 31.2011,
   },
 ];
 
@@ -210,6 +263,14 @@ async function main(): Promise<void> {
     });
     brtCount++;
   }
+
+  // Clean up any renamed/retired Metro corridors before upserting the full 12-corridor set
+  await prisma.trafficSegment.deleteMany({
+    where: {
+      transportType: TransportType.METRO,
+      segmentName: { notIn: METRO_CORRIDORS.map((m) => m.segmentName) },
+    },
+  });
 
   let metroCount = 0;
   for (const item of METRO_CORRIDORS) {
