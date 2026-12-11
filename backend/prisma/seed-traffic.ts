@@ -1,15 +1,17 @@
 // ---------------------------------------------------------------
-// Smart Transportation — Cairo Ring Road BRT Traffic Seed (O10)
+// Smart Transportation — Cairo Metro & Ring Road BRT Traffic Seed (O10)
 // ---------------------------------------------------------------
-// Seeds 6 realistic Cairo Ring Road BRT traffic segments across
-// BRT-1 (Phase 1) and BRT-2 (Phase 2), replacing legacy BUS-* segments.
+// Seeds 12 realistic Cairo traffic corridors:
+//   - 6 Egyptian Ring Road BRT corridors (BRT-1 & BRT-2)
+//   - 6 Cairo Metro corridors across Lines 1, 2 & 3 (Attaba, Sadat,
+//     Al-Shohadaa, Giza/Cairo Univ, Maadi, Heliopolis/Adly Mansour)
 // ---------------------------------------------------------------
 
-import { CongestionLevel, PrismaClient } from '@prisma/client';
+import { CongestionLevel, PrismaClient, TransportType } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-interface TrafficSeedSpec {
+interface BrtTrafficSeedSpec {
   busRouteCode: string;
   segmentName: string;
   corridorWeight: number;
@@ -19,7 +21,17 @@ interface TrafficSeedSpec {
   endLng: number;
 }
 
-const BRT_CORRIDORS: TrafficSeedSpec[] = [
+interface MetroTrafficSeedSpec {
+  metroLineNumber: number;
+  segmentName: string;
+  corridorWeight: number;
+  startLat: number;
+  startLng: number;
+  endLat: number;
+  endLng: number;
+}
+
+const BRT_CORRIDORS: BrtTrafficSeedSpec[] = [
   // BRT-1: Alexandria Agricultural Road -> Police Academy
   {
     busRouteCode: 'BRT-1',
@@ -78,6 +90,69 @@ const BRT_CORRIDORS: TrafficSeedSpec[] = [
   },
 ];
 
+const METRO_CORRIDORS: MetroTrafficSeedSpec[] = [
+  // Line 2 Downtown Hub — Attaba & Al-Shohadaa (consistently heavy Cairo hub)
+  {
+    metroLineNumber: 2,
+    segmentName: 'Attaba — Al-Shohadaa — Ramses Hub',
+    corridorWeight: 0.28,
+    startLat: 30.0524,
+    startLng: 31.2468,
+    endLat: 30.062,
+    endLng: 31.2461,
+  },
+  // Line 3 Attaba Interchange — Attaba -> Nasser -> Kit Kat (heavy interchange)
+  {
+    metroLineNumber: 3,
+    segmentName: 'Attaba — Gamal Abdel Nasser — Kit Kat',
+    corridorWeight: 0.24,
+    startLat: 30.0524,
+    startLng: 31.2468,
+    endLat: 30.0666,
+    endLng: 31.2131,
+  },
+  // Line 1 Downtown Core — Sadat -> Nasser -> Orabi
+  {
+    metroLineNumber: 1,
+    segmentName: 'Sadat — Nasser — Orabi Central',
+    corridorWeight: 0.2,
+    startLat: 30.0444,
+    startLng: 31.2356,
+    endLat: 30.0574,
+    endLng: 31.2424,
+  },
+  // Line 2 University & Giza Commuter Stretch
+  {
+    metroLineNumber: 2,
+    segmentName: 'Giza — Cairo University — Dokki',
+    corridorWeight: 0.16,
+    startLat: 30.0106,
+    startLng: 31.2069,
+    endLat: 30.0385,
+    endLng: 31.2121,
+  },
+  // Line 1 Southern Commuter Stretch — Maadi -> Dar El-Salam -> Mar Girgis
+  {
+    metroLineNumber: 1,
+    segmentName: 'Maadi — Dar El-Salam — Mar Girgis',
+    corridorWeight: 0.09,
+    startLat: 29.9603,
+    startLng: 31.2576,
+    endLat: 30.0061,
+    endLng: 31.2296,
+  },
+  // Line 3 Eastern Corridor — Abbassia -> Heliopolis -> Adly Mansour
+  {
+    metroLineNumber: 3,
+    segmentName: 'Abbassia — Heliopolis — Adly Mansour',
+    corridorWeight: 0.04,
+    startLat: 30.072,
+    startLng: 31.2834,
+    endLat: 30.1472,
+    endLng: 31.4206,
+  },
+];
+
 async function main(): Promise<void> {
   // Remove legacy BUS-* traffic segments & unused legacy BUS-* routes
   const legacyRoutes = await prisma.busRoute.findMany({
@@ -92,7 +167,7 @@ async function main(): Promise<void> {
     }
   }
 
-  let count = 0;
+  let brtCount = 0;
   for (const item of BRT_CORRIDORS) {
     const route = await prisma.busRoute.findUnique({
       where: { code: item.busRouteCode },
@@ -105,12 +180,13 @@ async function main(): Promise<void> {
 
     await prisma.trafficSegment.upsert({
       where: {
-        busRouteId_segmentName: {
-          busRouteId: route.id,
+        transportType_segmentName: {
+          transportType: TransportType.BUS,
           segmentName: item.segmentName,
         },
       },
       create: {
+        transportType: TransportType.BUS,
         busRouteId: route.id,
         segmentName: item.segmentName,
         corridorWeight: item.corridorWeight,
@@ -124,6 +200,7 @@ async function main(): Promise<void> {
         endLng: item.endLng,
       },
       update: {
+        busRouteId: route.id,
         corridorWeight: item.corridorWeight,
         startLat: item.startLat,
         startLng: item.startLng,
@@ -131,10 +208,56 @@ async function main(): Promise<void> {
         endLng: item.endLng,
       },
     });
-    count++;
+    brtCount++;
   }
 
-  console.log(`✅  Seeded ${count} Egyptian Ring Road BRT traffic segments.`);
+  let metroCount = 0;
+  for (const item of METRO_CORRIDORS) {
+    const line = await prisma.metroLine.findUnique({
+      where: { number: item.metroLineNumber },
+    });
+
+    if (!line) {
+      console.warn(`⚠️  MetroLine ${item.metroLineNumber} not found, skipping.`);
+      continue;
+    }
+
+    await prisma.trafficSegment.upsert({
+      where: {
+        transportType_segmentName: {
+          transportType: TransportType.METRO,
+          segmentName: item.segmentName,
+        },
+      },
+      create: {
+        transportType: TransportType.METRO,
+        metroLineId: line.id,
+        segmentName: item.segmentName,
+        corridorWeight: item.corridorWeight,
+        congestionLevel: CongestionLevel.MODERATE,
+        congestionScore: 0.5,
+        averageSpeedKmh: 24,
+        delayMinutes: 5,
+        startLat: item.startLat,
+        startLng: item.startLng,
+        endLat: item.endLat,
+        endLng: item.endLng,
+      },
+      update: {
+        metroLineId: line.id,
+        corridorWeight: item.corridorWeight,
+        startLat: item.startLat,
+        startLng: item.startLng,
+        endLat: item.endLat,
+        endLng: item.endLng,
+      },
+    });
+    metroCount++;
+  }
+
+  console.log(
+    `✅  Seeded ${brtCount} Ring Road BRT + ${metroCount} Cairo Metro traffic corridors (${brtCount + metroCount} total).`
+  );
 }
 
 main()

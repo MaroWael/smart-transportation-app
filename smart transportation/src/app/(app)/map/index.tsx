@@ -204,9 +204,10 @@ function buildGeoJsonData(
   const trafficNodeFeatures: any[] = [];
   const byRoute = new Map<string, TrafficSegmentItem[]>();
   for (const seg of segments) {
-    const arr = byRoute.get(seg.busRouteId) ?? [];
+    const routeKey = seg.busRouteId ?? seg.metroLineId ?? seg.id;
+    const arr = byRoute.get(routeKey) ?? [];
     arr.push(seg);
-    byRoute.set(seg.busRouteId, arr);
+    byRoute.set(routeKey, arr);
   }
 
   for (const [routeId, routeSegs] of byRoute.entries()) {

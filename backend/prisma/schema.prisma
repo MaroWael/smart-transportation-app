@@ -80,13 +80,14 @@ model User {
 }
 
 model MetroLine {
-  id           String             @id @default(uuid())
-  number       Int                @unique
-  nameEn       String
-  color        String
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
-  lineStations MetroLineStation[]
+  id              String             @id @default(uuid())
+  number          Int                @unique
+  nameEn          String
+  color           String
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  lineStations    MetroLineStation[]
+  trafficSegments TrafficSegment[]
 }
 
 model Station {
@@ -254,7 +255,9 @@ model TicketValidation {
 
 model TrafficSegment {
   id               String          @id @default(uuid())
-  busRouteId       String
+  transportType    TransportType   @default(BUS)
+  busRouteId       String?
+  metroLineId      String?
   segmentName      String
   corridorWeight   Float           @default(0.0)
   congestionLevel  CongestionLevel @default(MODERATE)
@@ -267,9 +270,12 @@ model TrafficSegment {
   endLng           Float
   updatedAt        DateTime        @updatedAt
 
-  busRoute BusRoute @relation(fields: [busRouteId], references: [id], onDelete: Cascade)
+  busRoute  BusRoute?  @relation(fields: [busRouteId], references: [id], onDelete: Cascade)
+  metroLine MetroLine? @relation(fields: [metroLineId], references: [id], onDelete: Cascade)
 
-  @@unique([busRouteId, segmentName])
+  @@unique([transportType, segmentName])
+  @@index([transportType])
   @@index([congestionLevel])
   @@index([busRouteId])
+  @@index([metroLineId])
 }

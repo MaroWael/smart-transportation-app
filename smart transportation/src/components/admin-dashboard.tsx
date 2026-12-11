@@ -331,7 +331,7 @@ export function AdminDashboard() {
               <View style={styles.kpiTileHeader}>
                 <Ionicons name="pulse" size={14} color="#FCA5A5" />
                 <Text style={styles.kpiLabel} numberOfLines={1}>
-                  BRT Roads
+                  Traffic
                 </Text>
               </View>
               <Text

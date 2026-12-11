@@ -855,7 +855,9 @@ export interface CairoTimeContext {
 
 export interface TrafficSegmentItem {
   id: string;
-  busRouteId: string;
+  transportType?: TransportType;
+  busRouteId: string | null;
+  metroLineId?: string | null;
   busRouteCode: string;
   busRouteName: string;
   segmentName: string;

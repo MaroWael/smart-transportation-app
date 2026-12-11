@@ -11,7 +11,7 @@
 //     purely random.
 // ---------------------------------------------------------------
 
-import { CongestionLevel } from '@prisma/client';
+import { CongestionLevel, TransportType } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../middlewares/error.middleware';
 
@@ -234,7 +234,9 @@ export interface TrafficOverviewResponse {
   };
   segments: Array<{
     id: string;
-    busRouteId: string;
+    transportType: TransportType;
+    busRouteId: string | null;
+    metroLineId: string | null;
     busRouteCode: string;
     busRouteName: string;
     segmentName: string;
@@ -249,6 +251,23 @@ export interface TrafficOverviewResponse {
     endLng: number;
     updatedAt: Date;
   }>;
+}
+
+function formatSegmentRouteMeta(seg: {
+  transportType: TransportType;
+  busRoute: { id: string; code: string; nameEn: string } | null;
+  metroLine: { id: string; number: number; nameEn: string } | null;
+}) {
+  if (seg.transportType === 'METRO' && seg.metroLine) {
+    return {
+      busRouteCode: `M${seg.metroLine.number}`,
+      busRouteName: seg.metroLine.nameEn,
+    };
+  }
+  return {
+    busRouteCode: seg.busRoute?.code ?? 'BRT',
+    busRouteName: seg.busRoute?.nameEn ?? 'Ring Road BRT',
+  };
 }
 
 export async function getTrafficOverview(options?: {
@@ -266,9 +285,10 @@ export async function getTrafficOverview(options?: {
 
   const dbSegments = await prisma.trafficSegment.findMany({
     where: options?.busRouteId ? { busRouteId: options.busRouteId } : undefined,
-    orderBy: [{ busRoute: { code: 'asc' } }, { segmentName: 'asc' }],
+    orderBy: [{ transportType: 'asc' }, { segmentName: 'asc' }],
     include: {
       busRoute: { select: { id: true, code: true, nameEn: true } },
+      metroLine: { select: { id: true, number: true, nameEn: true } },
     },
   });
 
@@ -279,12 +299,15 @@ export async function getTrafficOverview(options?: {
       Boolean(options?.forceRandomTick)
     );
     const metrics = scoreToTrafficMetrics(baseScore + seg.corridorWeight + noise);
+    const routeMeta = formatSegmentRouteMeta(seg);
 
     return {
       id: seg.id,
+      transportType: seg.transportType,
       busRouteId: seg.busRouteId,
-      busRouteCode: seg.busRoute.code,
-      busRouteName: seg.busRoute.nameEn,
+      metroLineId: seg.metroLineId,
+      busRouteCode: routeMeta.busRouteCode,
+      busRouteName: routeMeta.busRouteName,
       segmentName: seg.segmentName,
       corridorWeight: seg.corridorWeight,
       ...metrics,
@@ -353,14 +376,21 @@ export async function overrideTrafficSegment(
       averageSpeedKmh: metrics.averageSpeedKmh,
       delayMinutes: metrics.delayMinutes,
     },
-    include: { busRoute: { select: { id: true, code: true, nameEn: true } } },
+    include: {
+      busRoute: { select: { id: true, code: true, nameEn: true } },
+      metroLine: { select: { id: true, number: true, nameEn: true } },
+    },
   });
+
+  const routeMeta = formatSegmentRouteMeta(updated);
 
   return {
     id: updated.id,
+    transportType: updated.transportType,
     busRouteId: updated.busRouteId,
-    busRouteCode: updated.busRoute.code,
-    busRouteName: updated.busRoute.nameEn,
+    metroLineId: updated.metroLineId,
+    busRouteCode: routeMeta.busRouteCode,
+    busRouteName: routeMeta.busRouteName,
     segmentName: updated.segmentName,
     corridorWeight: updated.corridorWeight,
     congestionLevel: updated.congestionLevel,

@@ -37,6 +37,7 @@ import {
 
 type AdminSection = 'fares' | 'traffic' | 'users' | 'audit';
 type AuditSubTab = 'bookings' | 'scans';
+type TrafficFilter = 'ALL' | 'METRO' | 'BUS';
 
 const SECTION_META: Record<AdminSection, { title: string; subtitle: string }> = {
   fares: {
@@ -45,7 +46,7 @@ const SECTION_META: Record<AdminSection, { title: string; subtitle: string }> = 
   },
   traffic: {
     title: 'Traffic Monitor',
-    subtitle: 'Live system-calculated Ring Road BRT traffic',
+    subtitle: 'Live Cairo Metro & Ring Road BRT traffic',
   },
   users: {
     title: 'Users & Access',
@@ -126,6 +127,7 @@ export default function AdminWorkspaceScreen() {
     parseSection(params.section)
   );
   const [auditTab, setAuditTab] = useState<AuditSubTab>('bookings');
+  const [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('ALL');
   const [userSearch, setUserSearch] = useState('');
 
   const [loading, setLoading] = useState(true);
@@ -705,15 +707,72 @@ export default function AdminWorkspaceScreen() {
             </View>
           ) : null}
 
-          {(traffic?.segments ?? []).map((seg) => {
+          {/* All | Metro | BRT Traffic Filter */}
+          <View
+            style={[
+              styles.subToggleWrap,
+              { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+            ]}
+          >
+            {(
+              [
+                { key: 'ALL', label: `All (${traffic?.segments.length ?? 0})` },
+                {
+                  key: 'METRO',
+                  label: `Metro (${(traffic?.segments ?? []).filter((s) => s.transportType === 'METRO' || s.busRouteCode.startsWith('M')).length})`,
+                },
+                {
+                  key: 'BUS',
+                  label: `BRT (${(traffic?.segments ?? []).filter((s) => s.transportType !== 'METRO' && !s.busRouteCode.startsWith('M')).length})`,
+                },
+              ] as const
+            ).map((opt) => {
+              const active = trafficFilter === opt.key;
+              return (
+                <Pressable
+                  key={opt.key}
+                  onPress={() => setTrafficFilter(opt.key)}
+                  style={[
+                    styles.subToggleBtn,
+                    active && { backgroundColor: theme.surface },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.subToggleText,
+                      {
+                        color: active ? theme.primary : theme.textSecondary,
+                        fontFamily: active
+                          ? fontFamily.semiBold
+                          : fontFamily.regular,
+                      },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {(traffic?.segments ?? [])
+            .filter((seg) => {
+              const isMetro =
+                seg.transportType === 'METRO' || seg.busRouteCode.startsWith('M');
+              if (trafficFilter === 'METRO') return isMetro;
+              if (trafficFilter === 'BUS') return !isMetro;
+              return true;
+            })
+            .map((seg) => {
             const accent = getTrafficAccent(seg.congestionLevel);
             const levelMeta =
               TRAFFIC_LEVELS.find((l) => l.value === seg.congestionLevel) ??
               TRAFFIC_LEVELS[0];
-            const scorePct = Math.max(
-              5,
-              Math.min(100, Math.round(seg.congestionScore))
-            );
+            const pctRaw =
+              seg.congestionScore <= 1
+                ? seg.congestionScore * 100
+                : seg.congestionScore;
+            const scorePct = Math.max(5, Math.min(100, Math.round(pctRaw)));
             return (
               <Card
                 key={seg.id}
