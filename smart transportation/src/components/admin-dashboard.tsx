@@ -350,13 +350,14 @@ export function AdminDashboard() {
         </View>
       </Animated.View>
 
-      {/* Clean 2x2 Management Hub */}
+      {/* Clean Uniform 3x2 Control Modules Grid */}
       <Animated.View style={[styles.section, sectionAnim(enterGrid)]}>
         <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
           CONTROL MODULES
         </Text>
 
         <View style={styles.gridWrap}>
+          {/* Row 1: Fare Pricing & Traffic Monitor */}
           <View style={styles.gridRow}>
             <SpringTile
               onPress={() => router.push('/admin?section=fares' as any)}
@@ -368,15 +369,18 @@ export function AdminDashboard() {
                   <View
                     style={[styles.hubIconWrap, { backgroundColor: '#DBEAFE' }]}
                   >
-                    <Ionicons name="pricetag" size={20} color="#0B4F8A" />
+                    <Ionicons name="pricetag" size={18} color="#0B4F8A" />
                   </View>
                   <Ionicons
                     name="chevron-forward"
-                    size={16}
+                    size={15}
                     color={theme.textSecondary}
                   />
                 </View>
-                <Text style={[styles.hubTitle, { color: theme.textPrimary }]}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.hubTitle, { color: theme.textPrimary }]}
+                >
                   Fare Pricing
                 </Text>
                 <Text
@@ -392,7 +396,7 @@ export function AdminDashboard() {
 
             <SpringTile
               onPress={() => router.push('/admin?section=traffic' as any)}
-              accessibilityLabel="Manage BRT Traffic"
+              accessibilityLabel="Open Traffic Monitor"
               style={styles.gridCell}
             >
               <Card style={styles.hubCard} contentStyle={styles.hubCardContent}>
@@ -400,15 +404,18 @@ export function AdminDashboard() {
                   <View
                     style={[styles.hubIconWrap, { backgroundColor: '#FEF3C7' }]}
                   >
-                    <Ionicons name="pulse" size={20} color="#D97706" />
+                    <Ionicons name="pulse" size={18} color="#D97706" />
                   </View>
                   <Ionicons
                     name="chevron-forward"
-                    size={16}
+                    size={15}
                     color={theme.textSecondary}
                   />
                 </View>
-                <Text style={[styles.hubTitle, { color: theme.textPrimary }]}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.hubTitle, { color: theme.textPrimary }]}
+                >
                   Traffic Monitor
                 </Text>
                 <Text
@@ -417,16 +424,17 @@ export function AdminDashboard() {
                 >
                   {traffic
                     ? formatTrafficMood(traffic.summary)
-                    : 'Ring Road overrides'}
+                    : 'Metro & BRT traffic'}
                 </Text>
               </Card>
             </SpringTile>
           </View>
 
+          {/* Row 2: Users & Access + Live Map */}
           <View style={styles.gridRow}>
             <SpringTile
               onPress={() => router.push('/admin?section=users' as any)}
-              accessibilityLabel="Manage User Roles"
+              accessibilityLabel="Manage Users and Access"
               style={styles.gridCell}
             >
               <Card style={styles.hubCard} contentStyle={styles.hubCardContent}>
@@ -434,15 +442,18 @@ export function AdminDashboard() {
                   <View
                     style={[styles.hubIconWrap, { backgroundColor: '#EDE9FE' }]}
                   >
-                    <Ionicons name="people" size={20} color="#7C3AED" />
+                    <Ionicons name="people" size={18} color="#7C3AED" />
                   </View>
                   <Ionicons
                     name="chevron-forward"
-                    size={16}
+                    size={15}
                     color={theme.textSecondary}
                   />
                 </View>
-                <Text style={[styles.hubTitle, { color: theme.textPrimary }]}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.hubTitle, { color: theme.textPrimary }]}
+                >
                   Users & Access
                 </Text>
                 <Text
@@ -451,8 +462,8 @@ export function AdminDashboard() {
                 >
                   {stats
                     ? stats.users.blocked > 0
-                      ? `${formatCompactNumber(stats.users.total)} total · ${stats.users.blocked} blocked`
-                      : `${formatCompactNumber(stats.users.total)} active accounts`
+                      ? `${formatCompactNumber(stats.users.total)} · ${stats.users.blocked} blocked`
+                      : `${formatCompactNumber(stats.users.total)} accounts`
                     : 'Roles & blocking'}
                 </Text>
               </Card>
@@ -468,13 +479,16 @@ export function AdminDashboard() {
                   <View
                     style={[styles.hubIconWrap, { backgroundColor: '#DCFCE7' }]}
                   >
-                    <Ionicons name="map" size={20} color="#16A34A" />
+                    <Ionicons name="map" size={18} color="#16A34A" />
                   </View>
                   <Animated.View
                     style={[styles.hubLiveDot, { opacity: liveDotOpacity }]}
                   />
                 </View>
-                <Text style={[styles.hubTitle, { color: theme.textPrimary }]}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.hubTitle, { color: theme.textPrimary }]}
+                >
                   Live Map
                 </Text>
                 <Text
@@ -486,61 +500,75 @@ export function AdminDashboard() {
               </Card>
             </SpringTile>
           </View>
-        </View>
 
-        {/* Bookings & Audit + Rules & Fines Row */}
-        <View style={[styles.gridRow, styles.auditBarWrap]}>
-          <SpringTile
-            onPress={() => router.push('/admin?section=audit' as any)}
-            accessibilityLabel="Open Bookings and Gate Audit"
-            style={styles.gridCell}
-          >
-            <Card style={styles.auditCard} contentStyle={styles.auditCardContent}>
-              <View style={[styles.auditIconWrap, { backgroundColor: '#E0F2FE' }]}>
-                <Ionicons name="receipt" size={18} color="#0284C7" />
-              </View>
-              <View style={{ flex: 1 }}>
+          {/* Row 3: Audit Log + Rules & Fines */}
+          <View style={styles.gridRow}>
+            <SpringTile
+              onPress={() => router.push('/admin?section=audit' as any)}
+              accessibilityLabel="Open Bookings and Gate Audit"
+              style={styles.gridCell}
+            >
+              <Card style={styles.hubCard} contentStyle={styles.hubCardContent}>
+                <View style={styles.hubTopRow}>
+                  <View
+                    style={[styles.hubIconWrap, { backgroundColor: '#E0F2FE' }]}
+                  >
+                    <Ionicons name="receipt" size={18} color="#0284C7" />
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={15}
+                    color={theme.textSecondary}
+                  />
+                </View>
                 <Text
                   numberOfLines={1}
-                  style={[styles.auditTitle, { color: theme.textPrimary }]}
+                  style={[styles.hubTitle, { color: theme.textPrimary }]}
                 >
                   Audit Log
                 </Text>
                 <Text
                   numberOfLines={1}
-                  style={[styles.auditSub, { color: theme.textSecondary }]}
+                  style={[styles.hubSub, { color: theme.textSecondary }]}
                 >
                   Bookings & scans
                 </Text>
-              </View>
-            </Card>
-          </SpringTile>
+              </Card>
+            </SpringTile>
 
-          <SpringTile
-            onPress={() => router.push('/admin?section=rules' as any)}
-            accessibilityLabel="Manage Transit Rules and Fines"
-            style={styles.gridCell}
-          >
-            <Card style={styles.auditCard} contentStyle={styles.auditCardContent}>
-              <View style={[styles.auditIconWrap, { backgroundColor: '#FEE2E2' }]}>
-                <Ionicons name="document-text" size={18} color="#DC2626" />
-              </View>
-              <View style={{ flex: 1 }}>
+            <SpringTile
+              onPress={() => router.push('/admin?section=rules' as any)}
+              accessibilityLabel="Manage Transit Rules and Fines"
+              style={styles.gridCell}
+            >
+              <Card style={styles.hubCard} contentStyle={styles.hubCardContent}>
+                <View style={styles.hubTopRow}>
+                  <View
+                    style={[styles.hubIconWrap, { backgroundColor: '#FEE2E2' }]}
+                  >
+                    <Ionicons name="document-text" size={18} color="#DC2626" />
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={15}
+                    color={theme.textSecondary}
+                  />
+                </View>
                 <Text
                   numberOfLines={1}
-                  style={[styles.auditTitle, { color: theme.textPrimary }]}
+                  style={[styles.hubTitle, { color: theme.textPrimary }]}
                 >
                   Rules & Fines
                 </Text>
                 <Text
                   numberOfLines={1}
-                  style={[styles.auditSub, { color: theme.textSecondary }]}
+                  style={[styles.hubSub, { color: theme.textSecondary }]}
                 >
                   Edit Metro & BRT
                 </Text>
-              </View>
-            </Card>
-          </SpringTile>
+              </Card>
+            </SpringTile>
+          </View>
         </View>
       </Animated.View>
     </Screen>
@@ -703,26 +731,31 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   hubCardContent: {
-    paddingVertical: 13,
+    paddingVertical: 11,
     paddingHorizontal: 13,
   },
   hubTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   hubIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  liveTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   hubLiveDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: '#16A34A',
   },
   hubTitle: {
