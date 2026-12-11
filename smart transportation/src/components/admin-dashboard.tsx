@@ -488,34 +488,60 @@ export function AdminDashboard() {
           </View>
         </View>
 
-        {/* Bookings & Gate Audit Bar */}
-        <SpringTile
-          onPress={() => router.push('/admin?section=audit' as any)}
-          accessibilityLabel="Open Bookings and Gate Audit"
-          style={styles.auditBarWrap}
-        >
-          <Card style={styles.auditCard} contentStyle={styles.auditCardContent}>
-            <View style={[styles.auditIconWrap, { backgroundColor: '#E0F2FE' }]}>
-              <Ionicons name="receipt" size={20} color="#0284C7" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.auditTitle, { color: theme.textPrimary }]}>
-                Bookings & Gate Audit
-              </Text>
-              <Text
-                numberOfLines={1}
-                style={[styles.auditSub, { color: theme.textSecondary }]}
-              >
-                Inspect platform bookings & gate scan log
-              </Text>
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={18}
-              color={theme.textSecondary}
-            />
-          </Card>
-        </SpringTile>
+        {/* Bookings & Audit + Rules & Fines Row */}
+        <View style={[styles.gridRow, styles.auditBarWrap]}>
+          <SpringTile
+            onPress={() => router.push('/admin?section=audit' as any)}
+            accessibilityLabel="Open Bookings and Gate Audit"
+            style={styles.gridCell}
+          >
+            <Card style={styles.auditCard} contentStyle={styles.auditCardContent}>
+              <View style={[styles.auditIconWrap, { backgroundColor: '#E0F2FE' }]}>
+                <Ionicons name="receipt" size={18} color="#0284C7" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.auditTitle, { color: theme.textPrimary }]}
+                >
+                  Audit Log
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.auditSub, { color: theme.textSecondary }]}
+                >
+                  Bookings & scans
+                </Text>
+              </View>
+            </Card>
+          </SpringTile>
+
+          <SpringTile
+            onPress={() => router.push('/admin?section=rules' as any)}
+            accessibilityLabel="Manage Transit Rules and Fines"
+            style={styles.gridCell}
+          >
+            <Card style={styles.auditCard} contentStyle={styles.auditCardContent}>
+              <View style={[styles.auditIconWrap, { backgroundColor: '#FEE2E2' }]}>
+                <Ionicons name="document-text" size={18} color="#DC2626" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.auditTitle, { color: theme.textPrimary }]}
+                >
+                  Rules & Fines
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.auditSub, { color: theme.textSecondary }]}
+                >
+                  Edit Metro & BRT
+                </Text>
+              </View>
+            </Card>
+          </SpringTile>
+        </View>
       </Animated.View>
     </Screen>
   );

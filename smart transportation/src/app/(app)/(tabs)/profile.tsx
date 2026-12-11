@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import {
@@ -26,6 +27,7 @@ const ROLE_LABELS: Record<string, string> = {
 export default function ProfileScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const { user, logout, updateProfile, status } = useAuth();
 
   const [submitting, setSubmitting] = useState(false);
@@ -247,6 +249,22 @@ export default function ProfileScreen() {
                   />
                 }
                 disabled
+              />
+
+              <View style={[styles.rowDivider, { backgroundColor: theme.surfaceAlt }]} />
+
+              {/* Row 3: Official Transit Rules & Fines */}
+              <ListRow
+                title="Transit Rules & Fines"
+                subtitle="Egyptian NAT · Metro & BRT policies"
+                leading={
+                  <Ionicons
+                    name="document-text-outline"
+                    size={20}
+                    color={theme.primary}
+                  />
+                }
+                onPress={() => router.push('/rules' as any)}
               />
             </Card>
           </View>

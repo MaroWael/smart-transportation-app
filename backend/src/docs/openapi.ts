@@ -989,6 +989,53 @@ export const openapi = {
         },
       },
     },
+    "/api/rules": {
+      get: {
+        tags: ["Transit Rules"],
+        summary: "List official Egyptian Metro & Ring Road BRT rules and fines",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "List of active transit rules & fines" },
+        },
+      },
+      post: {
+        tags: ["Transit Rules"],
+        summary: "Create a transit rule or fine (Admin only)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "201": { description: "Created transit rule" },
+          "403": { description: "Forbidden (Admin only)" },
+        },
+      },
+    },
+    "/api/rules/{id}": {
+      patch: {
+        tags: ["Transit Rules"],
+        summary: "Update a transit rule or fine (Admin only)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          "200": { description: "Updated transit rule" },
+          "403": { description: "Forbidden (Admin only)" },
+          "404": { description: "Rule not found" },
+        },
+      },
+      delete: {
+        tags: ["Transit Rules"],
+        summary: "Delete a transit rule or fine (Admin only)",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          "200": { description: "Deleted transit rule" },
+          "403": { description: "Forbidden (Admin only)" },
+          "404": { description: "Rule not found" },
+        },
+      },
+    },
   },
   components: {
     securitySchemes: {

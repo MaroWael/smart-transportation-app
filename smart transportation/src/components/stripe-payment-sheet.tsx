@@ -109,6 +109,7 @@ export function StripePaymentSheet({
   const [localError, setLocalError] = useState<string | null>(null);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [showRulesHint, setShowRulesHint] = useState(false);
   const [androidKeyboardHeight, setAndroidKeyboardHeight] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const { height: windowHeight } = useWindowDimensions();
@@ -452,6 +453,54 @@ export function StripePaymentSheet({
             </View>
           ) : null}
 
+          {/* Official Ticket Terms Notice */}
+          <View style={styles.policyNoticeWrap}>
+            <View style={styles.policyNoticeRow}>
+              <Ionicons
+                name="information-circle-outline"
+                size={14}
+                color={theme.textSecondary}
+              />
+              <Text
+                style={[styles.policyNoticeText, { color: theme.textSecondary }]}
+              >
+                Non-refundable · Single continuous journey · Valid 24h
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setShowRulesHint((prev) => !prev)}
+              >
+                <Text style={[styles.policyLinkText, { color: theme.primary }]}>
+                  {showRulesHint ? 'Hide' : 'Rules'}
+                </Text>
+              </Pressable>
+            </View>
+            {showRulesHint ? (
+              <View
+                style={[
+                  styles.policyHintBox,
+                  { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+                ]}
+              >
+                <Text
+                  style={[styles.policyHintLine, { color: theme.textSecondary }]}
+                >
+                  • Single-journey tickets cannot be refunded or exchanged (NAT policy).
+                </Text>
+                <Text
+                  style={[styles.policyHintLine, { color: theme.textSecondary }]}
+                >
+                  • Non-transferable QR pass: Check-In at entry, Check-Out at exit.
+                </Text>
+                <Text
+                  style={[styles.policyHintLine, { color: theme.textSecondary }]}
+                >
+                  • Fines: 100 EGP riding without valid ticket · 50 EGP exceeding zone limit.
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
           {/* Primary Pay CTA */}
           <Pressable
             accessibilityRole="button"
@@ -732,6 +781,36 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: fontFamily.semiBold,
     fontSize: 12.5,
+  },
+  policyNoticeWrap: {
+    marginBottom: 10,
+    gap: 6,
+  },
+  policyNoticeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  policyNoticeText: {
+    flex: 1,
+    fontFamily: fontFamily.regular,
+    fontSize: 11.5,
+  },
+  policyLinkText: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 11.5,
+  },
+  policyHintBox: {
+    borderRadius: 10,
+    borderWidth: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    gap: 4,
+  },
+  policyHintLine: {
+    fontFamily: fontFamily.regular,
+    fontSize: 11.5,
+    lineHeight: 16,
   },
   payBtn: {
     height: 54,

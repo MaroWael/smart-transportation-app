@@ -22,20 +22,26 @@ import {
   AdminUserItem,
   AdminUserRole,
   CongestionLevel,
+  createTransitRuleApi,
+  deleteTransitRuleApi,
   fetchAdminBookings,
   fetchAdminFareRules,
   fetchAdminUsers,
   fetchTicketValidations,
   fetchTrafficOverview,
+  fetchTransitRules,
+  RuleCategory,
   simulateTrafficRefresh,
   TicketValidationLogItem,
   TrafficOverview,
+  TransitRuleItem,
   updateAdminFareRulePrice,
   updateAdminUserRole,
   updateAdminUserStatus,
+  updateTransitRuleApi,
 } from '@/lib/transport-api';
 
-type AdminSection = 'fares' | 'traffic' | 'users' | 'audit';
+type AdminSection = 'fares' | 'traffic' | 'users' | 'audit' | 'rules';
 type AuditSubTab = 'bookings' | 'scans';
 type TrafficFilter = 'ALL' | 'METRO' | 'BUS';
 
@@ -56,7 +62,17 @@ const SECTION_META: Record<AdminSection, { title: string; subtitle: string }> = 
     title: 'Bookings & Audit',
     subtitle: 'Inspect platform bookings & gate scan log',
   },
+  rules: {
+    title: 'Rules & Fines',
+    subtitle: 'Edit official Egyptian Metro & BRT policies',
+  },
 };
+
+const RULE_CATEGORIES: { key: RuleCategory; label: string; accent: string }[] = [
+  { key: 'METRO_RULE', label: 'Metro', accent: '#0B4F8A' },
+  { key: 'BRT_RULE', label: 'BRT', accent: '#D97706' },
+  { key: 'FINE', label: 'Fines', accent: '#DC2626' },
+];
 
 const ROLE_OPTIONS: {
   value: AdminUserRole;
@@ -109,7 +125,13 @@ function formatCairoClock(hour: number, minute: number): string {
 
 function parseSection(raw?: string | string[]): AdminSection {
   const val = Array.isArray(raw) ? raw[0] : raw;
-  if (val === 'traffic' || val === 'users' || val === 'fares' || val === 'audit') {
+  if (
+    val === 'traffic' ||
+    val === 'users' ||
+    val === 'fares' ||
+    val === 'audit' ||
+    val === 'rules'
+  ) {
     return val;
   }
   return 'fares';
@@ -128,6 +150,7 @@ export default function AdminWorkspaceScreen() {
   );
   const [auditTab, setAuditTab] = useState<AuditSubTab>('bookings');
   const [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('ALL');
+  const [ruleCategory, setRuleCategory] = useState<RuleCategory>('METRO_RULE');
   const [userSearch, setUserSearch] = useState('');
 
   const [loading, setLoading] = useState(true);
@@ -139,6 +162,13 @@ export default function AdminWorkspaceScreen() {
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [bookings, setBookings] = useState<AdminBookingItem[]>([]);
   const [scanLogs, setScanLogs] = useState<TicketValidationLogItem[]>([]);
+  const [transitRules, setTransitRules] = useState<TransitRuleItem[]>([]);
+
+  // Rule Editor State (inline create or edit)
+  const [editingRuleId, setEditingRuleId] = useState<string | 'NEW' | null>(null);
+  const [ruleTitleDraft, setRuleTitleDraft] = useState('');
+  const [ruleDescDraft, setRuleDescDraft] = useState('');
+  const [ruleFineDraft, setRuleFineDraft] = useState('');
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [banner, setBanner] = useState<{
@@ -172,13 +202,14 @@ export default function AdminWorkspaceScreen() {
     }
 
     try {
-      const [faresRes, trafficRes, usersRes, bookingsRes, logsRes] =
+      const [faresRes, trafficRes, usersRes, bookingsRes, logsRes, rulesRes] =
         await Promise.all([
           fetchAdminFareRules(token),
           fetchTrafficOverview(token),
           fetchAdminUsers(token),
           fetchAdminBookings(token),
           fetchTicketValidations(token),
+          fetchTransitRules(token, true),
         ]);
 
       setFareRules(faresRes);
@@ -189,6 +220,7 @@ export default function AdminWorkspaceScreen() {
       setUsers(usersRes);
       setBookings(bookingsRes);
       setScanLogs(logsRes);
+      setTransitRules(rulesRes);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         await logout();
@@ -325,6 +357,94 @@ export default function AdminWorkspaceScreen() {
     }
   };
 
+  const openCreateRule = () => {
+    setEditingRuleId('NEW');
+    setRuleTitleDraft('');
+    setRuleDescDraft('');
+    setRuleFineDraft('');
+  };
+
+  const openEditRule = (rule: TransitRuleItem) => {
+    setEditingRuleId(rule.id);
+    setRuleCategory(rule.category);
+    setRuleTitleDraft(rule.title);
+    setRuleDescDraft(rule.description);
+    setRuleFineDraft(rule.fineAmount ?? '');
+  };
+
+  const handleSaveRule = async () => {
+    if (!token || !editingRuleId) return;
+    if (ruleTitleDraft.trim().length < 3 || ruleDescDraft.trim().length < 5) {
+      showBanner('error', 'Enter a valid title and description.');
+      return;
+    }
+
+    setBusyId(`rule-${editingRuleId}`);
+    try {
+      const fineVal =
+        ruleCategory === 'FINE' && ruleFineDraft.trim()
+          ? ruleFineDraft.trim()
+          : null;
+
+      if (editingRuleId === 'NEW') {
+        const created = await createTransitRuleApi(
+          {
+            category: ruleCategory,
+            title: ruleTitleDraft.trim(),
+            description: ruleDescDraft.trim(),
+            fineAmount: fineVal,
+          },
+          token
+        );
+        setTransitRules((prev) => [...prev, created]);
+        showBanner('success', `Added "${created.title}".`);
+      } else {
+        const updated = await updateTransitRuleApi(
+          editingRuleId,
+          {
+            category: ruleCategory,
+            title: ruleTitleDraft.trim(),
+            description: ruleDescDraft.trim(),
+            fineAmount: fineVal,
+          },
+          token
+        );
+        setTransitRules((prev) =>
+          prev.map((r) => (r.id === updated.id ? updated : r))
+        );
+        showBanner('success', `Updated "${updated.title}".`);
+      }
+      setEditingRuleId(null);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        await logout();
+        return;
+      }
+      showBanner('error', 'Could not save rule.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDeleteRule = async (rule: TransitRuleItem) => {
+    if (!token) return;
+    setBusyId(`del-${rule.id}`);
+    try {
+      await deleteTransitRuleApi(rule.id, token);
+      setTransitRules((prev) => prev.filter((r) => r.id !== rule.id));
+      if (editingRuleId === rule.id) setEditingRuleId(null);
+      showBanner('success', `Deleted "${rule.title}".`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        await logout();
+        return;
+      }
+      showBanner('error', 'Could not delete rule.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   if (!isAdmin) {
     return (
       <Screen scrollable={false}>
@@ -394,6 +514,17 @@ export default function AdminWorkspaceScreen() {
                   </Text>
                 </>
               )}
+            </Pressable>
+          ) : activeTab === 'rules' ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={openCreateRule}
+              style={[styles.simPillBtn, { backgroundColor: theme.primary }]}
+            >
+              <Ionicons name="add" size={15} color="#FFFFFF" />
+              <Text style={[styles.simPillText, { color: '#FFFFFF' }]}>
+                Add Rule
+              </Text>
             </Pressable>
           ) : null
         }
@@ -1291,6 +1422,254 @@ export default function AdminWorkspaceScreen() {
           )}
         </View>
       ) : null}
+
+      {/* RULES & FINES EDITOR */}
+      {!loading && activeTab === 'rules' ? (
+        <View style={styles.tabBody}>
+          {/* Category Switcher */}
+          <View
+            style={[
+              styles.subToggleWrap,
+              { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+            ]}
+          >
+            {RULE_CATEGORIES.map((cat) => {
+              const active = ruleCategory === cat.key;
+              const count = transitRules.filter(
+                (r) => r.category === cat.key
+              ).length;
+              return (
+                <Pressable
+                  key={cat.key}
+                  onPress={() => {
+                    setRuleCategory(cat.key);
+                    setEditingRuleId(null);
+                  }}
+                  style={[
+                    styles.subToggleBtn,
+                    active && { backgroundColor: theme.surface },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.subToggleText,
+                      {
+                        color: active ? cat.accent : theme.textSecondary,
+                        fontFamily: active
+                          ? fontFamily.semiBold
+                          : fontFamily.regular,
+                      },
+                    ]}
+                  >
+                    {cat.label} ({count})
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Inline Create / Edit Rule Form */}
+          {editingRuleId ? (
+            <Card
+              style={[
+                styles.itemCard,
+                { borderWidth: 1.5, borderColor: theme.primary },
+              ]}
+              contentStyle={styles.ruleFormContent}
+            >
+              <Text style={[styles.ruleFormTitle, { color: theme.textPrimary }]}>
+                {editingRuleId === 'NEW' ? 'Add New Rule' : 'Edit Rule'}
+              </Text>
+
+              <TextInput
+                value={ruleTitleDraft}
+                onChangeText={setRuleTitleDraft}
+                placeholder="Rule title..."
+                placeholderTextColor={theme.textSecondary}
+                style={[
+                  styles.ruleInput,
+                  {
+                    color: theme.textPrimary,
+                    borderColor: theme.border,
+                    backgroundColor: theme.surfaceAlt,
+                  },
+                ]}
+              />
+
+              {ruleCategory === 'FINE' ? (
+                <TextInput
+                  value={ruleFineDraft}
+                  onChangeText={setRuleFineDraft}
+                  placeholder="Fine amount (e.g. 100 EGP or 300 EGP / min)"
+                  placeholderTextColor={theme.textSecondary}
+                  style={[
+                    styles.ruleInput,
+                    {
+                      color: theme.textPrimary,
+                      borderColor: theme.border,
+                      backgroundColor: theme.surfaceAlt,
+                    },
+                  ]}
+                />
+              ) : null}
+
+              <TextInput
+                value={ruleDescDraft}
+                onChangeText={setRuleDescDraft}
+                placeholder="Rule description..."
+                placeholderTextColor={theme.textSecondary}
+                multiline
+                numberOfLines={3}
+                style={[
+                  styles.ruleInput,
+                  styles.ruleTextarea,
+                  {
+                    color: theme.textPrimary,
+                    borderColor: theme.border,
+                    backgroundColor: theme.surfaceAlt,
+                  },
+                ]}
+              />
+
+              <View style={styles.ruleFormActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setEditingRuleId(null)}
+                  style={[
+                    styles.ruleCancelBtn,
+                    { backgroundColor: theme.surfaceAlt },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.ruleCancelText,
+                      { color: theme.textSecondary },
+                    ]}
+                  >
+                    Cancel
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={busyId === `rule-${editingRuleId}`}
+                  onPress={() => void handleSaveRule()}
+                  style={[
+                    styles.ruleSaveBtn,
+                    { backgroundColor: theme.primary },
+                  ]}
+                >
+                  {busyId === `rule-${editingRuleId}` ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.ruleSaveText}>Save Rule</Text>
+                  )}
+                </Pressable>
+              </View>
+            </Card>
+          ) : null}
+
+          {transitRules
+            .filter((r) => r.category === ruleCategory)
+            .map((rule) => {
+              const catMeta =
+                RULE_CATEGORIES.find((c) => c.key === rule.category) ??
+                RULE_CATEGORIES[0];
+              const isDeleting = busyId === `del-${rule.id}`;
+              return (
+                <Card
+                  key={rule.id}
+                  style={[
+                    styles.itemCard,
+                    { borderLeftWidth: 3.5, borderLeftColor: catMeta.accent },
+                  ]}
+                  contentStyle={styles.ruleAdminCard}
+                >
+                  <View style={styles.ruleAdminTop}>
+                    <Text
+                      style={[
+                        styles.ruleAdminTitle,
+                        { color: theme.textPrimary },
+                      ]}
+                    >
+                      {rule.title}
+                    </Text>
+                    {rule.fineAmount ? (
+                      <View style={styles.blockedPill}>
+                        <Text style={styles.blockedPillText}>
+                          {rule.fineAmount}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  <Text
+                    style={[
+                      styles.ruleAdminDesc,
+                      { color: theme.textSecondary },
+                    ]}
+                  >
+                    {rule.description}
+                  </Text>
+
+                  <View style={styles.ruleAdminActions}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => openEditRule(rule)}
+                      style={[
+                        styles.ruleActionBtn,
+                        { backgroundColor: theme.accentSoft },
+                      ]}
+                    >
+                      <Ionicons
+                        name="create-outline"
+                        size={13}
+                        color={theme.primary}
+                      />
+                      <Text
+                        style={[
+                          styles.ruleActionText,
+                          { color: theme.primary },
+                        ]}
+                      >
+                        Edit
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={isDeleting}
+                      onPress={() => void handleDeleteRule(rule)}
+                      style={[
+                        styles.ruleActionBtn,
+                        { backgroundColor: '#FEE2E2' },
+                      ]}
+                    >
+                      {isDeleting ? (
+                        <ActivityIndicator size="small" color="#DC2626" />
+                      ) : (
+                        <>
+                          <Ionicons
+                            name="trash-outline"
+                            size={13}
+                            color="#DC2626"
+                          />
+                          <Text
+                            style={[
+                              styles.ruleActionText,
+                              { color: '#DC2626' },
+                            ]}
+                          >
+                            Delete
+                          </Text>
+                        </>
+                      )}
+                    </Pressable>
+                  </View>
+                </Card>
+              );
+            })}
+        </View>
+      ) : null}
     </Screen>
   );
 }
@@ -1833,5 +2212,90 @@ const styles = StyleSheet.create({
   restrictedBtn: {
     marginTop: spacing.sm,
     minWidth: 140,
+  },
+  ruleFormContent: {
+    padding: 14,
+    gap: 10,
+  },
+  ruleFormTitle: {
+    fontFamily: fontFamily.bold,
+    fontSize: 14.5,
+  },
+  ruleInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontFamily: fontFamily.regular,
+    fontSize: 13,
+  },
+  ruleTextarea: {
+    minHeight: 74,
+    textAlignVertical: 'top',
+  },
+  ruleFormActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+    marginTop: 2,
+  },
+  ruleCancelBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 9,
+  },
+  ruleCancelText: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 12.5,
+  },
+  ruleSaveBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 9,
+    minWidth: 90,
+    alignItems: 'center',
+  },
+  ruleSaveText: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 12.5,
+    color: '#FFFFFF',
+  },
+  ruleAdminCard: {
+    padding: 13,
+    gap: 7,
+  },
+  ruleAdminTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  ruleAdminTitle: {
+    flex: 1,
+    fontFamily: fontFamily.semiBold,
+    fontSize: 14,
+  },
+  ruleAdminDesc: {
+    fontFamily: fontFamily.regular,
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
+  ruleAdminActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+    marginTop: 4,
+  },
+  ruleActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  ruleActionText: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 12,
   },
 });

@@ -1102,5 +1102,101 @@ export async function revokeAdminTicket(
   );
 }
 
+// ---------------------------------------------------------------------------
+// Official Egyptian Transit Rules & Fines API
+// ---------------------------------------------------------------------------
+
+export type RuleCategory = 'METRO_RULE' | 'BRT_RULE' | 'FINE';
+
+export interface TransitRuleItem {
+  id: string;
+  category: RuleCategory;
+  title: string;
+  description: string;
+  fineAmount: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+async function deleteWithAuth<T>(
+  path: string,
+  token: string,
+  signal?: AbortSignal
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      signal,
+    });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err;
+    }
+    throw new ApiError(0, 'Network request failed', err);
+  }
+
+  if (!response.ok) {
+    let parsed: unknown;
+    try {
+      parsed = await response.json();
+    } catch {
+      parsed = null;
+    }
+    throw new ApiError(response.status, response.statusText, parsed);
+  }
+
+  const json = (await response.json()) as { status: string; data: T };
+  return json.data;
+}
+
+export async function fetchTransitRules(
+  token: string,
+  includeInactive = false,
+  signal?: AbortSignal
+): Promise<TransitRuleItem[]> {
+  const qs = includeInactive ? '?includeInactive=true' : '';
+  return fetchWithAuth<TransitRuleItem[]>(`/rules${qs}`, token, signal);
+}
+
+export async function createTransitRuleApi(
+  payload: {
+    category: RuleCategory;
+    title: string;
+    description: string;
+    fineAmount?: string | null;
+  },
+  token: string
+): Promise<TransitRuleItem> {
+  return postWithAuth<TransitRuleItem>('/rules', payload, token);
+}
+
+export async function updateTransitRuleApi(
+  ruleId: string,
+  payload: {
+    category?: RuleCategory;
+    title?: string;
+    description?: string;
+    fineAmount?: string | null;
+    isActive?: boolean;
+  },
+  token: string
+): Promise<TransitRuleItem> {
+  return patchWithAuth<TransitRuleItem>(`/rules/${ruleId}`, payload, token);
+}
+
+export async function deleteTransitRuleApi(
+  ruleId: string,
+  token: string
+): Promise<{ id: string; deleted: boolean }> {
+  return deleteWithAuth<{ id: string; deleted: boolean }>(`/rules/${ruleId}`, token);
+}
+
 
 

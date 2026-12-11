@@ -64,6 +64,12 @@ enum CongestionLevel {
   HIGH
 }
 
+enum RuleCategory {
+  METRO_RULE
+  BRT_RULE
+  FINE
+}
+
 model User {
   id           String             @id @default(uuid())
   fullName     String
@@ -278,4 +284,19 @@ model TrafficSegment {
   @@index([congestionLevel])
   @@index([busRouteId])
   @@index([metroLineId])
+}
+
+model TransitRule {
+  id          String       @id @default(uuid())
+  category    RuleCategory
+  title       String
+  description String
+  fineAmount  String?
+  sortOrder   Int          @default(0)
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([category, title])
+  @@index([category, sortOrder])
 }

@@ -314,6 +314,55 @@ export default function TicketDetailScreen() {
                       </Text>
                     </View>
                   </View>
+
+                  {/* Ticket Policy Strip + Rules Link */}
+                  <View
+                    style={[styles.policyStrip, { borderTopColor: theme.border }]}
+                  >
+                    <View style={styles.policyChipsRow}>
+                      {['Non-refundable', 'Single-use', 'Non-transferable'].map(
+                        (tag) => (
+                          <View
+                            key={tag}
+                            style={[
+                              styles.policyChip,
+                              { backgroundColor: theme.surfaceAlt },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                styles.policyChipText,
+                                { color: theme.textSecondary },
+                              ]}
+                            >
+                              {tag}
+                            </Text>
+                          </View>
+                        )
+                      )}
+                    </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => router.push('/rules' as any)}
+                      style={styles.policyRulesBtn}
+                    >
+                      <Ionicons
+                        name="document-text-outline"
+                        size={14}
+                        color={theme.primary}
+                      />
+                      <Text
+                        style={[styles.policyRulesText, { color: theme.primary }]}
+                      >
+                        Transit Rules & Fines
+                      </Text>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={14}
+                        color={theme.primary}
+                      />
+                    </Pressable>
+                  </View>
                 </View>
               </View>
 
@@ -628,6 +677,39 @@ const styles = StyleSheet.create({
   qrImage: {
     width: 210,
     height: 210,
+  },
+  policyStrip: {
+    width: '100%',
+    borderTopWidth: 1,
+    marginTop: 14,
+    paddingTop: 12,
+    gap: 10,
+    alignItems: 'center',
+  },
+  policyChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  policyChip: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  policyChipText: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 11,
+  },
+  policyRulesBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 2,
+  },
+  policyRulesText: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 12.5,
   },
   qrCaption: {
     fontFamily: fontFamily.regular,
