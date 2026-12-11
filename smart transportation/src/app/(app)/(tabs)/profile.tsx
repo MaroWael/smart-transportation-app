@@ -21,6 +21,8 @@ import { useAuth } from '@/context/auth-context';
 const ROLE_LABELS: Record<string, string> = {
   PASSENGER: 'profile.rolePassenger',
   STATION_EMPLOYEE: 'profile.roleStationEmployee',
+  METRO_STAFF: 'profile.roleMetroStaff',
+  BRT_STAFF: 'profile.roleBrtStaff',
   ADMIN: 'profile.roleAdmin',
 };
 

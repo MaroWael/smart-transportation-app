@@ -106,6 +106,82 @@ describe('Staff QR Ticket Validation (/api/tickets)', () => {
     expect(res.status).toBe(403);
   });
 
+  it('rejects a Ring Road BRT ticket when scanned by METRO_STAFF (WRONG_TRANSPORT_MODE)', async () => {
+    const metroStaffId = '77777777-7777-7777-7777-777777777777';
+    const metroStaffAuth = `Bearer ${signToken(metroStaffId)}`;
+    vi.spyOn(prisma.user, 'findUnique').mockResolvedValue({
+      ...mockStaff,
+      id: metroStaffId,
+      email: 'metro.staff@smarttransit.eg',
+      role: 'METRO_STAFF' as Role,
+    });
+    vi.spyOn(prisma.ticket, 'findUnique').mockResolvedValue(
+      buildTicketRecord({
+        booking: {
+          ...buildTicketRecord().booking,
+          transportType: 'BUS',
+          originStation: null,
+          destinationStation: null,
+          busRoute: { id: 'brt-1', code: 'BRT-1', nameEn: 'Ring Road BRT Phase 1' },
+          originStop: { id: 'bs1', nameEn: 'Adly Mansour' },
+          destinationStop: { id: 'bs2', nameEn: 'Police Academy' },
+        },
+      }) as any
+    );
+    vi.spyOn(prisma.ticketValidation, 'create').mockResolvedValue({
+      id: 'val-wrong-1',
+      ticketId: TICKET_ID,
+      employeeId: metroStaffId,
+      scannedCode: 'ST-ABCD1234',
+      result: 'WRONG_TRANSPORT_MODE',
+      stationName: null,
+      notes: 'BRT ticket rejected at Cairo Metro gate',
+      validatedAt: new Date(),
+    } as any);
+
+    const res = await supertest(app)
+      .post('/api/tickets/validate')
+      .set('Authorization', metroStaffAuth)
+      .send({ ticketCode: 'ST-ABCD1234' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.valid).toBe(false);
+    expect(res.body.data.result).toBe('WRONG_TRANSPORT_MODE');
+  });
+
+  it('rejects a Cairo Metro ticket when scanned by BRT_STAFF (WRONG_TRANSPORT_MODE)', async () => {
+    const brtStaffId = '88888888-8888-8888-8888-888888888888';
+    const brtStaffAuth = `Bearer ${signToken(brtStaffId)}`;
+    vi.spyOn(prisma.user, 'findUnique').mockResolvedValue({
+      ...mockStaff,
+      id: brtStaffId,
+      email: 'brt.staff@smarttransit.eg',
+      role: 'BRT_STAFF' as Role,
+    });
+    vi.spyOn(prisma.ticket, 'findUnique').mockResolvedValue(
+      buildTicketRecord() as any
+    );
+    vi.spyOn(prisma.ticketValidation, 'create').mockResolvedValue({
+      id: 'val-wrong-2',
+      ticketId: TICKET_ID,
+      employeeId: brtStaffId,
+      scannedCode: 'ST-ABCD1234',
+      result: 'WRONG_TRANSPORT_MODE',
+      stationName: null,
+      notes: 'Metro ticket rejected at Ring Road BRT gate',
+      validatedAt: new Date(),
+    } as any);
+
+    const res = await supertest(app)
+      .post('/api/tickets/validate')
+      .set('Authorization', brtStaffAuth)
+      .send({ ticketCode: 'ST-ABCD1234' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.valid).toBe(false);
+    expect(res.body.data.result).toBe('WRONG_TRANSPORT_MODE');
+  });
+
   it('returns 403 when a PASSENGER attempts to validate a ticket', async () => {
     vi.spyOn(prisma.user, 'findUnique').mockResolvedValue(mockPassenger);
 

@@ -41,26 +41,44 @@ async function main(): Promise<void> {
     console.log(`✅  Admin user created (${env.ADMIN_EMAIL}).`);
   }
 
-  // Seed default STATION_EMPLOYEE demo account for QR ticket validation
-  const staffEmail = 'staff@smarttransit.eg';
-  const existingStaff = await prisma.user.findUnique({
-    where: { email: staffEmail },
-  });
+  // Seed dedicated METRO_STAFF & BRT_STAFF demo accounts (plus legacy STATION_EMPLOYEE)
+  const staffAccounts = [
+    {
+      email: 'metro.staff@smarttransit.eg',
+      fullName: 'Metro Gate Staff',
+      role: 'METRO_STAFF' as const,
+    },
+    {
+      email: 'brt.staff@smarttransit.eg',
+      fullName: 'BRT Gate Staff',
+      role: 'BRT_STAFF' as const,
+    },
+    {
+      email: 'staff@smarttransit.eg',
+      fullName: 'Station Staff',
+      role: 'STATION_EMPLOYEE' as const,
+    },
+  ];
 
-  if (existingStaff) {
-    console.log('⏩  Station employee already exists, skipping staff seed.');
-  } else {
-    const staffPasswordHash = await hash('Staff1234!', 10);
-    await prisma.user.create({
-      data: {
-        fullName: 'Station Staff',
-        email: staffEmail,
-        passwordHash: staffPasswordHash,
-        role: 'STATION_EMPLOYEE',
-        isActive: true,
-      },
+  const staffPasswordHash = await hash('Staff1234!', 10);
+  for (const acc of staffAccounts) {
+    const existing = await prisma.user.findUnique({
+      where: { email: acc.email },
     });
-    console.log(`✅  Station employee created (${staffEmail} / Staff1234!).`);
+    if (existing) {
+      console.log(`⏩  ${acc.role} (${acc.email}) already exists, skipping.`);
+    } else {
+      await prisma.user.create({
+        data: {
+          fullName: acc.fullName,
+          email: acc.email,
+          passwordHash: staffPasswordHash,
+          role: acc.role,
+          isActive: true,
+        },
+      });
+      console.log(`✅  ${acc.role} created (${acc.email} / Staff1234!).`);
+    }
   }
 }
 

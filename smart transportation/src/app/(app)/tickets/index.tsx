@@ -210,24 +210,29 @@ export default function MyTicketsScreen() {
           {displayedList.map((b) => {
             const isActive =
               b.status === 'CONFIRMED' && b.ticket?.status === 'ACTIVE';
+            const isMetro = b.transportType === 'METRO';
+            const modeColor = isMetro ? theme.primary : '#6D28D9';
             return (
               <Card
                 key={b.id}
                 onPress={() => router.push(`/tickets/${b.id}` as any)}
-                style={styles.ticketCard}
+                style={[
+                  styles.ticketCard,
+                  { borderLeftWidth: 4, borderLeftColor: modeColor },
+                ]}
                 contentStyle={styles.ticketCardContent}
               >
                 <View style={styles.ticketHeaderRow}>
                   <View style={styles.modeTag}>
                     <Ionicons
-                      name={b.transportType === 'METRO' ? 'subway' : 'bus'}
+                      name={isMetro ? 'subway' : 'bus'}
                       size={15}
-                      color={theme.primary}
+                      color={modeColor}
                     />
-                    <Text style={[styles.modeText, { color: theme.primary }]}>
-                      {b.transportType === 'METRO'
-                        ? 'Cairo Metro'
-                        : (b.busRoute?.code ?? 'Cairo Bus')}
+                    <Text style={[styles.modeText, { color: modeColor }]}>
+                      {isMetro
+                        ? 'Cairo Metro Ticket'
+                        : `Ring Road BRT · ${b.busRoute?.code ?? 'BRT'}`}
                     </Text>
                   </View>
                   <Badge

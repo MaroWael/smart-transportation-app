@@ -88,7 +88,10 @@ export default function HomeScreen() {
   const maxRecentVisible = windowHeight >= 940 ? 3 : windowHeight >= 680 ? 2 : 1;
 
   const isAdminOnly = user?.role === 'ADMIN';
-  const isStaffOnly = user?.role === 'STATION_EMPLOYEE';
+  const isMetroStaff = user?.role === 'METRO_STAFF';
+  const isBrtStaff = user?.role === 'BRT_STAFF';
+  const isStaffOnly =
+    user?.role === 'STATION_EMPLOYEE' || isMetroStaff || isBrtStaff;
 
   const [recentBookings, setRecentBookings] = useState<BookingRecord[]>([]);
   const [recentScans, setRecentScans] = useState<TicketValidationLogItem[]>([]);
@@ -355,12 +358,29 @@ export default function HomeScreen() {
     ? t('home.greeting', { name: firstName })
     : t('home.greetingGuest');
 
-  // Dedicated Station Employee Dashboard (no passenger booking/my-tickets clutter)
+  // Dedicated Station Employee Dashboard (Metro Gate Staff vs BRT Gate Staff)
   if (isStaffOnly) {
     const isValidScan = (res: string) =>
       res === 'CHECK_IN' || res === 'CHECK_OUT' || res === 'VALID';
     const validCount = recentScans.filter((s) => isValidScan(s.result)).length;
     const rejectedCount = recentScans.length - validCount;
+    const staffAccent = isBrtStaff ? '#6D28D9' : theme.primary;
+    const staffPillBg = isBrtStaff ? '#EDE9FE' : '#E0EEFA';
+    const staffBadgeLabel = isMetroStaff
+      ? 'METRO GATE STAFF'
+      : isBrtStaff
+        ? 'BRT GATE STAFF'
+        : 'STATION STAFF';
+    const staffSubtitle = isMetroStaff
+      ? 'Cairo Metro gate verification & lines'
+      : isBrtStaff
+        ? 'Ring Road BRT gate verification & routes'
+        : 'Gate ticket verification & network info';
+    const staffHeroTitle = isMetroStaff
+      ? 'Scan Metro Ticket'
+      : isBrtStaff
+        ? 'Scan BRT Ticket'
+        : 'Scan Passenger Ticket';
 
     return (
       <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
@@ -370,18 +390,24 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={theme.primary}
-            colors={[theme.primary]}
+            tintColor={staffAccent}
+            colors={[staffAccent]}
           />
         }
       >
         {/* Top Bar: Staff Greeting + Role Badge + Avatar */}
         <View style={styles.topHeader}>
           <View style={styles.greetingContainer}>
-            <View style={styles.staffRolePill}>
-              <Ionicons name="shield-checkmark" size={12} color={theme.primary} />
-              <Text style={[styles.staffRoleText, { color: theme.primary }]}>
-                STATION STAFF
+            <View
+              style={[styles.staffRolePill, { backgroundColor: staffPillBg }]}
+            >
+              <Ionicons
+                name={isBrtStaff ? 'bus' : isMetroStaff ? 'subway' : 'shield-checkmark'}
+                size={12}
+                color={staffAccent}
+              />
+              <Text style={[styles.staffRoleText, { color: staffAccent }]}>
+                {staffBadgeLabel}
               </Text>
             </View>
             <Text style={[styles.greetingTitle, { color: theme.textPrimary }]}>
@@ -390,7 +416,7 @@ export default function HomeScreen() {
             <Text
               style={[styles.greetingSubtitle, { color: theme.textSecondary }]}
             >
-              Gate ticket verification & network info
+              {staffSubtitle}
             </Text>
           </View>
           <Pressable
@@ -405,15 +431,15 @@ export default function HomeScreen() {
         <View style={styles.searchSection}>
           <Card
             onPress={() => router.push('/staff/scanner' as any)}
-            accessibilityLabel="Scan passenger QR ticket"
-            style={[styles.staffHeroCard, { backgroundColor: theme.primary }]}
+            accessibilityLabel={staffHeroTitle}
+            style={[styles.staffHeroCard, { backgroundColor: staffAccent }]}
             contentStyle={styles.staffHeroContent}
           >
             <View style={styles.staffHeroIconWrap}>
-              <Ionicons name="qr-code" size={24} color={theme.primary} />
+              <Ionicons name="qr-code" size={24} color={staffAccent} />
             </View>
             <View style={styles.searchTextWrapper}>
-              <Text style={styles.staffHeroTitle}>Scan Passenger Ticket</Text>
+              <Text style={styles.staffHeroTitle}>{staffHeroTitle}</Text>
               <Text style={styles.staffHeroSub} numberOfLines={1}>
                 Open camera scanner or verify ticket code
               </Text>
@@ -461,55 +487,67 @@ export default function HomeScreen() {
             Transit Network Reference
           </Text>
           <View style={styles.quickActionsRow}>
-            <Card
-              variant="default"
-              onPress={() => router.push('/metro' as any)}
-              accessibilityLabel={t('home.metroLines')}
-              style={styles.actionCard}
-              contentStyle={styles.actionCardContent}
-            >
-              <View
-                style={[
-                  styles.actionIconCircle,
-                  { backgroundColor: theme.accentSoft },
-                ]}
+            {!isBrtStaff ? (
+              <Card
+                variant="default"
+                onPress={() => router.push('/metro' as any)}
+                accessibilityLabel={t('home.metroLines')}
+                style={styles.actionCard}
+                contentStyle={styles.actionCardContent}
               >
-                <Ionicons name="subway" size={20} color={theme.primary} />
-              </View>
-              <Text
-                numberOfLines={1}
-                style={[styles.actionLabel, { color: theme.textPrimary }]}
+                <View
+                  style={[
+                    styles.actionIconCircle,
+                    { backgroundColor: theme.accentSoft },
+                  ]}
+                >
+                  <Ionicons name="subway" size={20} color={theme.primary} />
+                </View>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.actionLabel, { color: theme.textPrimary }]}
+                >
+                  {t('home.metroLines')}
+                </Text>
+              </Card>
+            ) : null}
+
+            {!isMetroStaff ? (
+              <Card
+                variant="default"
+                onPress={() => router.push('/bus' as any)}
+                accessibilityLabel={t('home.buses')}
+                style={styles.actionCard}
+                contentStyle={styles.actionCardContent}
               >
-                {t('home.metroLines')}
-              </Text>
-            </Card>
+                <View
+                  style={[
+                    styles.actionIconCircle,
+                    { backgroundColor: '#EDE9FE' },
+                  ]}
+                >
+                  <Ionicons name="bus" size={20} color="#6D28D9" />
+                </View>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.actionLabel, { color: theme.textPrimary }]}
+                >
+                  Ring Road BRT
+                </Text>
+              </Card>
+            ) : null}
 
             <Card
               variant="default"
-              onPress={() => router.push('/bus' as any)}
-              accessibilityLabel={t('home.buses')}
-              style={styles.actionCard}
-              contentStyle={styles.actionCardContent}
-            >
-              <View
-                style={[
-                  styles.actionIconCircle,
-                  { backgroundColor: theme.accentSoft },
-                ]}
-              >
-                <Ionicons name="bus" size={20} color={theme.primary} />
-              </View>
-              <Text
-                numberOfLines={1}
-                style={[styles.actionLabel, { color: theme.textPrimary }]}
-              >
-                {t('home.buses')}
-              </Text>
-            </Card>
-
-            <Card
-              variant="default"
-              onPress={() => router.push('/map' as any)}
+              onPress={() =>
+                router.push(
+                  (isBrtStaff
+                    ? '/map?layer=BRT'
+                    : isMetroStaff
+                      ? '/map?layer=METRO'
+                      : '/map') as any
+                )
+              }
               accessibilityLabel="Transit Map"
               style={styles.actionCard}
               contentStyle={styles.actionCardContent}

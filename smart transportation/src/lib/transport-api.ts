@@ -774,6 +774,7 @@ export type ValidationResultType =
   | 'VALID'
   | 'ALREADY_USED'
   | 'EXPIRED'
+  | 'WRONG_TRANSPORT_MODE'
   | 'INVALID';
 
 export type ValidatedTicketSummary = {
@@ -962,7 +963,12 @@ export async function overrideTrafficSegmentApi(
 // Admin Control Panel API (O12)
 // ---------------------------------------------------------------------------
 
-export type AdminUserRole = 'PASSENGER' | 'STATION_EMPLOYEE' | 'ADMIN';
+export type AdminUserRole =
+  | 'PASSENGER'
+  | 'STATION_EMPLOYEE'
+  | 'METRO_STAFF'
+  | 'BRT_STAFF'
+  | 'ADMIN';
 
 export interface AdminStats {
   users: {

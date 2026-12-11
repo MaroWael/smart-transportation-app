@@ -19,6 +19,8 @@ datasource db {
 enum Role {
   PASSENGER
   STATION_EMPLOYEE
+  METRO_STAFF
+  BRT_STAFF
   ADMIN
 }
 
@@ -55,6 +57,7 @@ enum ValidationResult {
   VALID
   ALREADY_USED
   EXPIRED
+  WRONG_TRANSPORT_MODE
   INVALID
 }
 

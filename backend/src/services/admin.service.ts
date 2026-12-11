@@ -29,7 +29,9 @@ export async function getAdminStats() {
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { role: 'PASSENGER' } }),
-    prisma.user.count({ where: { role: 'STATION_EMPLOYEE' } }),
+    prisma.user.count({
+      where: { role: { in: ['STATION_EMPLOYEE', 'METRO_STAFF', 'BRT_STAFF'] } },
+    }),
     prisma.user.count({ where: { role: 'ADMIN' } }),
     prisma.user.count({ where: { isActive: false } }),
     prisma.booking.count(),

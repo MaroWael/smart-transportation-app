@@ -6,7 +6,7 @@
 // logs every validation attempt in TicketValidation.
 // ---------------------------------------------------------------
 
-import { ValidationResult } from '@prisma/client';
+import { Role, ValidationResult } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { verifySignedQrPayload } from '../utils/qr';
 import type { ValidateTicketInput } from '../validators/ticket.validator';
@@ -60,6 +60,7 @@ function formatTicketSummary(ticket: any) {
 
 export async function validateTicket(
   employeeId: string,
+  employeeRole: Role,
   input: ValidateTicketInput
 ) {
   const scannedCode = input.qrPayload
@@ -118,6 +119,55 @@ export async function validateTicket(
       result: ValidationResult.INVALID,
       message: 'Ticket not found.',
       ticket: null,
+      validation,
+    };
+  }
+
+  // 2.5 Enforce Metro Staff vs BRT Staff transport-mode isolation
+  if (
+    employeeRole === 'METRO_STAFF' &&
+    ticket.booking.transportType !== 'METRO'
+  ) {
+    const validation = await prisma.ticketValidation.create({
+      data: {
+        ticketId: ticket.id,
+        employeeId,
+        scannedCode,
+        result: ValidationResult.WRONG_TRANSPORT_MODE,
+        stationName,
+        notes: 'BRT ticket rejected at Cairo Metro gate',
+      },
+    });
+    return {
+      valid: false,
+      result: ValidationResult.WRONG_TRANSPORT_MODE,
+      message:
+        'Wrong gate: This is a Ring Road BRT ticket and cannot be validated by Cairo Metro staff.',
+      ticket: formatTicketSummary(ticket),
+      validation,
+    };
+  }
+
+  if (
+    employeeRole === 'BRT_STAFF' &&
+    ticket.booking.transportType !== 'BUS'
+  ) {
+    const validation = await prisma.ticketValidation.create({
+      data: {
+        ticketId: ticket.id,
+        employeeId,
+        scannedCode,
+        result: ValidationResult.WRONG_TRANSPORT_MODE,
+        stationName,
+        notes: 'Metro ticket rejected at Ring Road BRT gate',
+      },
+    });
+    return {
+      valid: false,
+      result: ValidationResult.WRONG_TRANSPORT_MODE,
+      message:
+        'Wrong gate: This is a Cairo Metro ticket and cannot be validated by Ring Road BRT staff.',
+      ticket: formatTicketSummary(ticket),
       validation,
     };
   }

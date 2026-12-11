@@ -164,9 +164,17 @@ export default function TicketDetailScreen() {
                   },
                 ]}
               >
-                {/* Branded Pass Header (unified with app primary theme) */}
+                {/* Branded Pass Header: Metro Blue (#0B4F8A) vs Ring Road BRT Royal Purple (#6D28D9) */}
                 <View
-                  style={[styles.passHeader, { backgroundColor: theme.primary }]}
+                  style={[
+                    styles.passHeader,
+                    {
+                      backgroundColor:
+                        booking.transportType === 'METRO'
+                          ? theme.primary
+                          : '#6D28D9',
+                    },
+                  ]}
                 >
                   <View style={styles.passHeaderTop}>
                     <View style={styles.passModeBadge}>
@@ -177,8 +185,8 @@ export default function TicketDetailScreen() {
                       />
                       <Text style={styles.passModeText}>
                         {booking.transportType === 'METRO'
-                          ? 'CAIRO METRO'
-                          : (booking.busRoute?.code ?? 'CAIRO BUS')}
+                          ? 'CAIRO METRO PASS'
+                          : `RING ROAD BRT · ${booking.busRoute?.code ?? 'BRT'}`}
                       </Text>
                     </View>
                     <View style={styles.passStatusPill}>

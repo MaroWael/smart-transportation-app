@@ -28,7 +28,11 @@ export const validateTicketHandler = async (
       return;
     }
 
-    const result = await validateTicket(req.user!.id, parsed.data);
+    const result = await validateTicket(
+      req.user!.id,
+      req.user!.role,
+      parsed.data
+    );
     res.status(200).json({ success: true, data: result });
   } catch (err) {
     next(err);

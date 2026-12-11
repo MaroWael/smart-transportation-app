@@ -1,6 +1,11 @@
 import { API_BASE_URL, api, ApiError } from './api';
 
-export type UserRole = 'PASSENGER' | 'STATION_EMPLOYEE' | 'ADMIN';
+export type UserRole =
+  | 'PASSENGER'
+  | 'STATION_EMPLOYEE'
+  | 'METRO_STAFF'
+  | 'BRT_STAFF'
+  | 'ADMIN';
 
 export interface User {
   id: string;

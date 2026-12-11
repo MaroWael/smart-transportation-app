@@ -57,7 +57,10 @@ export default function StaffScannerScreen() {
   const [loadingLogs, setLoadingLogs] = useState(false);
   const [refreshingLogs, setRefreshingLogs] = useState(false);
 
-  const isStaff = user?.role === 'STATION_EMPLOYEE';
+  const isMetroStaff = user?.role === 'METRO_STAFF';
+  const isBrtStaff = user?.role === 'BRT_STAFF';
+  const isStaff =
+    user?.role === 'STATION_EMPLOYEE' || isMetroStaff || isBrtStaff;
 
   const loadLogs = useCallback(async () => {
     if (!token || !isStaff) return;
@@ -187,6 +190,14 @@ export default function StaffScannerScreen() {
           title: 'Ticket Expired',
           badgeVariant: 'neutral' as const,
         };
+      case 'WRONG_TRANSPORT_MODE':
+        return {
+          icon: 'swap-horizontal' as const,
+          color: '#B91C1C',
+          bg: '#FEE2E2',
+          title: 'Wrong Gate · Mode Mismatch',
+          badgeVariant: 'neutral' as const,
+        };
       default:
         return {
           icon: 'close-circle' as const,
@@ -244,8 +255,20 @@ export default function StaffScannerScreen() {
         }
       >
         <ScreenHeader
-          title="Ticket Scanner"
-          subtitle="Scan passenger QR pass or enter code"
+          title={
+            isMetroStaff
+              ? 'Metro Gate Scanner'
+              : isBrtStaff
+                ? 'BRT Gate Scanner'
+                : 'Ticket Scanner'
+          }
+          subtitle={
+            isMetroStaff
+              ? 'Validates Cairo Metro QR passes only'
+              : isBrtStaff
+                ? 'Validates Ring Road BRT QR passes only'
+                : 'Scan passenger QR pass or enter code'
+          }
         />
 
         {/* Segmented Switcher: Scanner | Recent Scans */}

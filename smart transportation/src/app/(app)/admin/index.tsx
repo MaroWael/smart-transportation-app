@@ -79,8 +79,9 @@ const ROLE_OPTIONS: {
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
 }[] = [
-  { value: 'PASSENGER', label: 'Passenger', icon: 'person-outline' },
-  { value: 'STATION_EMPLOYEE', label: 'Staff', icon: 'scan-outline' },
+  { value: 'PASSENGER', label: 'Rider', icon: 'person-outline' },
+  { value: 'METRO_STAFF', label: 'Metro', icon: 'subway-outline' },
+  { value: 'BRT_STAFF', label: 'BRT', icon: 'bus-outline' },
   { value: 'ADMIN', label: 'Admin', icon: 'shield-checkmark-outline' },
 ];
 
