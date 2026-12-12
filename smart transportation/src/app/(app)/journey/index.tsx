@@ -1029,7 +1029,7 @@ export default function JourneyPlannerScreen() {
           style={[styles.modalSafe, dirStyle, { backgroundColor: theme.background }]}
         >
           <View
-            style={[styles.modalHeader, { borderBottomColor: theme.border }]}
+            style={[styles.modalHeader, dirStyle, { borderBottomColor: theme.border }]}
           >
             <Text style={[styles.modalTitle, alignStyle, { color: theme.textPrimary }]}>
               {pickerTitle}
@@ -1049,6 +1049,7 @@ export default function JourneyPlannerScreen() {
             <View
               style={[
                 styles.modalSearchBox,
+                dirStyle,
                 {
                   backgroundColor: theme.surfaceAlt,
                   borderColor: theme.border,
@@ -1096,6 +1097,7 @@ export default function JourneyPlannerScreen() {
                 }}
                 style={[
                   styles.modalRow,
+                  dirStyle,
                   {
                     backgroundColor: theme.surface,
                     borderBottomColor: theme.border,
@@ -1781,13 +1783,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.sm,
     paddingVertical: 14,
     paddingHorizontal: spacing.sm,
     borderBottomWidth: 1,
   },
   modalRowLeft: {
     flex: 1,
-    paddingEnd: spacing.sm,
   },
   modalRowTitle: {
     fontFamily: fontFamily.semiBold,

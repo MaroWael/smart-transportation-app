@@ -132,12 +132,24 @@ export default function MetroLinesScreen() {
                   <View style={styles.infoWrapper}>
                     <Text
                       numberOfLines={1}
-                      style={[styles.lineName, { color: theme.textPrimary }]}
+                      style={[
+                        styles.lineName,
+                        {
+                          color: theme.textPrimary,
+                          textAlign: isAr ? 'right' : 'left',
+                        },
+                      ]}
                     >
                       {localizeTransitText(line.nameEn, isAr)}
                     </Text>
                     <Text
-                      style={[styles.stationCount, { color: theme.textSecondary }]}
+                      style={[
+                        styles.stationCount,
+                        {
+                          color: theme.textSecondary,
+                          textAlign: isAr ? 'right' : 'left',
+                        },
+                      ]}
                     >
                       {stationsLabel}
                     </Text>
@@ -183,6 +195,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
     minHeight: 48,
   },
   numberBadge: {
@@ -190,7 +203,6 @@ const styles = StyleSheet.create({
     height: 38,
     justifyContent: 'center',
     alignItems: 'center',
-    marginEnd: spacing.md,
   },
   numberText: {
     fontFamily: fontFamily.bold,

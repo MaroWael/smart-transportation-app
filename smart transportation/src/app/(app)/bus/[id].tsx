@@ -197,6 +197,7 @@ export default function BusRouteDetailScreen() {
                           {
                             color: theme.textPrimary,
                             fontWeight: isTerminal ? '700' : '600',
+                            textAlign: isAr ? 'right' : 'left',
                           },
                         ]}
                       >

@@ -131,12 +131,24 @@ export default function BusRoutesScreen() {
                   <View style={styles.infoWrapper}>
                     <Text
                       numberOfLines={1}
-                      style={[styles.routeName, { color: theme.textPrimary }]}
+                      style={[
+                        styles.routeName,
+                        {
+                          color: theme.textPrimary,
+                          textAlign: isAr ? 'right' : 'left',
+                        },
+                      ]}
                     >
                       {localizeTransitText(route.nameEn, isAr)}
                     </Text>
                     <Text
-                      style={[styles.stopsCount, { color: theme.textSecondary }]}
+                      style={[
+                        styles.stopsCount,
+                        {
+                          color: theme.textSecondary,
+                          textAlign: isAr ? 'right' : 'left',
+                        },
+                      ]}
                     >
                       {stopsLabel}
                     </Text>

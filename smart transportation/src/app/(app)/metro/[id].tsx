@@ -472,6 +472,7 @@ export default function MetroLineDetailScreen() {
                               color: theme.textPrimary,
                               fontWeight:
                                 isTerminal || isBranchHub ? '700' : '600',
+                              textAlign: isAr ? 'right' : 'left',
                             },
                           ]}
                         >
@@ -676,6 +677,7 @@ export default function MetroLineDetailScreen() {
                                   {
                                     color: theme.textPrimary,
                                     fontWeight: isTerminal ? '700' : '600',
+                                    textAlign: isAr ? 'right' : 'left',
                                   },
                                 ]}
                               >
@@ -818,6 +820,7 @@ export default function MetroLineDetailScreen() {
                               color: theme.textPrimary,
                               fontWeight:
                                 isTerminal || isBranchHub ? '700' : '600',
+                              textAlign: isAr ? 'right' : 'left',
                             },
                           ]}
                         >
