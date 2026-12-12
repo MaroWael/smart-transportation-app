@@ -871,20 +871,24 @@ export default function InteractiveMapScreen() {
   );
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { direction: isAr ? 'rtl' : 'ltr' }]}>
       {/* Full-Screen Interactive Vector Map (Unified MapLibre GL JS across Expo Go & Standalone APK) */}
       {loading ? (
         <View style={[styles.fullCenter, { backgroundColor: theme.background }]}>
           <ActivityIndicator size="large" color={theme.primary} />
           <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
-            Loading Cairo Transit Map...
+            {isAr
+              ? 'جاري تحميل خريطة مواصلات القاهرة...'
+              : 'Loading Cairo Transit Map...'}
           </Text>
         </View>
       ) : Platform.OS === 'web' ? (
         <View style={[styles.fullCenter, { backgroundColor: theme.background }]}>
           <Ionicons name="map-outline" size={38} color={theme.primary} />
           <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
-            Interactive vector map renders on Android & iOS.
+            {isAr
+              ? 'الخريطة التفاعلية شغالة على أندرويد و iOS.'
+              : 'Interactive vector map renders on Android & iOS.'}
           </Text>
         </View>
       ) : (
