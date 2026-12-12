@@ -89,7 +89,7 @@ export default function HomeScreen() {
   const { height: windowHeight } = useWindowDimensions();
 
   // Adapt visible recent journeys to screen height so Home fits cleanly with zero scrolling
-  const maxRecentVisible = windowHeight >= 940 ? 3 : windowHeight >= 680 ? 2 : 1;
+  const maxRecentVisible = windowHeight >= 900 ? 2 : 1;
 
   const isAdminOnly = user?.role === 'ADMIN';
   const isMetroStaff = user?.role === 'METRO_STAFF';
@@ -984,40 +984,38 @@ export default function HomeScreen() {
         </View>
       </Animated.View>
 
-      {/* Compact Subscriptions Promo Strip (only shown when user has NO active pass yet) */}
-      {!activeSub ? (
-        <Animated.View style={[styles.subPromoWrap, sectionAnimStyle(enterGrid)]}>
-          <SpringPressable
-            onPress={() => router.push('/subscriptions?view=plans' as any)}
-            accessibilityLabel={
-              isRtl ? 'الاشتراكات الشهرية والربع سنوية' : 'Monthly & Quarterly Passes'
-            }
-          >
-            <View style={styles.subPromoStrip}>
-              <View style={styles.subPromoIconWrap}>
-                <Ionicons name="sparkles" size={16} color="#FDE68A" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={styles.subPromoTitle}>
-                  {isRtl
-                    ? 'الاشتراكات الشهرية والربع سنوية'
-                    : 'Monthly & Quarterly Passes'}
-                </Text>
-                <Text numberOfLines={1} style={styles.subPromoSub}>
-                  {isRtl
-                    ? 'وفّر حتى 60% · مترو · ترددي · طلبة · +60'
-                    : 'Save up to 60% · Metro · BRT · Students · 60+'}
-                </Text>
-              </View>
-              <Ionicons
-                name={isRtl ? 'chevron-back' : 'chevron-forward'}
-                size={16}
-                color="#FDE68A"
-              />
+      {/* Compact Subscriptions Plans Strip (always visible -> opens Plans Store) */}
+      <Animated.View style={[styles.subPromoWrap, sectionAnimStyle(enterGrid)]}>
+        <SpringPressable
+          onPress={() => router.push('/subscriptions?view=plans' as any)}
+          accessibilityLabel={
+            isRtl ? 'الاشتراكات الشهرية والربع سنوية' : 'Monthly & Quarterly Passes'
+          }
+        >
+          <View style={styles.subPromoStrip}>
+            <View style={styles.subPromoIconWrap}>
+              <Ionicons name="sparkles" size={16} color="#FDE68A" />
             </View>
-          </SpringPressable>
-        </Animated.View>
-      ) : null}
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} style={styles.subPromoTitle}>
+                {isRtl
+                  ? 'الاشتراكات الشهرية والربع سنوية'
+                  : 'Monthly & Quarterly Passes'}
+              </Text>
+              <Text numberOfLines={1} style={styles.subPromoSub}>
+                {isRtl
+                  ? 'وفّر حتى 60% · مترو · ترددي · طلبة · +60'
+                  : 'Save up to 60% · Metro · BRT · Students · 60+'}
+              </Text>
+            </View>
+            <Ionicons
+              name={isRtl ? 'chevron-back' : 'chevron-forward'}
+              size={16}
+              color="#FDE68A"
+            />
+          </View>
+        </SpringPressable>
+      </Animated.View>
 
       {/* Live Recent Journeys & Active Tickets */}
       <Animated.View style={[styles.section, sectionAnimStyle(enterRecent)]}>
