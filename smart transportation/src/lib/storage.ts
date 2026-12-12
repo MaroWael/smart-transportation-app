@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 
 const TOKEN_KEY = 'smart_transportation_auth_token';
 const ONBOARDING_KEY = 'smart_transit_onboarding_seen';
+const LANGUAGE_KEY = 'smart_transit_language';
 
 const isWeb = Platform.OS === 'web';
 
@@ -87,6 +88,39 @@ export const storage = {
       } else {
         await SecureStore.deleteItemAsync(ONBOARDING_KEY);
       }
+    } catch {
+      // ignore storage errors
+    }
+  },
+
+  async getLanguage(): Promise<'en' | 'ar' | null> {
+    if (isWeb) {
+      try {
+        const val = localStorage.getItem(LANGUAGE_KEY);
+        return val === 'ar' || val === 'en' ? val : null;
+      } catch {
+        return null;
+      }
+    }
+    try {
+      const val = await SecureStore.getItemAsync(LANGUAGE_KEY);
+      return val === 'ar' || val === 'en' ? val : null;
+    } catch {
+      return null;
+    }
+  },
+
+  async setLanguage(lang: 'en' | 'ar'): Promise<void> {
+    if (isWeb) {
+      try {
+        localStorage.setItem(LANGUAGE_KEY, lang);
+      } catch {
+        // ignore storage errors
+      }
+      return;
+    }
+    try {
+      await SecureStore.setItemAsync(LANGUAGE_KEY, lang);
     } catch {
       // ignore storage errors
     }

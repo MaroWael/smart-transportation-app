@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Avatar, Card, Screen } from '@/components/ui';
@@ -96,6 +97,7 @@ function SpringTile({
 }
 
 export function AdminDashboard() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { user, token, logout } = useAuth();
@@ -223,15 +225,15 @@ export function AdminDashboard() {
             <View style={[styles.rolePill, { backgroundColor: theme.accentSoft }]}>
               <Ionicons name="shield-checkmark" size={11} color={theme.primary} />
               <Text style={[styles.rolePillText, { color: theme.primary }]}>
-                ADMIN COMMAND CENTER
+                {t('admin.commandCenter')}
               </Text>
             </View>
           </View>
           <Text style={[styles.greetingTitle, { color: theme.textPrimary }]}>
-            Hi, {firstName}
+            {t('home.greeting', { name: firstName })}
           </Text>
           <Text style={[styles.greetingSub, { color: theme.textSecondary }]}>
-            Cairo Smart Transit · Operations
+            {t('admin.operations')}
           </Text>
         </View>
         <Pressable
@@ -250,7 +252,7 @@ export function AdminDashboard() {
               <Animated.View
                 style={[styles.heroLiveDot, { opacity: liveDotOpacity }]}
               />
-              <Text style={styles.heroStatusText}>NETWORK LIVE</Text>
+              <Text style={styles.heroStatusText}>{t('admin.networkLive')}</Text>
             </View>
             <Text style={styles.heroPeriod} numberOfLines={1}>
               {traffic?.context.periodLabel ?? 'Cairo Metro & BRT'}
@@ -262,7 +264,7 @@ export function AdminDashboard() {
               <View style={styles.kpiTileHeader}>
                 <Ionicons name="people" size={14} color="#93C5FD" />
                 <Text style={styles.kpiLabel} numberOfLines={1}>
-                  Users
+                  {t('admin.users')}
                 </Text>
               </View>
               <Text
@@ -284,7 +286,7 @@ export function AdminDashboard() {
               <View style={styles.kpiTileHeader}>
                 <Ionicons name="ticket" size={14} color="#86EFAC" />
                 <Text style={styles.kpiLabel} numberOfLines={1}>
-                  Tickets
+                  {t('admin.tickets')}
                 </Text>
               </View>
               <Text
@@ -306,7 +308,7 @@ export function AdminDashboard() {
               <View style={styles.kpiTileHeader}>
                 <Ionicons name="cash" size={14} color="#FDE68A" />
                 <Text style={styles.kpiLabel} numberOfLines={1}>
-                  Revenue
+                  {t('admin.revenue')}
                 </Text>
               </View>
               <View style={styles.kpiValueRow}>
@@ -331,7 +333,7 @@ export function AdminDashboard() {
               <View style={styles.kpiTileHeader}>
                 <Ionicons name="pulse" size={14} color="#FCA5A5" />
                 <Text style={styles.kpiLabel} numberOfLines={1}>
-                  Traffic
+                  {t('admin.traffic')}
                 </Text>
               </View>
               <Text
@@ -353,7 +355,7 @@ export function AdminDashboard() {
       {/* Clean Uniform 3x2 Control Modules Grid */}
       <Animated.View style={[styles.section, sectionAnim(enterGrid)]}>
         <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-          CONTROL MODULES
+          {t('admin.controlModules')}
         </Text>
 
         <View style={styles.gridWrap}>
@@ -381,7 +383,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubTitle, { color: theme.textPrimary }]}
                 >
-                  Fare Pricing
+                  {t('admin.farePricing')}
                 </Text>
                 <Text
                   numberOfLines={1}
@@ -416,7 +418,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubTitle, { color: theme.textPrimary }]}
                 >
-                  Traffic Monitor
+                  {t('admin.trafficMonitor')}
                 </Text>
                 <Text
                   numberOfLines={1}
@@ -454,7 +456,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubTitle, { color: theme.textPrimary }]}
                 >
-                  Users & Access
+                  {t('admin.usersAccess')}
                 </Text>
                 <Text
                   numberOfLines={1}
@@ -489,7 +491,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubTitle, { color: theme.textPrimary }]}
                 >
-                  Live Map
+                  {t('admin.liveMap')}
                 </Text>
                 <Text
                   numberOfLines={1}
@@ -525,7 +527,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubTitle, { color: theme.textPrimary }]}
                 >
-                  Audit Log
+                  {t('admin.auditLog')}
                 </Text>
                 <Text
                   numberOfLines={1}
@@ -558,7 +560,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubTitle, { color: theme.textPrimary }]}
                 >
-                  Rules & Fines
+                  {t('admin.rulesFines')}
                 </Text>
                 <Text
                   numberOfLines={1}

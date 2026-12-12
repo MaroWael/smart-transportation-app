@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { DarkTheme, DefaultTheme, ThemeProvider, Slot } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
@@ -9,7 +9,7 @@ import {
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
 
-import '@/i18n';
+import { hydrateLanguage } from '@/i18n';
 
 import { AuthProvider } from '@/context/auth-context';
 import { AuthGuard } from '@/components/auth-guard';
@@ -18,6 +18,7 @@ void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const [langReady, setLangReady] = useState(false);
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_600SemiBold,
@@ -25,14 +26,17 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (fontsLoaded) {
+    void hydrateLanguage().finally(() => setLangReady(true));
+  }, []);
+
+  useEffect(() => {
+    if (fontsLoaded && langReady) {
       void SplashScreen.hideAsync().catch(() => {});
     }
-  }, [fontsLoaded]);
+  }, [fontsLoaded, langReady]);
 
-  // Keep native splash screen visible until Inter fonts are fully loaded
-  // so Android never measures/clips text with fallback system fonts.
-  if (!fontsLoaded) {
+  // Keep native splash screen visible until Inter fonts & saved language are ready
+  if (!fontsLoaded || !langReady) {
     return null;
   }
 

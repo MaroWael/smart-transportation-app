@@ -40,9 +40,10 @@ export function ScreenHeader({
   style,
   titleStyle,
 }: ScreenHeaderProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
+  const isRtl = i18n.language === 'ar';
 
   const handleBack = () => {
     if (onBack) {
@@ -69,7 +70,11 @@ export function ScreenHeader({
               },
             ]}
           >
-            <Ionicons name="arrow-back" size={22} color={theme.textPrimary} />
+            <Ionicons
+              name={isRtl ? 'arrow-forward' : 'arrow-back'}
+              size={22}
+              color={theme.textPrimary}
+            />
           </Pressable>
         ) : null}
 

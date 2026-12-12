@@ -80,6 +80,10 @@
     "editName": "Edit name",
     "language": "Language",
     "languageEnglish": "English",
+    "languageArabic": "العربية",
+    "rtlRestartHint": "Restart the app to apply full right-to-left layout.",
+    "rulesTitle": "Transit Rules & Fines",
+    "rulesSubtitle": "Egyptian NAT · Metro & BRT policies",
     "logoutDestructive": "Log out"
   },
   "errors": {
@@ -204,5 +208,33 @@
     "ticketActive": "Active",
     "ticketUsed": "Used",
     "ticketExpired": "Expired"
+  },
+  "admin": {
+    "commandCenter": "ADMIN COMMAND CENTER",
+    "operations": "Cairo Smart Transit · Operations",
+    "networkLive": "NETWORK LIVE",
+    "users": "Users",
+    "tickets": "Tickets",
+    "revenue": "Revenue",
+    "traffic": "Traffic",
+    "controlModules": "CONTROL MODULES",
+    "farePricing": "Fare Pricing",
+    "trafficMonitor": "Traffic Monitor",
+    "usersAccess": "Users & Access",
+    "liveMap": "Live Map",
+    "auditLog": "Audit Log",
+    "rulesFines": "Rules & Fines",
+    "bookingsScans": "Bookings & scans",
+    "editMetroBrt": "Edit Metro & BRT",
+    "metroBrtTraffic": "Metro, BRT & traffic"
+  },
+  "rules": {
+    "title": "Transit Rules & Fines",
+    "subtitle": "Egyptian NAT · Cairo Metro & Ring Road BRT",
+    "bannerTitle": "Official Egyptian Transit Policy",
+    "bannerSub": "National Authority for Tunnels (NAT) Cairo Metro & Egyptian Ring Road BRT passenger regulations.",
+    "tabMetro": "Metro",
+    "tabBrt": "BRT",
+    "tabFines": "Fines"
   }
 }

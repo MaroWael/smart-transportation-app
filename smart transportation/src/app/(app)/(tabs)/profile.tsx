@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+
+import { setAppLanguage, type SupportedLanguage } from '@/i18n';
 
 import {
   Avatar,
@@ -27,7 +29,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export default function ProfileScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { user, logout, updateProfile, status } = useAuth();
@@ -36,6 +38,17 @@ export default function ProfileScreen() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error' | null>(
     null
   );
+  const [rtlHintVisible, setRtlHintVisible] = useState(false);
+
+  const currentLang: SupportedLanguage = i18n.language === 'ar' ? 'ar' : 'en';
+
+  const handleLanguageSwitch = async (nextLang: SupportedLanguage) => {
+    if (nextLang === currentLang) return;
+    const { needsRestart } = await setAppLanguage(nextLang);
+    if (needsRestart) {
+      setRtlHintVisible(true);
+    }
+  };
   const [editFullName, setEditFullName] = useState(user?.fullName ?? '');
   const [isEditingName, setIsEditingName] = useState(false);
   const [localFieldErrors, setLocalFieldErrors] = useState<Record<string, string>>({});
@@ -237,28 +250,65 @@ export default function ProfileScreen() {
 
               <View style={[styles.rowDivider, { backgroundColor: theme.surfaceAlt }]} />
 
-              {/* Row 2: Language (Disabled) */}
+              {/* Row 2: Live Language Switcher (English | العربية) */}
               <ListRow
                 title={t('profile.language')}
                 leading={
                   <Ionicons name="globe-outline" size={20} color={theme.primary} />
                 }
                 trailing={
-                  <Badge
-                    label={t('profile.languageEnglish')}
-                    variant="neutral"
-                    size="sm"
-                  />
+                  <View
+                    style={[
+                      styles.langSwitchWrap,
+                      { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+                    ]}
+                  >
+                    {(
+                      [
+                        { code: 'en', label: 'EN' },
+                        { code: 'ar', label: 'عربي' },
+                      ] as const
+                    ).map((opt) => {
+                      const active = currentLang === opt.code;
+                      return (
+                        <Pressable
+                          key={opt.code}
+                          accessibilityRole="button"
+                          onPress={() => void handleLanguageSwitch(opt.code)}
+                          style={[
+                            styles.langPill,
+                            active && { backgroundColor: theme.primary },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.langPillText,
+                              { color: active ? '#FFFFFF' : theme.textSecondary },
+                            ]}
+                          >
+                            {opt.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
                 }
-                disabled
               />
+
+              {rtlHintVisible ? (
+                <View style={styles.rtlHintWrap}>
+                  <Text style={[styles.rtlHintText, { color: theme.primary }]}>
+                    {t('profile.rtlRestartHint')}
+                  </Text>
+                </View>
+              ) : null}
 
               <View style={[styles.rowDivider, { backgroundColor: theme.surfaceAlt }]} />
 
               {/* Row 3: Official Transit Rules & Fines */}
               <ListRow
-                title="Transit Rules & Fines"
-                subtitle="Egyptian NAT · Metro & BRT policies"
+                title={t('profile.rulesTitle')}
+                subtitle={t('profile.rulesSubtitle')}
                 leading={
                   <Ionicons
                     name="document-text-outline"
@@ -351,6 +401,30 @@ const styles = StyleSheet.create({
   rowDivider: {
     height: 1,
     marginHorizontal: spacing.md,
+  },
+  langSwitchWrap: {
+    flexDirection: 'row',
+    padding: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+    gap: 2,
+  },
+  langPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  langPillText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  rtlHintWrap: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
+  },
+  rtlHintText: {
+    fontSize: 12,
+    fontWeight: '500',
   },
   editDrawer: {
     borderTopWidth: 1,

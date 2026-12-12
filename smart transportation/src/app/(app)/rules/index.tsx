@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Card, Screen, ScreenHeader } from '@/components/ui';
@@ -52,6 +53,7 @@ const CATEGORY_TABS: {
 ];
 
 export default function TransitRulesScreen() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { user, token, logout } = useAuth();
@@ -110,8 +112,8 @@ export default function TransitRulesScreen() {
       }
     >
       <ScreenHeader
-        title="Transit Rules & Fines"
-        subtitle="Egyptian NAT · Cairo Metro & Ring Road BRT"
+        title={t('rules.title')}
+        subtitle={t('rules.subtitle')}
         trailing={
           isAdmin ? (
             <Pressable
@@ -121,7 +123,7 @@ export default function TransitRulesScreen() {
             >
               <Ionicons name="create-outline" size={14} color={theme.primary} />
               <Text style={[styles.editPillText, { color: theme.primary }]}>
-                Edit
+                {t('common.edit')}
               </Text>
             </Pressable>
           ) : null
@@ -134,11 +136,8 @@ export default function TransitRulesScreen() {
           <Ionicons name="shield-checkmark" size={21} color={theme.primary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.heroTitle}>Official Egyptian Transit Policy</Text>
-          <Text style={styles.heroSub}>
-            National Authority for Tunnels (NAT) Cairo Metro & Egyptian Ring
-            Road BRT passenger regulations.
-          </Text>
+          <Text style={styles.heroTitle}>{t('rules.bannerTitle')}</Text>
+          <Text style={styles.heroSub}>{t('rules.bannerSub')}</Text>
         </View>
       </View>
 
