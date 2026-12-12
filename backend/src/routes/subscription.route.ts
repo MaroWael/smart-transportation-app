@@ -21,4 +21,11 @@ router.patch(
   subscriptionController.updatePlan
 );
 
+router.get(
+  '/admin/subscribers',
+  authenticate,
+  authorizeRoles('ADMIN'),
+  subscriptionController.getAdminSubscribers
+);
+
 export default router;

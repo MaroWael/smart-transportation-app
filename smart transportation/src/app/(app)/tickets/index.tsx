@@ -135,7 +135,7 @@ export default function MyTicketsScreen() {
             return (
               <Card
                 key={sub.id}
-                onPress={() => router.push('/subscriptions' as any)}
+                onPress={() => router.push('/subscriptions?view=pass' as any)}
                 style={[styles.activeSubCard, { backgroundColor: cardBg }]}
                 contentStyle={styles.activeSubContent}
               >
@@ -196,7 +196,7 @@ export default function MyTicketsScreen() {
         </View>
       ) : (
         <Card
-          onPress={() => router.push('/subscriptions' as any)}
+          onPress={() => router.push('/subscriptions?view=plans' as any)}
           style={[
             styles.subBannerCard,
             { backgroundColor: theme.accentSoft, borderColor: theme.border },

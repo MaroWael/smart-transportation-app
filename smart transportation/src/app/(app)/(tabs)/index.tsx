@@ -974,7 +974,13 @@ export default function HomeScreen() {
       {/* Featured Monthly & Quarterly Subscription Pass Card (distinctive dark-gold wallet look) */}
       <Animated.View style={[styles.section, sectionAnimStyle(enterGrid)]}>
         <SpringPressable
-          onPress={() => router.push('/subscriptions' as any)}
+          onPress={() =>
+            router.push(
+              (activeSub
+                ? '/subscriptions?view=pass'
+                : '/subscriptions?view=plans') as any
+            )
+          }
           accessibilityLabel={
             isRtl ? 'الاشتراكات الشهرية والربع سنوية' : 'Monthly & Quarterly Passes'
           }

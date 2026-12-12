@@ -21,6 +21,7 @@ import { localizeTransitText } from '@/lib/transit-ar';
 import {
   AdminBookingItem,
   AdminFareRuleItem,
+  AdminSubscriberItem,
   AdminUserItem,
   AdminUserRole,
   CongestionLevel,
@@ -28,6 +29,7 @@ import {
   deleteTransitRuleApi,
   fetchAdminBookings,
   fetchAdminFareRules,
+  fetchAdminSubscribers,
   fetchAdminUsers,
   fetchSubscriptionPlans,
   fetchTicketValidations,
@@ -54,6 +56,7 @@ type AdminSection =
   | 'rules'
   | 'subscriptions';
 type AuditSubTab = 'bookings' | 'scans';
+type SubsSubTab = 'subscribers' | 'pricing';
 type TrafficFilter = 'ALL' | 'METRO' | 'BUS';
 
 const SECTION_META: Record<AdminSection, { title: string; subtitle: string }> = {
@@ -242,6 +245,7 @@ export default function AdminWorkspaceScreen() {
     parseSection(params.section)
   );
   const [auditTab, setAuditTab] = useState<AuditSubTab>('bookings');
+  const [subsTab, setSubsTab] = useState<SubsSubTab>('subscribers');
   const [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('ALL');
   const [ruleCategory, setRuleCategory] = useState<RuleCategory>('METRO_RULE');
   const [userSearch, setUserSearch] = useState('');
@@ -253,6 +257,7 @@ export default function AdminWorkspaceScreen() {
   const [fareDrafts, setFareDrafts] = useState<Record<string, string>>({});
   const [subPlans, setSubPlans] = useState<SubscriptionPlanItem[]>([]);
   const [subDrafts, setSubDrafts] = useState<Record<string, string>>({});
+  const [subscribers, setSubscribers] = useState<AdminSubscriberItem[]>([]);
   const [traffic, setTraffic] = useState<TrafficOverview | null>(null);
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [bookings, setBookings] = useState<AdminBookingItem[]>([]);
@@ -305,6 +310,7 @@ export default function AdminWorkspaceScreen() {
         logsRes,
         rulesRes,
         plansRes,
+        subsRes,
       ] = await Promise.all([
         fetchAdminFareRules(token),
         fetchTrafficOverview(token),
@@ -313,6 +319,7 @@ export default function AdminWorkspaceScreen() {
         fetchTicketValidations(token),
         fetchTransitRules(token, true),
         fetchSubscriptionPlans(token, true),
+        fetchAdminSubscribers(token),
       ]);
 
       setFareRules(faresRes);
@@ -323,6 +330,7 @@ export default function AdminWorkspaceScreen() {
       setSubDrafts(
         Object.fromEntries(plansRes.map((p) => [p.id, String(p.price)]))
       );
+      setSubscribers(subsRes);
       setTraffic(trafficRes);
       setUsers(usersRes);
       setBookings(bookingsRes);
@@ -901,10 +909,203 @@ export default function AdminWorkspaceScreen() {
         </View>
       ) : null}
 
-      {/* SUBSCRIPTION PLANS EDITOR */}
+      {/* SUBSCRIPTION PLANS & ACTIVE SUBSCRIBERS WORKSPACE */}
       {!loading && activeTab === 'subscriptions' ? (
         <View style={styles.tabBody}>
-          {subPlans.length > 0 ? (
+          {/* Clean 2-Tab Separation: Active Subscribers | Plan Pricing */}
+          <View
+            style={[
+              styles.subToggleWrap,
+              { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+            ]}
+          >
+            {(
+              [
+                {
+                  key: 'subscribers',
+                  label: isAr
+                    ? `المشتركون (${subscribers.length})`
+                    : `Subscribers (${subscribers.length})`,
+                },
+                {
+                  key: 'pricing',
+                  label: isAr
+                    ? `أسعار الخطط (${subPlans.length})`
+                    : `Plan Pricing (${subPlans.length})`,
+                },
+              ] as const
+            ).map((tab) => {
+              const active = subsTab === tab.key;
+              return (
+                <Pressable
+                  key={tab.key}
+                  accessibilityRole="button"
+                  onPress={() => setSubsTab(tab.key)}
+                  style={[
+                    styles.subToggleBtn,
+                    active && { backgroundColor: theme.surface },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.subToggleText,
+                      {
+                        color: active ? theme.primary : theme.textSecondary,
+                        fontFamily: active
+                          ? fontFamily.semiBold
+                          : fontFamily.regular,
+                      },
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {subsTab === 'subscribers' ? (
+            subscribers.length === 0 ? (
+              <Card style={styles.itemCard} contentStyle={styles.emptyBox}>
+                <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+                  {isAr
+                    ? 'لسه مفيش مشتركين مسجلين.'
+                    : 'No passenger subscriptions yet.'}
+                </Text>
+              </Card>
+            ) : (
+              subscribers.map((sub) => {
+                const isMetro = sub.plan.transportType === 'METRO';
+                const accent = isMetro ? theme.primary : '#6D28D9';
+                const pct =
+                  sub.tripsLimit > 0
+                    ? Math.min(
+                        100,
+                        Math.round((sub.tripsRemaining / sub.tripsLimit) * 100)
+                      )
+                    : 0;
+                const statusLabel =
+                  sub.status === 'ACTIVE'
+                    ? sub.isCheckedIn
+                      ? isAr
+                        ? 'داخل المحطة'
+                        : 'Checked In'
+                      : isAr
+                        ? 'نشط'
+                        : 'Active'
+                    : sub.status === 'EXPIRED'
+                      ? isAr
+                        ? 'منتهي'
+                        : 'Expired'
+                      : sub.status === 'CANCELLED'
+                        ? isAr
+                          ? 'ملغي'
+                          : 'Cancelled'
+                        : isAr
+                          ? 'معلق'
+                          : 'Pending';
+
+                return (
+                  <Card
+                    key={sub.id}
+                    style={[
+                      styles.itemCard,
+                      { borderStartWidth: 4, borderStartColor: accent },
+                    ]}
+                    contentStyle={styles.auditItemContent}
+                  >
+                    <View style={styles.auditTopRow}>
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          numberOfLines={1}
+                          style={[styles.auditRoute, { color: theme.textPrimary }]}
+                        >
+                          {sub.user.fullName}
+                        </Text>
+                        <Text
+                          numberOfLines={1}
+                          style={[styles.auditMeta, { color: theme.textSecondary }]}
+                        >
+                          {isAr ? sub.plan.nameAr : sub.plan.nameEn} ·{' '}
+                          {sub.amountPaid} {currencyLabel}
+                        </Text>
+                      </View>
+                      <Badge
+                        label={statusLabel}
+                        variant={sub.status === 'ACTIVE' ? 'success' : 'neutral'}
+                        size="sm"
+                      />
+                    </View>
+
+                    {/* Remaining Trips Progress */}
+                    <View style={{ marginTop: 8, gap: 4 }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.ticketCodeText,
+                            { color: theme.textSecondary },
+                          ]}
+                        >
+                          {isAr ? 'كود الاشتراك:' : 'Pass:'} {sub.passCode}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.ticketCodeText,
+                            { color: theme.textPrimary, fontWeight: '600' },
+                          ]}
+                        >
+                          {isAr
+                            ? `متبقي ${sub.tripsRemaining}/${sub.tripsLimit} رحلة`
+                            : `${sub.tripsRemaining}/${sub.tripsLimit} trips left`}
+                        </Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.loadBarTrack,
+                          { backgroundColor: theme.surfaceAlt },
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.loadBarFill,
+                            { width: `${pct}%`, backgroundColor: accent },
+                          ]}
+                        />
+                      </View>
+                    </View>
+
+                    <View style={styles.auditBottomRow}>
+                      <Text
+                        style={[
+                          styles.ticketCodeText,
+                          { color: theme.textSecondary },
+                        ]}
+                      >
+                        {sub.user.email}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.ticketCodeText,
+                          { color: theme.textSecondary },
+                        ]}
+                      >
+                        {isAr ? 'حتى ' : 'Exp: '}
+                        {new Date(sub.expiresAt).toLocaleDateString(
+                          isAr ? 'ar-EG' : 'en-US',
+                          { month: 'short', day: 'numeric' }
+                        )}
+                      </Text>
+                    </View>
+                  </Card>
+                );
+              })
+            )
+          ) : subPlans.length > 0 ? (
             <View style={styles.groupBlock}>
               <View style={styles.groupHeaderRow}>
                 <View

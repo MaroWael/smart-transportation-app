@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -39,12 +39,19 @@ import {
 } from '@/lib/transport-api';
 
 type AudienceFilter = 'PUBLIC' | 'STUDENT' | 'SENIOR' | 'BRT';
+type SubViewTab = 'pass' | 'plans';
 
 export default function SubscriptionsScreen() {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const { token, logout } = useAuth();
+  const { view } = useLocalSearchParams<{ view?: string }>();
+
+  const [activeView, setActiveView] = useState<SubViewTab>(
+    view === 'pass' ? 'pass' : 'plans'
+  );
+  const [viewInitialized, setViewInitialized] = useState(Boolean(view));
 
   const [plans, setPlans] = useState<SubscriptionPlanItem[]>([]);
   const [mySubs, setMySubs] = useState<UserSubscriptionItem[]>([]);
@@ -71,6 +78,11 @@ export default function SubscriptionsScreen() {
       ]);
       setPlans(loadedPlans);
       setMySubs(loadedSubs);
+      if (!viewInitialized) {
+        const hasActive = loadedSubs.some((s) => s.status === 'ACTIVE');
+        setActiveView(hasActive ? 'pass' : 'plans');
+        setViewInitialized(true);
+      }
       setError(null);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -151,6 +163,7 @@ export default function SubscriptionsScreen() {
         setSelectedPlan(null);
         setPendingSubId(null);
         await loadData();
+        setActiveView('pass');
         return { ok: true };
       }
 
@@ -221,13 +234,74 @@ export default function SubscriptionsScreen() {
       }
     >
       <ScreenHeader
-        title={isAr ? 'الاشتراكات الشهرية' : 'Transit Subscriptions'}
+        title={
+          activeView === 'pass'
+            ? isAr
+              ? 'كارت اشتراكي'
+              : 'My Subscription Pass'
+            : isAr
+              ? 'شراء اشتراك جديد'
+              : 'Transit Subscriptions'
+        }
         subtitle={
-          isAr
-            ? 'اشتراكات مترو القاهرة والأتوبيس الترددي الرسمية'
-            : 'Official Cairo Metro & Ring Road BRT passes'
+          activeView === 'pass'
+            ? isAr
+              ? 'امسح الـ QR عند بوابة الدخول والخروج'
+              : 'Scan QR at station entry & exit gates'
+            : isAr
+              ? 'اشتراكات مترو القاهرة والأتوبيس الترددي الرسمية'
+              : 'Official Cairo Metro & Ring Road BRT passes'
         }
       />
+
+      {/* Clean Separation: My QR Pass | Buy New Subscription */}
+      <View
+        style={[
+          styles.periodBar,
+          {
+            backgroundColor: theme.surfaceAlt,
+            borderColor: theme.border,
+            marginBottom: spacing.md,
+          },
+        ]}
+      >
+        {(
+          [
+            {
+              key: 'pass',
+              label: isAr
+                ? `كارت اشتراكي (${activeSubs.length})`
+                : `My Pass (${activeSubs.length})`,
+            },
+            {
+              key: 'plans',
+              label: isAr ? 'شراء اشتراك' : 'Buy Plan',
+            },
+          ] as const
+        ).map((tab) => {
+          const selected = activeView === tab.key;
+          return (
+            <Pressable
+              key={tab.key}
+              accessibilityRole="button"
+              onPress={() => setActiveView(tab.key)}
+              style={[
+                styles.periodBtn,
+                selected && { backgroundColor: theme.primary },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.periodBtnText,
+                  { color: selected ? '#FFFFFF' : theme.textPrimary },
+                ]}
+              >
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
       {loading && !refreshing ? (
         <View style={styles.centerBox}>
@@ -246,15 +320,27 @@ export default function SubscriptionsScreen() {
             {t('common.tryAgain')}
           </Button>
         </Card>
-      ) : (
-        <>
-          {/* Active Digital Subscription Passes */}
-          {activeSubs.length > 0 ? (
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-                {isAr ? 'اشتراكاتك النشطة' : 'YOUR ACTIVE PASSES'}
+      ) : activeView === 'pass' ? (
+        /* VIEW 1: DEDICATED DIGITAL SUBSCRIPTION QR PASS WALLET */
+        <View style={styles.section}>
+          {activeSubs.length === 0 ? (
+            <Card contentStyle={styles.errorCard}>
+              <Ionicons
+                name="card-outline"
+                size={34}
+                color={theme.textSecondary}
+              />
+              <Text style={[styles.errorText, { color: theme.textPrimary }]}>
+                {isAr
+                  ? 'معندكش اشتراك نشط دلوقتي'
+                  : 'No active subscription pass yet'}
               </Text>
-              {activeSubs.map((sub) => {
+              <Button onPress={() => setActiveView('plans')}>
+                {isAr ? 'تصفح خطط الاشتراكات' : 'Browse Subscription Plans'}
+              </Button>
+            </Card>
+          ) : (
+            activeSubs.map((sub) => {
                 const isMetro = sub.plan.transportType === 'METRO';
                 const cardColor = isMetro ? theme.primary : '#6D28D9';
                 const pct =
@@ -415,12 +501,12 @@ export default function SubscriptionsScreen() {
                     </View>
                   </View>
                 );
-              })}
-            </View>
-          ) : null}
-
-          {/* Audience / Mode Filter Chips */}
-          <View style={styles.section}>
+              })
+          )}
+        </View>
+      ) : (
+        /* VIEW 2: DEDICATED SUBSCRIPTION PLANS STORE */
+        <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
               {isAr ? 'اختار الفئة المناسبة ليك' : 'CHOOSE SUBSCRIPTION CATEGORY'}
             </Text>
@@ -664,8 +750,7 @@ export default function SubscriptionsScreen() {
                 );
               })}
             </View>
-          </View>
-        </>
+        </View>
       )}
 
       {/* Direct In-App Stripe Test Checkout */}

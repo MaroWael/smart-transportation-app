@@ -223,3 +223,41 @@ export async function updateSubscriptionPlan(
     data: input,
   });
 }
+
+export async function listAllSubscriptionsForAdmin() {
+  const now = new Date();
+  await prisma.userSubscription.updateMany({
+    where: {
+      status: SubscriptionStatus.ACTIVE,
+      expiresAt: { lt: now },
+    },
+    data: { status: SubscriptionStatus.EXPIRED },
+  });
+
+  const subs = await prisma.userSubscription.findMany({
+    include: {
+      plan: true,
+      user: { select: { id: true, fullName: true, email: true } },
+    },
+    orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+    take: 100,
+  });
+
+  return subs.map((sub) => ({
+    id: sub.id,
+    passCode: sub.passCode,
+    status: sub.status,
+    tripsLimit: sub.tripsLimit,
+    tripsUsed: sub.tripsUsed,
+    tripsRemaining: Math.max(0, sub.tripsLimit - sub.tripsUsed),
+    isCheckedIn: Boolean(sub.isCheckedIn),
+    lastCheckedInAt: sub.lastCheckedInAt ?? null,
+    amountPaid: sub.amountPaid,
+    currency: sub.currency,
+    startsAt: sub.startsAt,
+    expiresAt: sub.expiresAt,
+    createdAt: sub.createdAt,
+    user: sub.user,
+    plan: sub.plan,
+  }));
+}

@@ -130,3 +130,16 @@ export async function updatePlan(
     next(err);
   }
 }
+
+export async function getAdminSubscribers(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const subscribers = await subscriptionService.listAllSubscriptionsForAdmin();
+    res.status(200).json({ status: 'ok', data: subscribers });
+  } catch (err) {
+    next(err);
+  }
+}

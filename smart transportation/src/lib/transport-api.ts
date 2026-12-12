@@ -1328,6 +1328,39 @@ export async function updateSubscriptionPlanApi(
   );
 }
 
+export type AdminSubscriberItem = {
+  id: string;
+  passCode: string;
+  status: SubscriptionStatus;
+  tripsLimit: number;
+  tripsUsed: number;
+  tripsRemaining: number;
+  isCheckedIn: boolean;
+  lastCheckedInAt: string | null;
+  amountPaid: number;
+  currency: string;
+  startsAt: string;
+  expiresAt: string;
+  createdAt: string;
+  user: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
+  plan: SubscriptionPlanItem;
+};
+
+export async function fetchAdminSubscribers(
+  token: string,
+  signal?: AbortSignal
+): Promise<AdminSubscriberItem[]> {
+  return fetchWithAuth<AdminSubscriberItem[]>(
+    '/subscriptions/admin/subscribers',
+    token,
+    signal
+  );
+}
+
 
 
 
