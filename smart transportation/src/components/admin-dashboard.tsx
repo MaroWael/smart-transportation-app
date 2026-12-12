@@ -97,9 +97,56 @@ function SpringTile({
 }
 
 export function AdminDashboard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const theme = useTheme();
   const router = useRouter();
+
+  const translatePeriod = (raw?: string): string => {
+    switch (raw) {
+      case 'Morning Rush':
+        return t('admin.periodMorningRush');
+      case 'Afternoon Rush':
+        return t('admin.periodAfternoonRush');
+      case 'Weekend Traffic':
+        return t('admin.periodWeekendTraffic');
+      case 'Thursday Evening':
+        return t('admin.periodThursdayEvening');
+      case 'Night Traffic':
+        return t('admin.periodNightTraffic');
+      case 'Evening Traffic':
+        return t('admin.periodEveningTraffic');
+      case 'Midday Traffic':
+        return t('admin.periodMiddayTraffic');
+      default:
+        return raw ?? t('admin.metroBrtTraffic');
+    }
+  };
+
+  const formatLocalizedTrafficMood = (
+    summary?: { high: number; moderate: number; low: number } | null
+  ): string => {
+    if (!summary) return t('admin.metroBrtTraffic');
+    if (summary.high > 0 && summary.moderate > 0) {
+      return t('admin.trafficHighMed', {
+        high: summary.high,
+        med: summary.moderate,
+      });
+    }
+    if (summary.high > 0) {
+      return t('admin.trafficHighLow', {
+        high: summary.high,
+        low: summary.low,
+      });
+    }
+    if (summary.moderate > 0) {
+      return t('admin.trafficMedLow', {
+        med: summary.moderate,
+        low: summary.low,
+      });
+    }
+    return t('admin.trafficAllLow');
+  };
   const { user, token, logout } = useAuth();
 
   const [stats, setStats] = useState<AdminStats | null>(null);
@@ -255,7 +302,7 @@ export function AdminDashboard() {
               <Text style={styles.heroStatusText}>{t('admin.networkLive')}</Text>
             </View>
             <Text style={styles.heroPeriod} numberOfLines={1}>
-              {traffic?.context.periodLabel ?? 'Cairo Metro & BRT'}
+              {translatePeriod(traffic?.context.periodLabel)}
             </Text>
           </View>
 
@@ -277,8 +324,11 @@ export function AdminDashboard() {
               </Text>
               <Text style={styles.kpiMeta} numberOfLines={1}>
                 {stats
-                  ? `${formatCompactNumber(stats.users.passengers)} riders · ${formatCompactNumber(stats.users.stationEmployees)} staff`
-                  : 'Loading…'}
+                  ? t('admin.ridersStaff', {
+                      riders: formatCompactNumber(stats.users.passengers),
+                      staff: formatCompactNumber(stats.users.stationEmployees),
+                    })
+                  : t('common.loading')}
               </Text>
             </View>
 
@@ -299,8 +349,10 @@ export function AdminDashboard() {
               </Text>
               <Text style={styles.kpiMeta} numberOfLines={1}>
                 {stats
-                  ? `${formatCompactNumber(stats.bookings.total)} total bookings`
-                  : 'Loading…'}
+                  ? t('admin.totalBookings', {
+                      count: formatCompactNumber(stats.bookings.total),
+                    })
+                  : t('common.loading')}
               </Text>
             </View>
 
@@ -320,12 +372,16 @@ export function AdminDashboard() {
                 >
                   {formatCompactNumber(stats?.revenue.totalEgp)}
                 </Text>
-                {stats ? <Text style={styles.kpiUnit}>EGP</Text> : null}
+                {stats ? (
+                  <Text style={styles.kpiUnit}>{t('admin.egp')}</Text>
+                ) : null}
               </View>
               <Text style={styles.kpiMeta} numberOfLines={1}>
                 {stats
-                  ? `${formatCompactNumber(stats.validations.total)} gate scans`
-                  : 'Confirmed sales'}
+                  ? t('admin.gateScans', {
+                      count: formatCompactNumber(stats.validations.total),
+                    })
+                  : t('common.loading')}
               </Text>
             </View>
 
@@ -345,7 +401,7 @@ export function AdminDashboard() {
                 {formatCompactNumber(stats?.trafficSegments)}
               </Text>
               <Text style={styles.kpiMeta} numberOfLines={1}>
-                {formatTrafficMood(traffic?.summary)}
+                {formatLocalizedTrafficMood(traffic?.summary)}
               </Text>
             </View>
           </View>
@@ -374,7 +430,7 @@ export function AdminDashboard() {
                     <Ionicons name="pricetag" size={18} color="#0B4F8A" />
                   </View>
                   <Ionicons
-                    name="chevron-forward"
+                    name={isRtl ? 'chevron-back' : 'chevron-forward'}
                     size={15}
                     color={theme.textSecondary}
                   />
@@ -390,8 +446,8 @@ export function AdminDashboard() {
                   style={[styles.hubSub, { color: theme.textSecondary }]}
                 >
                   {stats
-                    ? `${stats.activeFareRules} active tiers`
-                    : 'Metro & BRT fares'}
+                    ? t('admin.activeTiers', { count: stats.activeFareRules })
+                    : t('admin.editMetroBrt')}
                 </Text>
               </Card>
             </SpringTile>
@@ -409,7 +465,7 @@ export function AdminDashboard() {
                     <Ionicons name="pulse" size={18} color="#D97706" />
                   </View>
                   <Ionicons
-                    name="chevron-forward"
+                    name={isRtl ? 'chevron-back' : 'chevron-forward'}
                     size={15}
                     color={theme.textSecondary}
                   />
@@ -424,9 +480,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubSub, { color: theme.textSecondary }]}
                 >
-                  {traffic
-                    ? formatTrafficMood(traffic.summary)
-                    : 'Metro & BRT traffic'}
+                  {formatLocalizedTrafficMood(traffic?.summary)}
                 </Text>
               </Card>
             </SpringTile>
@@ -447,7 +501,7 @@ export function AdminDashboard() {
                     <Ionicons name="people" size={18} color="#7C3AED" />
                   </View>
                   <Ionicons
-                    name="chevron-forward"
+                    name={isRtl ? 'chevron-back' : 'chevron-forward'}
                     size={15}
                     color={theme.textSecondary}
                   />
@@ -464,9 +518,14 @@ export function AdminDashboard() {
                 >
                   {stats
                     ? stats.users.blocked > 0
-                      ? `${formatCompactNumber(stats.users.total)} · ${stats.users.blocked} blocked`
-                      : `${formatCompactNumber(stats.users.total)} accounts`
-                    : 'Roles & blocking'}
+                      ? t('admin.accountsBlocked', {
+                          total: formatCompactNumber(stats.users.total),
+                          blocked: stats.users.blocked,
+                        })
+                      : t('admin.accountsCount', {
+                          count: formatCompactNumber(stats.users.total),
+                        })
+                    : t('admin.usersAccess')}
                 </Text>
               </Card>
             </SpringTile>
@@ -497,7 +556,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubSub, { color: theme.textSecondary }]}
                 >
-                  Metro, BRT & traffic
+                  {t('admin.metroBrtTraffic')}
                 </Text>
               </Card>
             </SpringTile>
@@ -518,7 +577,7 @@ export function AdminDashboard() {
                     <Ionicons name="receipt" size={18} color="#0284C7" />
                   </View>
                   <Ionicons
-                    name="chevron-forward"
+                    name={isRtl ? 'chevron-back' : 'chevron-forward'}
                     size={15}
                     color={theme.textSecondary}
                   />
@@ -533,7 +592,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubSub, { color: theme.textSecondary }]}
                 >
-                  Bookings & scans
+                  {t('admin.bookingsScans')}
                 </Text>
               </Card>
             </SpringTile>
@@ -551,7 +610,7 @@ export function AdminDashboard() {
                     <Ionicons name="document-text" size={18} color="#DC2626" />
                   </View>
                   <Ionicons
-                    name="chevron-forward"
+                    name={isRtl ? 'chevron-back' : 'chevron-forward'}
                     size={15}
                     color={theme.textSecondary}
                   />
@@ -566,7 +625,7 @@ export function AdminDashboard() {
                   numberOfLines={1}
                   style={[styles.hubSub, { color: theme.textSecondary }]}
                 >
-                  Edit Metro & BRT
+                  {t('admin.editMetroBrt')}
                 </Text>
               </Card>
             </SpringTile>

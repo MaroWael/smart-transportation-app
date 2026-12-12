@@ -78,7 +78,8 @@ function SpringPressable({
 }
 
 export default function HomeScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const theme = useTheme();
   const { user, token, logout } = useAuth();
   const router = useRouter();
@@ -118,25 +119,28 @@ export default function HomeScreen() {
   const enterGrid = useRef(new Animated.Value(0)).current;
   const enterRecent = useRef(new Animated.Value(0)).current;
 
-  // Catchy typewriter animation for Hero CTA ("Plan a Journey" / "Book Metro Pass" / "Ride Ring Road BRT")
-  const CTA_PHRASES = useRef([
-    'Plan a Journey',
-    'Book Metro Pass',
-    'Ride Ring Road BRT',
-  ]).current;
-  const [typedCta, setTypedCta] = useState('Plan a Journey');
+  // Catchy typewriter animation for Hero CTA (localized for EN & AR)
+  const ctaPhrase1 = t('home.ctaPlanJourney');
+  const ctaPhrase2 = t('home.ctaBookMetro');
+  const ctaPhrase3 = t('home.ctaRideBrt');
+  const [typedCta, setTypedCta] = useState(ctaPhrase1);
   const [cursorVisible, setCursorVisible] = useState(true);
+
+  useEffect(() => {
+    setTypedCta(ctaPhrase1);
+  }, [ctaPhrase1]);
 
   useEffect(() => {
     if (isInitialLoading || isStaffOnly) return;
 
+    const phrases = [ctaPhrase1, ctaPhrase2, ctaPhrase3];
     let phraseIdx = 0;
-    let charIdx = CTA_PHRASES[0].length;
+    let charIdx = phrases[0].length;
     let deleting = false;
     let timer: ReturnType<typeof setTimeout>;
 
     const tick = () => {
-      const current = CTA_PHRASES[phraseIdx];
+      const current = phrases[phraseIdx];
       if (!deleting) {
         if (charIdx < current.length) {
           charIdx++;
@@ -154,7 +158,7 @@ export default function HomeScreen() {
           timer = setTimeout(tick, 38);
         } else {
           deleting = false;
-          phraseIdx = (phraseIdx + 1) % CTA_PHRASES.length;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
           timer = setTimeout(tick, 260);
         }
       }
@@ -169,7 +173,7 @@ export default function HomeScreen() {
       clearTimeout(timer);
       clearInterval(cursorInterval);
     };
-  }, [isInitialLoading, isStaffOnly, CTA_PHRASES]);
+  }, [isInitialLoading, isStaffOnly, ctaPhrase1, ctaPhrase2, ctaPhrase3]);
 
   useEffect(() => {
     if (isInitialLoading) return;
@@ -367,20 +371,20 @@ export default function HomeScreen() {
     const staffAccent = isBrtStaff ? '#6D28D9' : theme.primary;
     const staffPillBg = isBrtStaff ? '#EDE9FE' : '#E0EEFA';
     const staffBadgeLabel = isMetroStaff
-      ? 'METRO GATE STAFF'
+      ? t('home.staffBadgeMetro')
       : isBrtStaff
-        ? 'BRT GATE STAFF'
-        : 'STATION STAFF';
+        ? t('home.staffBadgeBrt')
+        : t('home.staffBadgeGeneral');
     const staffSubtitle = isMetroStaff
-      ? 'Cairo Metro gate verification & lines'
+      ? t('home.staffSubMetro')
       : isBrtStaff
-        ? 'Ring Road BRT gate verification & routes'
-        : 'Gate ticket verification & network info';
+        ? t('home.staffSubBrt')
+        : t('home.staffSubGeneral');
     const staffHeroTitle = isMetroStaff
-      ? 'Scan Metro Ticket'
+      ? t('home.staffHeroMetro')
       : isBrtStaff
-        ? 'Scan BRT Ticket'
-        : 'Scan Passenger Ticket';
+        ? t('home.staffHeroBrt')
+        : t('home.staffHeroGeneral');
 
     return (
       <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
@@ -441,17 +445,21 @@ export default function HomeScreen() {
             <View style={styles.searchTextWrapper}>
               <Text style={styles.staffHeroTitle}>{staffHeroTitle}</Text>
               <Text style={styles.staffHeroSub} numberOfLines={1}>
-                Open camera scanner or verify ticket code
+                {t('home.staffHeroSub')}
               </Text>
             </View>
-            <Ionicons name="arrow-forward-circle" size={28} color="#FFFFFF" />
+            <Ionicons
+              name={isRtl ? 'arrow-back-circle' : 'arrow-forward-circle'}
+              size={28}
+              color="#FFFFFF"
+            />
           </Card>
         </View>
 
         {/* Scan Stats Strip */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-            Validation Summary
+            {t('home.validationSummary')}
           </Text>
           <View style={styles.statsRow}>
             <Card style={styles.statCard} contentStyle={styles.statCardContent}>
@@ -459,7 +467,7 @@ export default function HomeScreen() {
                 {recentScans.length}
               </Text>
               <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
-                Total Scans
+                {t('home.totalScans')}
               </Text>
             </Card>
             <Card style={styles.statCard} contentStyle={styles.statCardContent}>
@@ -467,7 +475,7 @@ export default function HomeScreen() {
                 {validCount}
               </Text>
               <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
-                Valid
+                {t('home.validScans')}
               </Text>
             </Card>
             <Card style={styles.statCard} contentStyle={styles.statCardContent}>
@@ -475,7 +483,7 @@ export default function HomeScreen() {
                 {rejectedCount}
               </Text>
               <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
-                Rejected
+                {t('home.rejectedScans')}
               </Text>
             </Card>
           </View>
@@ -484,7 +492,7 @@ export default function HomeScreen() {
         {/* Network Reference (Metro & Bus only — no passenger ticket booking) */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-            Transit Network Reference
+            {t('home.networkReference')}
           </Text>
           <View style={styles.quickActionsRow}>
             {!isBrtStaff ? (
@@ -725,7 +733,7 @@ export default function HomeScreen() {
         >
           <View style={[styles.heroCard, { backgroundColor: theme.primary }]}>
           <View style={styles.heroTopRow}>
-            <Text style={styles.heroEyebrow}>CAIRO SMART TRANSIT</Text>
+            <Text style={styles.heroEyebrow}>{t('home.heroEyebrow')}</Text>
             <View style={styles.heroLineDots}>
               {[
                 { color: '#60A5FA', anim: dotWave1 },
@@ -759,9 +767,7 @@ export default function HomeScreen() {
             </View>
           </View>
           <Text style={styles.heroTitle}>{t('home.whereTo')}</Text>
-          <Text style={styles.heroSubtitle}>
-            Calculate exact fares & get your instant QR pass
-          </Text>
+          <Text style={styles.heroSubtitle}>{t('home.heroSubtitle')}</Text>
           <View style={styles.heroCtaBtn}>
             <Ionicons name="navigate" size={17} color={theme.primary} />
             <Text
@@ -780,7 +786,11 @@ export default function HomeScreen() {
                 },
               ]}
             >
-              <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
+              <Ionicons
+                name={isRtl ? 'arrow-back' : 'arrow-forward'}
+                size={14}
+                color="#FFFFFF"
+              />
             </Animated.View>
           </View>
           </View>
@@ -818,7 +828,7 @@ export default function HomeScreen() {
                   numberOfLines={1}
                   style={[styles.gridSub, { color: theme.textSecondary }]}
                 >
-                  Lines 1, 2 & 3
+                  {t('home.metroLinesSub')}
                 </Text>
               </View>
             </Card>
@@ -848,7 +858,7 @@ export default function HomeScreen() {
                   numberOfLines={1}
                   style={[styles.gridSub, { color: theme.textSecondary }]}
                 >
-                  Ring Road BRT
+                  {t('home.busesSub')}
                 </Text>
               </View>
             </Card>
@@ -858,7 +868,7 @@ export default function HomeScreen() {
           <View style={styles.gridRow}>
             <SpringPressable
               onPress={() => router.push('/map' as any)}
-              accessibilityLabel="Live Map"
+              accessibilityLabel={t('home.liveMap')}
               style={styles.gridCard}
             >
             <Card
@@ -875,7 +885,7 @@ export default function HomeScreen() {
                     numberOfLines={1}
                     style={[styles.gridTitle, { color: theme.textPrimary }]}
                   >
-                    Live Map
+                    {t('home.liveMap')}
                   </Text>
                   <Animated.View
                     style={[
@@ -888,7 +898,7 @@ export default function HomeScreen() {
                   numberOfLines={1}
                   style={[styles.gridSub, { color: theme.textSecondary }]}
                 >
-                  Metro & traffic
+                  {t('home.liveMapSub')}
                 </Text>
               </View>
             </Card>
@@ -918,7 +928,7 @@ export default function HomeScreen() {
                   numberOfLines={1}
                   style={[styles.gridSub, { color: theme.textSecondary }]}
                 >
-                  QR passes
+                  {t('home.myTicketsSub')}
                 </Text>
               </View>
             </Card>
@@ -939,7 +949,7 @@ export default function HomeScreen() {
               onPress={() => router.push('/tickets' as any)}
             >
               <Text style={[styles.seeAllText, { color: theme.primary }]}>
-                See all
+                {t('home.seeAll')}
               </Text>
             </Pressable>
           ) : null}

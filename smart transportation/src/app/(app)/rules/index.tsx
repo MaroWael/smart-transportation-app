@@ -95,8 +95,15 @@ export default function TransitRulesScreen() {
     await loadRules();
   };
 
+  const getCategoryLabel = (key: RuleCategory) => {
+    if (key === 'METRO_RULE') return t('rules.tabMetro');
+    if (key === 'BRT_RULE') return t('rules.tabBrt');
+    return t('rules.tabFines');
+  };
+
   const activeMeta =
-    CATEGORY_TABS.find((t) => t.key === selectedCategory) ?? CATEGORY_TABS[0];
+    CATEGORY_TABS.find((tItem) => tItem.key === selectedCategory) ??
+    CATEGORY_TABS[0];
   const visibleRules = rules.filter((r) => r.category === selectedCategory);
 
   return (
@@ -176,7 +183,7 @@ export default function TransitRulesScreen() {
                   },
                 ]}
               >
-                {tab.label} ({count})
+                {getCategoryLabel(tab.key)} ({count})
               </Text>
             </Pressable>
           );
@@ -190,7 +197,9 @@ export default function TransitRulesScreen() {
       ) : visibleRules.length === 0 ? (
         <Card style={styles.card} contentStyle={styles.emptyBox}>
           <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-            No rules listed under {activeMeta.label} yet.
+            {t('rules.emptyCategory', {
+              category: getCategoryLabel(activeMeta.key),
+            })}
           </Text>
         </Card>
       ) : (

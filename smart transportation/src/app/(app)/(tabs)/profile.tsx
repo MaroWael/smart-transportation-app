@@ -44,10 +44,7 @@ export default function ProfileScreen() {
 
   const handleLanguageSwitch = async (nextLang: SupportedLanguage) => {
     if (nextLang === currentLang) return;
-    const { needsRestart } = await setAppLanguage(nextLang);
-    if (needsRestart) {
-      setRtlHintVisible(true);
-    }
+    await setAppLanguage(nextLang);
   };
   const [editFullName, setEditFullName] = useState(user?.fullName ?? '');
   const [isEditingName, setIsEditingName] = useState(false);
