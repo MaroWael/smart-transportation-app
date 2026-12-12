@@ -20,10 +20,12 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { fontSize, fontFamily, spacing } from '@/constants/theme';
 import { useBusRoute } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 export default function BusRouteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const { data: route, loading, error, refetch } = useBusRoute(id);
   const [refreshing, setRefreshing] = useState(false);
@@ -113,7 +115,7 @@ export default function BusRouteDetailScreen() {
               </Text>
             </View>
             <Text style={[styles.routeNameLarge, { color: theme.textPrimary }]}>
-              {route.nameEn}
+              {localizeTransitText(route.nameEn, isAr)}
             </Text>
           </Card>
 
@@ -198,7 +200,7 @@ export default function BusRouteDetailScreen() {
                           },
                         ]}
                       >
-                        {stop.nameEn}
+                        {localizeTransitText(stop.nameEn, isAr)}
                       </Text>
                       {isTerminal ? (
                         <Badge

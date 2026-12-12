@@ -21,11 +21,13 @@ import {
   fetchMyBookings,
   getStatusErrorKey,
 } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 type TicketTab = 'ACTIVE' | 'HISTORY';
 
 export default function MyTicketsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const router = useRouter();
   const { token, logout } = useAuth();
@@ -231,8 +233,12 @@ export default function MyTicketsScreen() {
                     />
                     <Text style={[styles.modeText, { color: modeColor }]}>
                       {isMetro
-                        ? 'Cairo Metro Ticket'
-                        : `Ring Road BRT · ${b.busRoute?.code ?? 'BRT'}`}
+                        ? isAr
+                          ? 'تذكرة مترو القاهرة'
+                          : 'Cairo Metro Ticket'
+                        : isAr
+                          ? `الأتوبيس الترددي · ${localizeTransitText(b.busRoute?.code ?? 'BRT', true)}`
+                          : `Ring Road BRT · ${b.busRoute?.code ?? 'BRT'}`}
                     </Text>
                   </View>
                   <Badge
@@ -243,7 +249,8 @@ export default function MyTicketsScreen() {
                 </View>
 
                 <Text style={[styles.routeTitle, { color: theme.textPrimary }]}>
-                  {b.originName} → {b.destinationName}
+                  {localizeTransitText(b.originName, isAr)} →{' '}
+                  {localizeTransitText(b.destinationName, isAr)}
                 </Text>
 
                 <View style={styles.ticketFooterRow}>

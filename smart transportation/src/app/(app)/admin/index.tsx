@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Avatar, Badge, Button, Card, Screen, ScreenHeader } from '@/components/ui';
@@ -16,6 +17,7 @@ import { fontFamily, fontSize, spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { useTheme } from '@/hooks/use-theme';
 import { ApiError } from '@/lib/api';
+import { localizeTransitText } from '@/lib/transit-ar';
 import {
   AdminBookingItem,
   AdminFareRuleItem,
@@ -97,7 +99,15 @@ const TRAFFIC_LEVELS: {
   { value: 'HIGH', label: 'High', color: '#B91C1C', bg: '#FEE2E2', border: '#FCA5A5' },
 ];
 
-function formatStopTier(minStops: number, maxStops: number): string {
+function formatStopTier(
+  minStops: number,
+  maxStops: number,
+  isAr = false
+): string {
+  if (isAr) {
+    if (maxStops >= 99) return `${minStops}+ محطة`;
+    return `${minStops}–${maxStops} محطة`;
+  }
   if (maxStops >= 99) return `${minStops}+ stops`;
   return `${minStops}–${maxStops} stops`;
 }
@@ -139,8 +149,72 @@ function parseSection(raw?: string | string[]): AdminSection {
 }
 
 export default function AdminWorkspaceScreen() {
+  const { i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const router = useRouter();
+
+  const sectionMeta: Record<AdminSection, { title: string; subtitle: string }> = isAr
+    ? {
+        fares: {
+          title: 'أسعار التذاكر',
+          subtitle: 'إدارة فئات مترو القاهرة والأتوبيس الترددي',
+        },
+        traffic: {
+          title: 'مراقبة المرور',
+          subtitle: 'حالة مرور مترو القاهرة والأتوبيس الترددي المباشرة',
+        },
+        users: {
+          title: 'المستخدمون والصلاحيات',
+          subtitle: 'تعديل الأدوار وحظر أو إلغاء حظر الحسابات',
+        },
+        audit: {
+          title: 'الحجوزات وسجل التدقيق',
+          subtitle: 'مراجعة حجوزات المنصة وسجل مسح البوابات',
+        },
+        rules: {
+          title: 'القواعد والغرامات',
+          subtitle: 'تعديل لوائح المترو والأتوبيس الترددي الرسمية',
+        },
+      }
+    : SECTION_META;
+
+  const roleOptions = ROLE_OPTIONS.map((r) => ({
+    ...r,
+    label: !isAr
+      ? r.label
+      : r.value === 'PASSENGER'
+        ? 'راكب'
+        : r.value === 'METRO_STAFF'
+          ? 'مترو'
+          : r.value === 'BRT_STAFF'
+            ? 'ترددي'
+            : 'مدير',
+  }));
+
+  const trafficLevels = TRAFFIC_LEVELS.map((l) => ({
+    ...l,
+    label: !isAr
+      ? l.label
+      : l.value === 'HIGH'
+        ? 'مرتفع'
+        : l.value === 'MODERATE'
+          ? 'متوسط'
+          : 'منخفض',
+  }));
+
+  const ruleCategories = RULE_CATEGORIES.map((c) => ({
+    ...c,
+    label: !isAr
+      ? c.label
+      : c.key === 'METRO_RULE'
+        ? 'المترو'
+        : c.key === 'BRT_RULE'
+          ? 'الترددي'
+          : 'الغرامات',
+  }));
+
+  const currencyLabel = isAr ? 'ج.م' : 'EGP';
   const params = useLocalSearchParams<{ section?: string }>();
   const { user, token, logout } = useAuth();
 
@@ -469,7 +543,7 @@ export default function AdminWorkspaceScreen() {
     );
   }
 
-  const meta = SECTION_META[activeTab];
+  const meta = sectionMeta[activeTab];
   const metroRules = fareRules.filter((r) => r.transportType === 'METRO');
   const brtRules = fareRules.filter((r) => r.transportType === 'BUS');
 
@@ -511,7 +585,7 @@ export default function AdminWorkspaceScreen() {
                 <>
                   <Ionicons name="refresh" size={14} color={theme.primary} />
                   <Text style={[styles.simPillText, { color: theme.primary }]}>
-                    Refresh
+                    {isAr ? 'تحديث' : 'Refresh'}
                   </Text>
                 </>
               )}
@@ -524,7 +598,7 @@ export default function AdminWorkspaceScreen() {
             >
               <Ionicons name="add" size={15} color="#FFFFFF" />
               <Text style={[styles.simPillText, { color: '#FFFFFF' }]}>
-                Add Rule
+                {isAr ? 'إضافة قاعدة' : 'Add Rule'}
               </Text>
             </Pressable>
           ) : null
@@ -565,7 +639,7 @@ export default function AdminWorkspaceScreen() {
         <View style={styles.loadingWrap}>
           <ActivityIndicator size="large" color={theme.primary} />
           <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
-            Loading {meta.title.toLowerCase()}…
+            {isAr ? `جاري تحميل ${meta.title}…` : `Loading ${meta.title.toLowerCase()}…`}
           </Text>
         </View>
       ) : null}
@@ -575,16 +649,22 @@ export default function AdminWorkspaceScreen() {
         <View style={styles.tabBody}>
           {[
             {
-              title: 'Cairo Metro Fare Tiers',
-              subtitle: 'Lines 1, 2 & 3 station-based pricing',
+              title: isAr ? 'فئات أسعار مترو القاهرة' : 'Cairo Metro Fare Tiers',
+              subtitle: isAr
+                ? 'التسعير حسب عدد المحطات للخطوط 1 و 2 و 3'
+                : 'Lines 1, 2 & 3 station-based pricing',
               icon: 'subway' as const,
               accent: '#0B4F8A',
               iconBg: '#DBEAFE',
               rules: metroRules,
             },
             {
-              title: 'Egyptian Ring Road BRT',
-              subtitle: 'Phase 1 & Phase 2 dedicated-lane fares',
+              title: isAr
+                ? 'الأتوبيس الترددي على الدائري'
+                : 'Egyptian Ring Road BRT',
+              subtitle: isAr
+                ? 'أسعار المرحلتين الأولى والثانية'
+                : 'Phase 1 & Phase 2 dedicated-lane fares',
               icon: 'bus' as const,
               accent: '#D97706',
               iconBg: '#FEF3C7',
@@ -631,7 +711,7 @@ export default function AdminWorkspaceScreen() {
                       <Text
                         style={[styles.fareTier, { color: theme.textPrimary }]}
                       >
-                        {formatStopTier(rule.minStops, rule.maxStops)}
+                        {formatStopTier(rule.minStops, rule.maxStops, isAr)}
                       </Text>
                       <Text
                         style={[
@@ -639,7 +719,8 @@ export default function AdminWorkspaceScreen() {
                           { color: theme.textSecondary },
                         ]}
                       >
-                        Current: {rule.price} {rule.currency}
+                        {isAr ? 'الحالي:' : 'Current:'} {rule.price}{' '}
+                        {currencyLabel}
                       </Text>
                     </View>
 
@@ -728,7 +809,7 @@ export default function AdminWorkspaceScreen() {
                               },
                             ]}
                           >
-                            Save
+                            {isAr ? 'حفظ' : 'Save'}
                           </Text>
                         )}
                       </Pressable>
@@ -751,23 +832,32 @@ export default function AdminWorkspaceScreen() {
               <View style={styles.trafficHeroTop}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.trafficHeroEyebrow}>
-                    CAIRO TRAFFIC ENGINE · {traffic.context.dayName.toUpperCase()}{' '}
+                    {isAr ? 'محرك مرور القاهرة' : 'CAIRO TRAFFIC ENGINE'} ·{' '}
+                    {isAr
+                      ? localizeTransitText(traffic.context.dayName, true)
+                      : traffic.context.dayName.toUpperCase()}{' '}
                     {formatCairoClock(
                       traffic.context.hour,
                       traffic.context.minute
                     )}
                   </Text>
                   <Text style={styles.trafficHeroTitle}>
-                    {traffic.context.periodLabel}
+                    {localizeTransitText(traffic.context.periodLabel, isAr)}
                   </Text>
                 </View>
                 <View style={styles.trafficModePill}>
                   <Text style={styles.trafficModeText}>
                     {traffic.context.isRushHour
-                      ? 'RUSH HOUR'
+                      ? isAr
+                        ? 'وقت ذروة'
+                        : 'RUSH HOUR'
                       : traffic.context.isWeekendOrHoliday
-                        ? 'WEEKEND'
-                        : 'STANDARD'}
+                        ? isAr
+                          ? 'عطلة'
+                          : 'WEEKEND'
+                        : isAr
+                          ? 'عادي'
+                          : 'STANDARD'}
                   </Text>
                 </View>
               </View>
@@ -778,7 +868,9 @@ export default function AdminWorkspaceScreen() {
                     <View
                       style={[styles.levelDot, { backgroundColor: '#F87171' }]}
                     />
-                    <Text style={styles.trafficSummaryLabel}>High</Text>
+                    <Text style={styles.trafficSummaryLabel}>
+                      {isAr ? 'مرتفع' : 'High'}
+                    </Text>
                   </View>
                   <Text style={styles.trafficSummaryVal}>
                     {traffic.summary.high}
@@ -790,7 +882,9 @@ export default function AdminWorkspaceScreen() {
                     <View
                       style={[styles.levelDot, { backgroundColor: '#FBBF24' }]}
                     />
-                    <Text style={styles.trafficSummaryLabel}>Medium</Text>
+                    <Text style={styles.trafficSummaryLabel}>
+                      {isAr ? 'متوسط' : 'Medium'}
+                    </Text>
                   </View>
                   <Text style={styles.trafficSummaryVal}>
                     {traffic.summary.moderate}
@@ -802,7 +896,9 @@ export default function AdminWorkspaceScreen() {
                     <View
                       style={[styles.levelDot, { backgroundColor: '#4ADE80' }]}
                     />
-                    <Text style={styles.trafficSummaryLabel}>Low</Text>
+                    <Text style={styles.trafficSummaryLabel}>
+                      {isAr ? 'منخفض' : 'Low'}
+                    </Text>
                   </View>
                   <Text style={styles.trafficSummaryVal}>
                     {traffic.summary.low}
@@ -810,7 +906,9 @@ export default function AdminWorkspaceScreen() {
                 </View>
 
                 <View style={styles.trafficSummaryBox}>
-                  <Text style={styles.trafficSummaryLabel}>Avg Speed</Text>
+                  <Text style={styles.trafficSummaryLabel}>
+                    {isAr ? 'متوسط السرعة' : 'Avg Speed'}
+                  </Text>
                   <Text style={styles.trafficSummaryVal}>
                     {traffic.segments.length > 0
                       ? Math.round(
@@ -820,7 +918,9 @@ export default function AdminWorkspaceScreen() {
                           ) / traffic.segments.length
                         )
                       : '—'}
-                    <Text style={styles.trafficSpeedUnit}> km/h</Text>
+                    <Text style={styles.trafficSpeedUnit}>
+                      {isAr ? ' كم/س' : ' km/h'}
+                    </Text>
                   </Text>
                 </View>
               </View>
@@ -832,9 +932,15 @@ export default function AdminWorkspaceScreen() {
               >
                 <Ionicons name="map-outline" size={15} color={theme.primary} />
                 <Text style={[styles.openMapBtnText, { color: theme.primary }]}>
-                  Inspect Corridors on Live Map
+                  {isAr
+                    ? 'عرض المحاور على الخريطة المباشرة'
+                    : 'Inspect Corridors on Live Map'}
                 </Text>
-                <Ionicons name="arrow-forward" size={14} color={theme.primary} />
+                <Ionicons
+                  name={isAr ? 'arrow-back' : 'arrow-forward'}
+                  size={14}
+                  color={theme.primary}
+                />
               </Pressable>
             </View>
           ) : null}
@@ -848,14 +954,17 @@ export default function AdminWorkspaceScreen() {
           >
             {(
               [
-                { key: 'ALL', label: `All (${traffic?.segments.length ?? 0})` },
+                {
+                  key: 'ALL',
+                  label: `${isAr ? 'الكل' : 'All'} (${traffic?.segments.length ?? 0})`,
+                },
                 {
                   key: 'METRO',
-                  label: `Metro (${(traffic?.segments ?? []).filter((s) => s.transportType === 'METRO' || s.busRouteCode.startsWith('M')).length})`,
+                  label: `${isAr ? 'المترو' : 'Metro'} (${(traffic?.segments ?? []).filter((s) => s.transportType === 'METRO' || s.busRouteCode.startsWith('M')).length})`,
                 },
                 {
                   key: 'BUS',
-                  label: `BRT (${(traffic?.segments ?? []).filter((s) => s.transportType !== 'METRO' && !s.busRouteCode.startsWith('M')).length})`,
+                  label: `${isAr ? 'الترددي' : 'BRT'} (${(traffic?.segments ?? []).filter((s) => s.transportType !== 'METRO' && !s.busRouteCode.startsWith('M')).length})`,
                 },
               ] as const
             ).map((opt) => {
@@ -898,8 +1007,8 @@ export default function AdminWorkspaceScreen() {
             .map((seg) => {
             const accent = getTrafficAccent(seg.congestionLevel);
             const levelMeta =
-              TRAFFIC_LEVELS.find((l) => l.value === seg.congestionLevel) ??
-              TRAFFIC_LEVELS[0];
+              trafficLevels.find((l) => l.value === seg.congestionLevel) ??
+              trafficLevels[0];
             const pctRaw =
               seg.congestionScore <= 1
                 ? seg.congestionScore * 100
@@ -924,7 +1033,7 @@ export default function AdminWorkspaceScreen() {
                           { color: theme.textPrimary },
                         ]}
                       >
-                        {seg.segmentName}
+                        {localizeTransitText(seg.segmentName, isAr)}
                       </Text>
                     </View>
                     <View style={styles.trafficRouteSubRow}>
@@ -937,7 +1046,7 @@ export default function AdminWorkspaceScreen() {
                         <Text
                           style={[styles.routeCodeText, { color: theme.primary }]}
                         >
-                          {seg.busRouteCode}
+                          {localizeTransitText(seg.busRouteCode, isAr)}
                         </Text>
                       </View>
                       <Text
@@ -947,7 +1056,7 @@ export default function AdminWorkspaceScreen() {
                           { color: theme.textSecondary },
                         ]}
                       >
-                        {seg.busRouteName}
+                        {localizeTransitText(seg.busRouteName, isAr)}
                       </Text>
                     </View>
                   </View>
@@ -987,7 +1096,7 @@ export default function AdminWorkspaceScreen() {
                         { color: theme.textSecondary },
                       ]}
                     >
-                      Congestion Load
+                      {isAr ? 'نسبة الازدحام' : 'Congestion Load'}
                     </Text>
                     <Text
                       style={[styles.loadBarPct, { color: levelMeta.color }]}
@@ -1029,7 +1138,7 @@ export default function AdminWorkspaceScreen() {
                     <Text
                       style={[styles.metricValue, { color: theme.textPrimary }]}
                     >
-                      {seg.averageSpeedKmh} km/h
+                      {seg.averageSpeedKmh} {isAr ? 'كم/س' : 'km/h'}
                     </Text>
                     <Text
                       style={[
@@ -1037,7 +1146,7 @@ export default function AdminWorkspaceScreen() {
                         { color: theme.textSecondary },
                       ]}
                     >
-                      Avg Speed
+                      {isAr ? 'متوسط السرعة' : 'Avg Speed'}
                     </Text>
                   </View>
 
@@ -1057,7 +1166,7 @@ export default function AdminWorkspaceScreen() {
                     <Text
                       style={[styles.metricValue, { color: theme.textPrimary }]}
                     >
-                      +{seg.delayMinutes} min
+                      +{seg.delayMinutes} {isAr ? 'د' : 'min'}
                     </Text>
                     <Text
                       style={[
@@ -1065,7 +1174,7 @@ export default function AdminWorkspaceScreen() {
                         { color: theme.textSecondary },
                       ]}
                     >
-                      Est. Delay
+                      {isAr ? 'التأخير المتوقع' : 'Est. Delay'}
                     </Text>
                   </View>
 
@@ -1093,7 +1202,7 @@ export default function AdminWorkspaceScreen() {
                         { color: theme.textSecondary },
                       ]}
                     >
-                      Updated
+                      {isAr ? 'آخر تحديث' : 'Updated'}
                     </Text>
                   </View>
                 </View>
@@ -1117,7 +1226,11 @@ export default function AdminWorkspaceScreen() {
             <TextInput
               value={userSearch}
               onChangeText={setUserSearch}
-              placeholder="Search users by name or email..."
+              placeholder={
+                isAr
+                  ? 'ابحث عن مستخدم بالاسم أو البريد...'
+                  : 'Search users by name or email...'
+              }
               placeholderTextColor={theme.textSecondary}
               style={[styles.searchInput, { color: theme.textPrimary }]}
             />
@@ -1161,11 +1274,17 @@ export default function AdminWorkspaceScreen() {
                         {item.fullName}
                       </Text>
                       {isSelf ? (
-                        <Badge label="You" variant="neutral" size="sm" />
+                        <Badge
+                          label={isAr ? 'أنت' : 'You'}
+                          variant="neutral"
+                          size="sm"
+                        />
                       ) : null}
                       {isBlocked ? (
                         <View style={styles.blockedPill}>
-                          <Text style={styles.blockedPillText}>Blocked</Text>
+                          <Text style={styles.blockedPillText}>
+                            {isAr ? 'محظور' : 'Blocked'}
+                          </Text>
                         </View>
                       ) : null}
                     </View>
@@ -1208,7 +1327,13 @@ export default function AdminWorkspaceScreen() {
                               { color: isBlocked ? '#15803D' : '#DC2626' },
                             ]}
                           >
-                            {isBlocked ? 'Unblock' : 'Block'}
+                            {isBlocked
+                              ? isAr
+                                ? 'إلغاء الحظر'
+                                : 'Unblock'
+                              : isAr
+                                ? 'حظر'
+                                : 'Block'}
                           </Text>
                         </>
                       )}
@@ -1217,7 +1342,7 @@ export default function AdminWorkspaceScreen() {
                 </View>
 
                 <View style={styles.pillRow}>
-                  {ROLE_OPTIONS.map((opt) => {
+                  {roleOptions.map((opt) => {
                     const selected = item.role === opt.value;
                     const disabled =
                       isRoleBusy || isStatusBusy || (isSelf && opt.value !== 'ADMIN');
@@ -1277,8 +1402,14 @@ export default function AdminWorkspaceScreen() {
           >
             {(
               [
-                { key: 'bookings', label: `Bookings (${bookings.length})` },
-                { key: 'scans', label: `Gate Scans (${scanLogs.length})` },
+                {
+                  key: 'bookings',
+                  label: `${isAr ? 'الحجوزات' : 'Bookings'} (${bookings.length})`,
+                },
+                {
+                  key: 'scans',
+                  label: `${isAr ? 'مسح البوابات' : 'Gate Scans'} (${scanLogs.length})`,
+                },
               ] as const
             ).map((tab) => {
               const active = auditTab === tab.key;
@@ -1313,7 +1444,7 @@ export default function AdminWorkspaceScreen() {
             bookings.length === 0 ? (
               <Card style={styles.itemCard} contentStyle={styles.emptyBox}>
                 <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-                  No bookings recorded yet.
+                  {isAr ? 'لا توجد حجوزات مسجلة بعد.' : 'No bookings recorded yet.'}
                 </Text>
               </Card>
             ) : (
@@ -1332,7 +1463,8 @@ export default function AdminWorkspaceScreen() {
                           numberOfLines={1}
                           style={[styles.auditRoute, { color: theme.textPrimary }]}
                         >
-                          {b.originName} → {b.destinationName}
+                          {localizeTransitText(b.originName, isAr)} →{' '}
+                          {localizeTransitText(b.destinationName, isAr)}
                         </Text>
                         <Text
                           numberOfLines={1}
@@ -1340,9 +1472,11 @@ export default function AdminWorkspaceScreen() {
                         >
                           {b.passenger.fullName} ·{' '}
                           {b.transportType === 'METRO'
-                            ? 'Metro'
-                            : b.busRouteCode ?? 'BRT'}{' '}
-                          · {b.totalAmount} {b.currency}
+                            ? isAr
+                              ? 'المترو'
+                              : 'Metro'
+                            : localizeTransitText(b.busRouteCode ?? 'BRT', isAr)}{' '}
+                          · {b.totalAmount} {currencyLabel}
                         </Text>
                       </View>
                       <Badge
@@ -1365,7 +1499,8 @@ export default function AdminWorkspaceScreen() {
                             { color: theme.textSecondary },
                           ]}
                         >
-                          Ticket Code: {ticket.ticketCode}
+                          {isAr ? 'كود التذكرة:' : 'Ticket Code:'}{' '}
+                          {ticket.ticketCode}
                         </Text>
                       </View>
                     ) : null}
@@ -1376,7 +1511,9 @@ export default function AdminWorkspaceScreen() {
           ) : scanLogs.length === 0 ? (
             <Card style={styles.itemCard} contentStyle={styles.emptyBox}>
               <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-                No gate scans recorded yet.
+                {isAr
+                  ? 'لا توجد عمليات مسح مسجلة بعد.'
+                  : 'No gate scans recorded yet.'}
               </Text>
             </Card>
           ) : (
@@ -1398,16 +1535,16 @@ export default function AdminWorkspaceScreen() {
                         style={[styles.auditRoute, { color: theme.textPrimary }]}
                       >
                         {scan.ticket
-                          ? `${scan.ticket.booking.originName} → ${scan.ticket.booking.destinationName}`
+                          ? `${localizeTransitText(scan.ticket.booking.originName, isAr)} → ${localizeTransitText(scan.ticket.booking.destinationName, isAr)}`
                           : scan.scannedCode}
                       </Text>
                       <Text
                         numberOfLines={1}
                         style={[styles.auditMeta, { color: theme.textSecondary }]}
                       >
-                        Staff: {scan.employee.fullName}
+                        {isAr ? 'الموظف:' : 'Staff:'} {scan.employee.fullName}
                         {scan.ticket
-                          ? ` · Rider: ${scan.ticket.booking.passengerName}`
+                          ? ` · ${isAr ? 'الراكب:' : 'Rider:'} ${scan.ticket.booking.passengerName}`
                           : ''}
                       </Text>
                     </View>
@@ -1434,7 +1571,7 @@ export default function AdminWorkspaceScreen() {
               { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
             ]}
           >
-            {RULE_CATEGORIES.map((cat) => {
+            {ruleCategories.map((cat) => {
               const active = ruleCategory === cat.key;
               const count = transitRules.filter(
                 (r) => r.category === cat.key
@@ -1479,13 +1616,19 @@ export default function AdminWorkspaceScreen() {
               contentStyle={styles.ruleFormContent}
             >
               <Text style={[styles.ruleFormTitle, { color: theme.textPrimary }]}>
-                {editingRuleId === 'NEW' ? 'Add New Rule' : 'Edit Rule'}
+                {editingRuleId === 'NEW'
+                  ? isAr
+                    ? 'إضافة قاعدة جديدة'
+                    : 'Add New Rule'
+                  : isAr
+                    ? 'تعديل القاعدة'
+                    : 'Edit Rule'}
               </Text>
 
               <TextInput
                 value={ruleTitleDraft}
                 onChangeText={setRuleTitleDraft}
-                placeholder="Rule title..."
+                placeholder={isAr ? 'عنوان القاعدة...' : 'Rule title...'}
                 placeholderTextColor={theme.textSecondary}
                 style={[
                   styles.ruleInput,
@@ -1501,7 +1644,11 @@ export default function AdminWorkspaceScreen() {
                 <TextInput
                   value={ruleFineDraft}
                   onChangeText={setRuleFineDraft}
-                  placeholder="Fine amount (e.g. 100 EGP or 300 EGP / min)"
+                  placeholder={
+                    isAr
+                      ? 'قيمة الغرامة (مثال: 100 ج.م)'
+                      : 'Fine amount (e.g. 100 EGP or 300 EGP / min)'
+                  }
                   placeholderTextColor={theme.textSecondary}
                   style={[
                     styles.ruleInput,
@@ -1517,7 +1664,7 @@ export default function AdminWorkspaceScreen() {
               <TextInput
                 value={ruleDescDraft}
                 onChangeText={setRuleDescDraft}
-                placeholder="Rule description..."
+                placeholder={isAr ? 'تفاصيل القاعدة...' : 'Rule description...'}
                 placeholderTextColor={theme.textSecondary}
                 multiline
                 numberOfLines={3}
@@ -1547,7 +1694,7 @@ export default function AdminWorkspaceScreen() {
                       { color: theme.textSecondary },
                     ]}
                   >
-                    Cancel
+                    {isAr ? 'إلغاء' : 'Cancel'}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -1562,7 +1709,9 @@ export default function AdminWorkspaceScreen() {
                   {busyId === `rule-${editingRuleId}` ? (
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.ruleSaveText}>Save Rule</Text>
+                    <Text style={styles.ruleSaveText}>
+                      {isAr ? 'حفظ القاعدة' : 'Save Rule'}
+                    </Text>
                   )}
                 </Pressable>
               </View>
@@ -1573,8 +1722,8 @@ export default function AdminWorkspaceScreen() {
             .filter((r) => r.category === ruleCategory)
             .map((rule) => {
               const catMeta =
-                RULE_CATEGORIES.find((c) => c.key === rule.category) ??
-                RULE_CATEGORIES[0];
+                ruleCategories.find((c) => c.key === rule.category) ??
+                ruleCategories[0];
               const isDeleting = busyId === `del-${rule.id}`;
               return (
                 <Card
@@ -1592,12 +1741,12 @@ export default function AdminWorkspaceScreen() {
                         { color: theme.textPrimary },
                       ]}
                     >
-                      {rule.title}
+                      {localizeTransitText(rule.title, isAr)}
                     </Text>
                     {rule.fineAmount ? (
                       <View style={styles.blockedPill}>
                         <Text style={styles.blockedPillText}>
-                          {rule.fineAmount}
+                          {localizeTransitText(rule.fineAmount, isAr)}
                         </Text>
                       </View>
                     ) : null}
@@ -1609,7 +1758,7 @@ export default function AdminWorkspaceScreen() {
                       { color: theme.textSecondary },
                     ]}
                   >
-                    {rule.description}
+                    {localizeTransitText(rule.description, isAr)}
                   </Text>
 
                   <View style={styles.ruleAdminActions}>
@@ -1632,7 +1781,7 @@ export default function AdminWorkspaceScreen() {
                           { color: theme.primary },
                         ]}
                       >
-                        Edit
+                        {isAr ? 'تعديل' : 'Edit'}
                       </Text>
                     </Pressable>
 
@@ -1660,7 +1809,7 @@ export default function AdminWorkspaceScreen() {
                               { color: '#DC2626' },
                             ]}
                           >
-                            Delete
+                            {isAr ? 'حذف' : 'Delete'}
                           </Text>
                         </>
                       )}

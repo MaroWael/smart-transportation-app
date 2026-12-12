@@ -19,9 +19,11 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { fontSize, fontFamily, spacing, Theme } from '@/constants/theme';
 import { useMetroLines } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 export default function MetroLinesScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const router = useRouter();
   const { data: lines, loading, error, refetch } = useMetroLines();
@@ -132,7 +134,7 @@ export default function MetroLinesScreen() {
                       numberOfLines={1}
                       style={[styles.lineName, { color: theme.textPrimary }]}
                     >
-                      {line.nameEn}
+                      {localizeTransitText(line.nameEn, isAr)}
                     </Text>
                     <Text
                       style={[styles.stationCount, { color: theme.textSecondary }]}
@@ -142,7 +144,7 @@ export default function MetroLinesScreen() {
                   </View>
 
                   <Ionicons
-                    name="chevron-forward"
+                    name={isAr ? 'chevron-back' : 'chevron-forward'}
                     size={20}
                     color={theme.textSecondary}
                     style={styles.chevron}

@@ -21,6 +21,7 @@ import {
   RuleCategory,
   TransitRuleItem,
 } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 const CATEGORY_TABS: {
   key: RuleCategory;
@@ -53,7 +54,8 @@ const CATEGORY_TABS: {
 ];
 
 export default function TransitRulesScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const router = useRouter();
   const { user, token, logout } = useAuth();
@@ -229,16 +231,18 @@ export default function TransitRulesScreen() {
                 <Text
                   style={[styles.ruleTitle, { color: theme.textPrimary }]}
                 >
-                  {rule.title}
+                  {localizeTransitText(rule.title, isAr)}
                 </Text>
                 {rule.fineAmount ? (
                   <View style={styles.fineAmountPill}>
-                    <Text style={styles.fineAmountText}>{rule.fineAmount}</Text>
+                    <Text style={styles.fineAmountText}>
+                      {localizeTransitText(rule.fineAmount, isAr)}
+                    </Text>
                   </View>
                 ) : null}
               </View>
               <Text style={[styles.ruleDesc, { color: theme.textSecondary }]}>
-                {rule.description}
+                {localizeTransitText(rule.description, isAr)}
               </Text>
             </Card>
           ))}
