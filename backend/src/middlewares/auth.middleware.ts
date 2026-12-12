@@ -33,7 +33,17 @@ export const authenticate = async (
     return;
   }
 
-  const user = await prisma.user.findUnique({ where: { id: payload.sub } });
+  let user;
+  try {
+    user = await prisma.user.findUnique({ where: { id: payload.sub } });
+  } catch (err: any) {
+    if (err?.code === 'P1001' || err?.code === 'P1002') {
+      next(new AppError('Database temporarily unreachable, please retry', 503));
+      return;
+    }
+    next(err);
+    return;
+  }
 
   if (!user) {
     next(new AppError('Unauthorized', 401));
