@@ -44,7 +44,8 @@ export function TextField({
   onBlur,
   ...rest
 }: TextFieldProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const theme = useTheme();
   const screenScroll = useScreenScroll();
   const fieldRef = useRef<React.ComponentRef<typeof View>>(null);
@@ -65,10 +66,14 @@ export function TextField({
       : theme.textSecondary;
 
   const toggleLabel = isSecure ? t('auth.showPassword') : t('auth.hidePassword');
+  const rtlTextStyle = {
+    textAlign: (isRtl ? 'right' : 'left') as 'right' | 'left',
+    writingDirection: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr',
+  };
 
   return (
     <View ref={fieldRef} collapsable={false} style={styles.field}>
-      <Text style={[styles.label, { color: theme.textPrimary }]}>{label}</Text>
+      <Text style={[styles.label, rtlTextStyle, { color: theme.textPrimary }]}>{label}</Text>
       <View
         style={[
           styles.inputContainer,
@@ -104,10 +109,9 @@ export function TextField({
           placeholderTextColor={theme.textSecondary}
           style={[
             styles.input,
+            rtlTextStyle,
             {
               color: theme.textPrimary,
-              paddingStart: leadingIcon ? 44 : spacing.md,
-              paddingEnd: secureTextEntry ? 48 : spacing.md,
             },
           ]}
           value={value}
@@ -121,9 +125,11 @@ export function TextField({
         )}
       </View>
       {hasError ? (
-        <Text style={[styles.errorText, { color: theme.error }]}>{error}</Text>
+        <Text style={[styles.errorText, rtlTextStyle, { color: theme.error }]}>{error}</Text>
       ) : helper ? (
-        <Text style={[styles.helperText, { color: theme.textSecondary }]}>{helper}</Text>
+        <Text style={[styles.helperText, rtlTextStyle, { color: theme.textSecondary }]}>
+          {helper}
+        </Text>
       ) : null}
     </View>
   );
@@ -172,33 +178,28 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   inputContainer: {
-    position: 'relative',
+    flexDirection: 'row',
+    alignItems: 'center',
     height: 52,
-    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    gap: 10,
     borderWidth: 1.5,
   },
   leadingIcon: {
-    position: 'absolute',
-    start: 14,
-    top: 0,
-    bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
   },
   input: {
+    flex: 1,
     fontFamily: fontFamily.regular,
-    width: '100%',
     height: '100%',
     fontSize: fontSize.body,
     paddingVertical: 0,
     textAlignVertical: 'center',
   },
   eyeToggle: {
-    position: 'absolute',
-    end: 14,
-    top: 0,
-    bottom: 0,
-    width: 32,
+    width: 30,
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },

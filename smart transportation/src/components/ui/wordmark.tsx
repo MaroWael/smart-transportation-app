@@ -12,14 +12,19 @@ export type WordmarkProps = {
  * 2026 App Wordmark: t('common.appName') in bold brand primary with tight letter-spacing.
  */
 export function Wordmark({ style }: WordmarkProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const theme = useTheme();
 
   return (
     <Text
       style={[
         styles.wordmark,
-        { color: theme.primary, fontSize: fontSize.title },
+        {
+          color: theme.primary,
+          fontSize: fontSize.title,
+          letterSpacing: isRtl ? 0 : -0.6,
+        },
         style,
       ]}
     >
@@ -32,6 +37,5 @@ const styles = StyleSheet.create({
   wordmark: {
     fontFamily: fontFamily.bold,
     fontWeight: '700',
-    letterSpacing: -0.6,
   },
 });

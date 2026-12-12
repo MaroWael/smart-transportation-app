@@ -10,6 +10,7 @@ import {
   type TextStyle,
 } from 'react-native';
 
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/hooks/use-theme';
 import { fontSize, fontFamily, spacing } from '@/constants/theme';
 
@@ -45,6 +46,8 @@ export function Button({
   textStyle,
   accessibilityLabel,
 }: ButtonProps) {
+  const { i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const theme = useTheme();
   const isPrimary = variant === 'primary';
   const isSecondary = variant === 'secondary';
@@ -103,6 +106,7 @@ export function Button({
             {
               color: getTextColor(),
               fontSize: fontSize.body,
+              letterSpacing: isRtl ? 0 : -0.2,
             },
             textStyle,
           ]}
@@ -125,13 +129,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.sm,
   },
-  spinner: {
-    marginEnd: spacing.sm,
-  },
+  spinner: {},
   text: {
     fontFamily: fontFamily.semiBold,
     fontWeight: '600',
-    letterSpacing: -0.2,
   },
 });

@@ -1,20 +1,28 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { BrandHeader, Button, Card, Screen, TextField, type TextInputRef } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
-import { fontSize, spacing } from '@/constants/theme';
+import { fontFamily, fontSize, spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
+import { setAppLanguage, type SupportedLanguage } from '@/i18n';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+$/;
 
 export default function LoginScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const currentLang: SupportedLanguage = i18n.language === 'ar' ? 'ar' : 'en';
+  const isRtl = currentLang === 'ar';
   const theme = useTheme();
   const { login, error: apiErrorKey, fieldErrors: apiFieldErrors } = useAuth();
+
+  const handleSwitchLang = async (nextLang: SupportedLanguage) => {
+    if (nextLang === currentLang) return;
+    await setAppLanguage(nextLang);
+  };
 
   const passwordRef = useRef<TextInputRef>(null);
 
@@ -73,25 +81,73 @@ export default function LoginScreen() {
 
   return (
     <Screen contentContainerStyle={styles.screenContent}>
-      {/* Top Bar: Brand Header + Transit Emblem (matches Home header layout) */}
+      {/* Top Bar: Brand Header + Language Switcher */}
       <View style={styles.topHeader}>
         <BrandHeader />
         <View
           style={[
-            styles.emblemCircle,
-            { backgroundColor: theme.accentSoft },
+            styles.langPill,
+            { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
           ]}
         >
-          <Ionicons name="subway-outline" size={22} color={theme.primary} />
+          <Pressable
+            onPress={() => handleSwitchLang('en')}
+            style={[
+              styles.langOption,
+              currentLang === 'en' && { backgroundColor: theme.primary },
+            ]}
+          >
+            <Text
+              style={[
+                styles.langOptionText,
+                { color: currentLang === 'en' ? '#FFFFFF' : theme.textSecondary },
+              ]}
+            >
+              EN
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => handleSwitchLang('ar')}
+            style={[
+              styles.langOption,
+              currentLang === 'ar' && { backgroundColor: theme.primary },
+            ]}
+          >
+            <Text
+              style={[
+                styles.langOptionText,
+                { color: currentLang === 'ar' ? '#FFFFFF' : theme.textSecondary },
+              ]}
+            >
+              عربي
+            </Text>
+          </Pressable>
         </View>
       </View>
 
       {/* Hero Greeting */}
       <View style={styles.heroSection}>
-        <Text style={[styles.title, { color: theme.textPrimary }]}>
+        <Text
+          style={[
+            styles.title,
+            {
+              color: theme.textPrimary,
+              letterSpacing: isRtl ? 0 : -0.6,
+              textAlign: isRtl ? 'right' : 'left',
+            },
+          ]}
+        >
           {t('auth.welcomeBack')}
         </Text>
-        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+        <Text
+          style={[
+            styles.subtitle,
+            {
+              color: theme.textSecondary,
+              textAlign: isRtl ? 'right' : 'left',
+            },
+          ]}
+        >
           {t('auth.loginSubtitle')}
         </Text>
       </View>
@@ -148,10 +204,15 @@ export default function LoginScreen() {
               name="alert-circle-outline"
               size={18}
               color={theme.error}
-              style={styles.errorIcon}
             />
             <Text
-              style={[styles.formError, { color: theme.error }]}
+              style={[
+                styles.formError,
+                {
+                  color: theme.error,
+                  textAlign: isRtl ? 'right' : 'left',
+                },
+              ]}
               accessibilityLabel={mainError}
             >
               {mainError}
@@ -199,23 +260,35 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: spacing.xl,
   },
-  emblemCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
+  langPill: {
+    flexDirection: 'row',
+    direction: 'ltr',
+    borderRadius: 999,
+    borderWidth: 1,
+    padding: 3,
+    gap: 2,
+  },
+  langOption: {
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  langOptionText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 12,
+    fontWeight: '700',
   },
   heroSection: {
     marginBottom: spacing.lg,
   },
   title: {
+    fontFamily: fontFamily.bold,
     fontSize: fontSize.display,
     fontWeight: '700',
-    letterSpacing: -0.6,
     marginBottom: spacing.xs,
   },
   subtitle: {
+    fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
     lineHeight: 22,
   },
@@ -229,17 +302,16 @@ const styles = StyleSheet.create({
   formErrorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.md,
   },
-  errorIcon: {
-    marginEnd: spacing.sm,
-  },
   formError: {
     flex: 1,
+    fontFamily: fontFamily.semiBold,
     fontSize: fontSize.caption,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   submitButton: {
     width: '100%',
