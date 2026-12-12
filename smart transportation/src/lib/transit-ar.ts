@@ -34,14 +34,14 @@ const EXACT_AR: Record<string, string> = {
   M2: 'مترو 2',
   M3: 'مترو 3',
 
-  // ---- Traffic Periods ----
-  'Morning Rush': 'ذروة الصباح',
-  'Afternoon Rush': 'ذروة الظهيرة',
-  'Weekend Traffic': 'مرور عطلة نهاية الأسبوع',
-  'Thursday Evening': 'مساء الخميس',
-  'Night Traffic': 'مرور ليلي',
-  'Evening Traffic': 'مرور المساء',
-  'Midday Traffic': 'مرور منتصف اليوم',
+  // ---- Traffic Periods (Egyptian Arabic) ----
+  'Morning Rush': 'زحمة الصبح',
+  'Afternoon Rush': 'زحمة بعد الضهر',
+  'Weekend Traffic': 'مرور الويك إند',
+  'Thursday Evening': 'خروجات الخميس بالليل',
+  'Night Traffic': 'مرور بالليل',
+  'Evening Traffic': 'مرور بالليل بدري',
+  'Midday Traffic': 'مرور نص اليوم',
 
   // ---- Days of Week ----
   Sunday: 'الأحد',
