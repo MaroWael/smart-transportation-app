@@ -37,6 +37,8 @@ async function formatSubscription(sub: any) {
     tripsLimit: sub.tripsLimit,
     tripsUsed: sub.tripsUsed,
     tripsRemaining,
+    isCheckedIn: Boolean(sub.isCheckedIn),
+    lastCheckedInAt: sub.lastCheckedInAt ?? null,
     amountPaid: sub.amountPaid,
     currency: sub.currency,
     startsAt: sub.startsAt,

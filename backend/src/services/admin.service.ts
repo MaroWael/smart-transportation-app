@@ -26,6 +26,9 @@ export async function getAdminStats() {
     totalValidations,
     activeFareRules,
     trafficSegments,
+    activeSubscriptions,
+    subscriptionPlans,
+    subRevenueAgg,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { role: 'PASSENGER' } }),
@@ -45,7 +48,16 @@ export async function getAdminStats() {
     prisma.ticketValidation.count(),
     prisma.fareRule.count({ where: { isActive: true } }),
     prisma.trafficSegment.count(),
+    prisma.userSubscription.count({ where: { status: 'ACTIVE' } }),
+    prisma.subscriptionPlan.count({ where: { isActive: true } }),
+    prisma.userSubscription.aggregate({
+      where: { status: { in: ['ACTIVE', 'EXPIRED'] } },
+      _sum: { amountPaid: true },
+    }),
   ]);
+
+  const combinedRevenue =
+    (revenueAgg._sum.totalAmount ?? 0) + (subRevenueAgg._sum.amountPaid ?? 0);
 
   return {
     users: {
@@ -62,13 +74,17 @@ export async function getAdminStats() {
       bus: busBookings,
     },
     revenue: {
-      totalEgp: Math.round((revenueAgg._sum.totalAmount ?? 0) * 100) / 100,
+      totalEgp: Math.round(combinedRevenue * 100) / 100,
     },
     validations: {
       total: totalValidations,
     },
     activeFareRules,
     trafficSegments,
+    subscriptions: {
+      active: activeSubscriptions,
+      plans: subscriptionPlans,
+    },
   };
 }
 

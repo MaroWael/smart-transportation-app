@@ -293,9 +293,25 @@ export default function SubscriptionsScreen() {
                                 : 'RING ROAD BRT PASS'}
                           </Text>
                         </View>
-                        <View style={styles.activePill}>
-                          <Text style={styles.activePillText}>
-                            {isAr ? 'نشط' : 'ACTIVE'}
+                        <View
+                          style={[
+                            styles.activePill,
+                            sub.isCheckedIn && { backgroundColor: '#FEF3C7' },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.activePillText,
+                              sub.isCheckedIn && { color: '#B45309' },
+                            ]}
+                          >
+                            {sub.isCheckedIn
+                              ? isAr
+                                ? 'داخل المحطة'
+                                : 'CHECKED IN'
+                              : isAr
+                                ? 'نشط'
+                                : 'ACTIVE'}
                           </Text>
                         </View>
                       </View>
@@ -339,9 +355,13 @@ export default function SubscriptionsScreen() {
                       <Text
                         style={[styles.qrCaption, { color: theme.textSecondary }]}
                       >
-                        {isAr
-                          ? 'امسح الكود عند بوابة الدخول (بيخصم رحلة واحدة تلقائياً)'
-                          : 'Scan at station gate (deducts 1 trip automatically)'}
+                        {sub.isCheckedIn
+                          ? isAr
+                            ? 'إنت دلوقتي داخل المحطة — امسح الكود عند الخروج لخصم رحلة واحدة'
+                            : 'Currently checked in — scan at exit gate to deduct 1 trip'
+                          : isAr
+                            ? 'امسح الكود عند الدخول وعند الخروج (الرحلة بتتخصم عند الخروج)'
+                            : 'Scan at entry & exit gates (1 trip is deducted upon Check-Out)'}
                       </Text>
 
                       <View

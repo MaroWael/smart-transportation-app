@@ -630,6 +630,44 @@ export function AdminDashboard() {
               </Card>
             </SpringTile>
           </View>
+
+          {/* Featured Full-Width Subscriptions Management Module */}
+          <SpringTile
+            onPress={() => router.push('/admin?section=subscriptions' as any)}
+            accessibilityLabel={
+              isRtl
+                ? 'إدارة الاشتراكات الشهرية والربع سنوية'
+                : 'Manage Monthly and Quarterly Subscriptions'
+            }
+            style={styles.subModuleWrap}
+          >
+            <View style={styles.subModuleCard}>
+              <View style={styles.subModuleIconWrap}>
+                <Ionicons name="card" size={20} color="#FDE68A" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} style={styles.subModuleTitle}>
+                  {isRtl
+                    ? 'الاشتراكات الشهرية والربع سنوية'
+                    : 'Monthly & Quarterly Subscriptions'}
+                </Text>
+                <Text numberOfLines={1} style={styles.subModuleSub}>
+                  {stats?.subscriptions
+                    ? isRtl
+                      ? `${stats.subscriptions.active} اشتراك نشط · ${stats.subscriptions.plans} خطة رسمية`
+                      : `${stats.subscriptions.active} active passes · ${stats.subscriptions.plans} official plans`
+                    : isRtl
+                      ? 'إدارة أسعار اشتراكات المترو والترددي'
+                      : 'Manage official Metro & BRT pass pricing'}
+                </Text>
+              </View>
+              <Ionicons
+                name={isRtl ? 'chevron-back' : 'chevron-forward'}
+                size={18}
+                color="#FDE68A"
+              />
+            </View>
+          </SpringTile>
         </View>
       </Animated.View>
     </Screen>
@@ -639,6 +677,46 @@ export function AdminDashboard() {
 const styles = StyleSheet.create({
   dashboardScrollContent: {
     paddingBottom: spacing.lg,
+  },
+  subModuleWrap: {
+    width: '100%',
+    marginTop: 2,
+  },
+  subModuleCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#0F172A',
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  subModuleIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(253, 230, 138, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  subModuleTitle: {
+    fontFamily: fontFamily.bold,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    includeFontPadding: false,
+  },
+  subModuleSub: {
+    fontFamily: fontFamily.regular,
+    fontSize: 11.5,
+    color: 'rgba(255, 255, 255, 0.78)',
+    marginTop: 2,
+    includeFontPadding: false,
   },
   topHeader: {
     flexDirection: 'row',

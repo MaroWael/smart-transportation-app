@@ -19,7 +19,9 @@ import { ApiError } from '@/lib/api';
 import {
   BookingRecord,
   fetchMyBookings,
+  fetchMySubscriptions,
   getStatusErrorKey,
+  UserSubscriptionItem,
 } from '@/lib/transport-api';
 import { localizeTransitText } from '@/lib/transit-ar';
 
@@ -34,6 +36,7 @@ export default function MyTicketsScreen() {
 
   const [activeTab, setActiveTab] = useState<TicketTab>('ACTIVE');
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
+  const [activeSubs, setActiveSubs] = useState<UserSubscriptionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,8 +44,12 @@ export default function MyTicketsScreen() {
   const loadBookings = useCallback(async () => {
     if (!token) return;
     try {
-      const data = await fetchMyBookings(token);
+      const [data, subs] = await Promise.all([
+        fetchMyBookings(token),
+        fetchMySubscriptions(token).catch(() => [] as UserSubscriptionItem[]),
+      ]);
       setBookings(data);
+      setActiveSubs(subs.filter((s) => s.status === 'ACTIVE'));
       setError(null);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -119,36 +126,105 @@ export default function MyTicketsScreen() {
         subtitle={t('tickets.subtitle')}
       />
 
-      {/* Egyptian Monthly & Quarterly Subscriptions Banner */}
-      <Card
-        onPress={() => router.push('/subscriptions' as any)}
-        style={[
-          styles.subBannerCard,
-          { backgroundColor: theme.accentSoft, borderColor: theme.border },
-        ]}
-        contentStyle={styles.subBannerContent}
-      >
-        <View
-          style={[styles.subBannerIcon, { backgroundColor: theme.primary }]}
+      {/* Active Subscription Passes (Selectable directly for Gate QR Scanning!) */}
+      {activeSubs.length > 0 ? (
+        <View style={styles.activeSubSection}>
+          {activeSubs.map((sub) => {
+            const isMetro = sub.plan.transportType === 'METRO';
+            const cardBg = isMetro ? '#0F172A' : '#3B0764';
+            return (
+              <Card
+                key={sub.id}
+                onPress={() => router.push('/subscriptions' as any)}
+                style={[styles.activeSubCard, { backgroundColor: cardBg }]}
+                contentStyle={styles.activeSubContent}
+              >
+                <View style={styles.activeSubTop}>
+                  <View style={styles.activeSubPill}>
+                    <Ionicons
+                      name={isMetro ? 'subway' : 'bus'}
+                      size={13}
+                      color="#FDE68A"
+                    />
+                    <Text style={styles.activeSubPillText}>
+                      {isAr ? 'اشتراك رقمي نشط' : 'ACTIVE SUBSCRIPTION PASS'}
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.activeSubState,
+                      {
+                        backgroundColor: sub.isCheckedIn
+                          ? '#FEF3C7'
+                          : '#DCFCE7',
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.activeSubStateText,
+                        { color: sub.isCheckedIn ? '#B45309' : '#15803D' },
+                      ]}
+                    >
+                      {sub.isCheckedIn
+                        ? isAr
+                          ? 'داخل المحطة'
+                          : 'Checked In'
+                        : isAr
+                          ? `${sub.tripsRemaining}/${sub.tripsLimit} رحلة`
+                          : `${sub.tripsRemaining}/${sub.tripsLimit} trips`}
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={styles.activeSubTitle} numberOfLines={1}>
+                  {isAr ? sub.plan.nameAr : sub.plan.nameEn}
+                </Text>
+
+                <View style={styles.activeSubFooter}>
+                  <Text style={styles.activeSubCode}>{sub.passCode}</Text>
+                  <View style={styles.activeSubQrBtn}>
+                    <Ionicons name="qr-code" size={14} color="#0F172A" />
+                    <Text style={styles.activeSubQrText}>
+                      {isAr ? 'اعرض QR للمسح' : 'Scan Pass QR'}
+                    </Text>
+                  </View>
+                </View>
+              </Card>
+            );
+          })}
+        </View>
+      ) : (
+        <Card
+          onPress={() => router.push('/subscriptions' as any)}
+          style={[
+            styles.subBannerCard,
+            { backgroundColor: theme.accentSoft, borderColor: theme.border },
+          ]}
+          contentStyle={styles.subBannerContent}
         >
-          <Ionicons name="card-outline" size={18} color="#FFFFFF" />
-        </View>
-        <View style={styles.subBannerTextCol}>
-          <Text style={[styles.subBannerTitle, { color: theme.textPrimary }]}>
-            {isAr ? 'الاشتراكات الشهرية والربع سنوية' : 'Monthly & Quarterly Passes'}
-          </Text>
-          <Text style={[styles.subBannerSub, { color: theme.textSecondary }]}>
-            {isAr
-              ? 'اشتراكات المترو والترددي (جمهور · طلبة · كبار السن +60)'
-              : 'Official Metro & BRT passes (Public · Students · Seniors 60+)'}
-          </Text>
-        </View>
-        <Ionicons
-          name={isAr ? 'chevron-back' : 'chevron-forward'}
-          size={18}
-          color={theme.primary}
-        />
-      </Card>
+          <View
+            style={[styles.subBannerIcon, { backgroundColor: theme.primary }]}
+          >
+            <Ionicons name="card-outline" size={18} color="#FFFFFF" />
+          </View>
+          <View style={styles.subBannerTextCol}>
+            <Text style={[styles.subBannerTitle, { color: theme.textPrimary }]}>
+              {isAr ? 'الاشتراكات الشهرية والربع سنوية' : 'Monthly & Quarterly Passes'}
+            </Text>
+            <Text style={[styles.subBannerSub, { color: theme.textSecondary }]}>
+              {isAr
+                ? 'اشتراكات المترو والترددي (جمهور · طلبة · كبار السن +60)'
+                : 'Official Metro & BRT passes (Public · Students · Seniors 60+)'}
+            </Text>
+          </View>
+          <Ionicons
+            name={isAr ? 'chevron-back' : 'chevron-forward'}
+            size={18}
+            color={theme.primary}
+          />
+        </Card>
+      )}
 
       {/* Segmented Tabs: Active | History */}
       <View
@@ -335,6 +411,81 @@ const styles = StyleSheet.create({
   subBannerCard: {
     marginBottom: spacing.md,
     borderWidth: 1,
+  },
+  activeSubSection: {
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  activeSubCard: {
+    borderWidth: 0,
+    borderRadius: 18,
+  },
+  activeSubContent: {
+    padding: spacing.md,
+    gap: 8,
+  },
+  activeSubTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  activeSubPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 999,
+  },
+  activeSubPillText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#FDE68A',
+  },
+  activeSubState: {
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 999,
+  },
+  activeSubStateText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  activeSubTitle: {
+    fontFamily: fontFamily.bold,
+    fontSize: 15.5,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  activeSubFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+  },
+  activeSubCode: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.78)',
+  },
+  activeSubQrBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  activeSubQrText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#0F172A',
   },
   subBannerContent: {
     flexDirection: 'row',

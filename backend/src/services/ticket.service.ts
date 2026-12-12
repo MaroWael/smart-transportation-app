@@ -210,29 +210,74 @@ export async function validateTicket(
       };
     }
 
-    if (sub.tripsUsed >= sub.tripsLimit) {
+    // 2-Scan Gate Cycle for Subscriptions:
+    // Scan 1 (Entry) -> CHECK_IN (marks isCheckedIn = true, does not deduct yet)
+    // Scan 2 (Exit)  -> CHECK_OUT (marks isCheckedIn = false, deducts 1 trip)
+    if (!sub.isCheckedIn) {
+      if (sub.tripsUsed >= sub.tripsLimit) {
+        const validation = await prisma.ticketValidation.create({
+          data: {
+            ticketId: null,
+            employeeId,
+            scannedCode,
+            result: ValidationResult.ALREADY_USED,
+            stationName,
+            notes: 'Subscription trip quota exhausted',
+          },
+        });
+        return {
+          valid: false,
+          result: ValidationResult.ALREADY_USED,
+          message: 'All trips on this subscription pass have been used.',
+          ticket: subTicketSummary,
+          validation,
+        };
+      }
+
+      const checkedInSub = await prisma.userSubscription.update({
+        where: { id: sub.id },
+        data: { isCheckedIn: true, lastCheckedInAt: now },
+      });
+      const remaining = Math.max(
+        0,
+        checkedInSub.tripsLimit - checkedInSub.tripsUsed
+      );
+
       const validation = await prisma.ticketValidation.create({
         data: {
           ticketId: null,
           employeeId,
           scannedCode,
-          result: ValidationResult.ALREADY_USED,
+          result: ValidationResult.CHECK_IN,
           stationName,
-          notes: 'Subscription trip quota exhausted',
+          notes: `Subscription Check-In ${sub.passCode} · ${remaining}/${checkedInSub.tripsLimit} trips left`,
         },
       });
+
       return {
-        valid: false,
-        result: ValidationResult.ALREADY_USED,
-        message: 'All trips on this subscription pass have been used.',
-        ticket: subTicketSummary,
+        valid: true,
+        result: ValidationResult.CHECK_IN,
+        message: `Subscription Check-In granted! Scan again at exit to complete trip (${remaining} of ${checkedInSub.tripsLimit} remaining).`,
+        ticket: {
+          ...subTicketSummary,
+          status: 'CHECKED_IN',
+          checkedInAt: now,
+          booking: {
+            ...subTicketSummary.booking,
+            stopCount: remaining,
+          },
+        },
         validation,
       };
     }
 
+    // 2nd scan -> CHECK_OUT & deduct 1 trip
     const updatedSub = await prisma.userSubscription.update({
       where: { id: sub.id },
-      data: { tripsUsed: { increment: 1 } },
+      data: {
+        isCheckedIn: false,
+        tripsUsed: { increment: 1 },
+      },
     });
     const remaining = Math.max(0, updatedSub.tripsLimit - updatedSub.tripsUsed);
 
@@ -241,18 +286,20 @@ export async function validateTicket(
         ticketId: null,
         employeeId,
         scannedCode,
-        result: ValidationResult.VALID,
+        result: ValidationResult.CHECK_OUT,
         stationName,
-        notes: `Subscription ${sub.passCode} · ${remaining}/${updatedSub.tripsLimit} trips left`,
+        notes: `Subscription Check-Out ${sub.passCode} · 1 trip deducted (${remaining}/${updatedSub.tripsLimit} left)`,
       },
     });
 
     return {
       valid: true,
-      result: ValidationResult.VALID,
-      message: `Subscription valid! ${remaining} of ${updatedSub.tripsLimit} trips remaining.`,
+      result: ValidationResult.CHECK_OUT,
+      message: `Subscription Check-Out complete! 1 trip deducted (${remaining} of ${updatedSub.tripsLimit} trips remaining).`,
       ticket: {
         ...subTicketSummary,
+        checkedInAt: sub.lastCheckedInAt ?? null,
+        usedAt: now,
         booking: {
           ...subTicketSummary.booking,
           stopCount: remaining,

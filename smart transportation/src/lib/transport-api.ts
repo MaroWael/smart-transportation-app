@@ -992,6 +992,10 @@ export interface AdminStats {
   };
   activeFareRules: number;
   trafficSegments: number;
+  subscriptions?: {
+    active: number;
+    plans: number;
+  };
 }
 
 export interface AdminBookingItem {
@@ -1242,6 +1246,8 @@ export type UserSubscriptionItem = {
   tripsLimit: number;
   tripsUsed: number;
   tripsRemaining: number;
+  isCheckedIn: boolean;
+  lastCheckedInAt: string | null;
   amountPaid: number;
   currency: string;
   startsAt: string;

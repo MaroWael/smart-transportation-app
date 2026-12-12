@@ -73,6 +73,11 @@ describe('Admin Control Panel API (/api/admin)', () => {
     vi.spyOn(prisma.ticketValidation, 'count').mockResolvedValue(18);
     vi.spyOn(prisma.fareRule, 'count').mockResolvedValue(7);
     vi.spyOn(prisma.trafficSegment, 'count').mockResolvedValue(6);
+    vi.spyOn(prisma.userSubscription, 'count').mockResolvedValue(3);
+    vi.spyOn(prisma.subscriptionPlan, 'count').mockResolvedValue(17);
+    vi.spyOn(prisma.userSubscription, 'aggregate').mockResolvedValue({
+      _sum: { amountPaid: 0 },
+    } as any);
 
     const res = await supertest(app)
       .get('/api/admin/stats')

@@ -359,6 +359,8 @@ model UserSubscription {
   status                SubscriptionStatus @default(PENDING)
   tripsLimit            Int
   tripsUsed             Int                @default(0)
+  isCheckedIn           Boolean            @default(false)
+  lastCheckedInAt       DateTime?
   amountPaid            Float
   currency              String             @default("EGP")
   stripePaymentIntentId String?            @unique

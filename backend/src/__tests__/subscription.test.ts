@@ -249,32 +249,69 @@ describe('Egyptian Metro & BRT Subscriptions (/api/subscriptions)', () => {
     expect(mismatchRes.body.data.valid).toBe(false);
     expect(mismatchRes.body.data.result).toBe('WRONG_TRANSPORT_MODE');
 
-    // 2. Metro Staff scanning a Metro subscription -> VALID & decrements trips
+    // 2. Metro Staff Scan 1 (Entry) -> CHECK_IN (does not deduct trip yet)
     vi.spyOn(prisma.user, 'findUnique').mockResolvedValue(metroStaffUser);
-    vi.spyOn(prisma.userSubscription, 'findUnique').mockResolvedValue(activeSub);
+    vi.spyOn(prisma.userSubscription, 'findUnique').mockResolvedValue({
+      ...activeSub,
+      isCheckedIn: false,
+    });
     vi.spyOn(prisma.userSubscription, 'update').mockResolvedValue({
       ...activeSub,
-      tripsUsed: 6,
+      isCheckedIn: true,
+      lastCheckedInAt: now,
     });
     vi.spyOn(prisma.ticketValidation, 'create').mockResolvedValue({
       id: 'val-2',
       ticketId: null,
       employeeId: metroStaffUser.id,
       scannedCode: qrPayload,
-      result: ValidationResult.VALID,
+      result: ValidationResult.CHECK_IN,
       stationName: null,
-      notes: 'valid',
+      notes: 'check-in',
       validatedAt: now,
     });
 
-    const okRes = await request(app)
+    const checkInRes = await request(app)
       .post('/api/tickets/validate')
       .set('Authorization', `Bearer ${metroStaffToken}`)
       .send({ qrPayload });
 
-    expect(okRes.status).toBe(200);
-    expect(okRes.body.data.valid).toBe(true);
-    expect(okRes.body.data.result).toBe('VALID');
-    expect(okRes.body.data.message).toContain('54 of 60');
+    expect(checkInRes.status).toBe(200);
+    expect(checkInRes.body.data.valid).toBe(true);
+    expect(checkInRes.body.data.result).toBe('CHECK_IN');
+    expect(checkInRes.body.data.message).toContain('55 of 60');
+
+    // 3. Metro Staff Scan 2 (Exit) -> CHECK_OUT & deducts 1 trip
+    vi.spyOn(prisma.user, 'findUnique').mockResolvedValue(metroStaffUser);
+    vi.spyOn(prisma.userSubscription, 'findUnique').mockResolvedValue({
+      ...activeSub,
+      isCheckedIn: true,
+      lastCheckedInAt: now,
+    });
+    vi.spyOn(prisma.userSubscription, 'update').mockResolvedValue({
+      ...activeSub,
+      isCheckedIn: false,
+      tripsUsed: 6,
+    });
+    vi.spyOn(prisma.ticketValidation, 'create').mockResolvedValue({
+      id: 'val-3',
+      ticketId: null,
+      employeeId: metroStaffUser.id,
+      scannedCode: qrPayload,
+      result: ValidationResult.CHECK_OUT,
+      stationName: null,
+      notes: 'check-out',
+      validatedAt: now,
+    });
+
+    const checkOutRes = await request(app)
+      .post('/api/tickets/validate')
+      .set('Authorization', `Bearer ${metroStaffToken}`)
+      .send({ qrPayload });
+
+    expect(checkOutRes.status).toBe(200);
+    expect(checkOutRes.body.data.valid).toBe(true);
+    expect(checkOutRes.body.data.result).toBe('CHECK_OUT');
+    expect(checkOutRes.body.data.message).toContain('54 of 60');
   });
 });

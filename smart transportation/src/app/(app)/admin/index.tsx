@@ -46,7 +46,13 @@ import {
   updateTransitRuleApi,
 } from '@/lib/transport-api';
 
-type AdminSection = 'fares' | 'traffic' | 'users' | 'audit' | 'rules';
+type AdminSection =
+  | 'fares'
+  | 'traffic'
+  | 'users'
+  | 'audit'
+  | 'rules'
+  | 'subscriptions';
 type AuditSubTab = 'bookings' | 'scans';
 type TrafficFilter = 'ALL' | 'METRO' | 'BUS';
 
@@ -70,6 +76,10 @@ const SECTION_META: Record<AdminSection, { title: string; subtitle: string }> = 
   rules: {
     title: 'Rules & Fines',
     subtitle: 'Edit official Egyptian Metro & BRT policies',
+  },
+  subscriptions: {
+    title: 'Subscription Plans',
+    subtitle: 'Manage official Metro & BRT monthly & quarterly passes',
   },
 };
 
@@ -144,7 +154,8 @@ function parseSection(raw?: string | string[]): AdminSection {
     val === 'users' ||
     val === 'fares' ||
     val === 'audit' ||
-    val === 'rules'
+    val === 'rules' ||
+    val === 'subscriptions'
   ) {
     return val;
   }
@@ -178,6 +189,10 @@ export default function AdminWorkspaceScreen() {
         rules: {
           title: 'القواعد والغرامات',
           subtitle: 'تعديل لوائح المترو والأتوبيس الترددي الرسمية',
+        },
+        subscriptions: {
+          title: 'خطط الاشتراكات',
+          subtitle: 'تعديل أسعار اشتراكات المترو والأتوبيس الترددي الرسمية',
         },
       }
     : SECTION_META;
@@ -883,8 +898,12 @@ export default function AdminWorkspaceScreen() {
               })}
             </View>
           ))}
+        </View>
+      ) : null}
 
-          {/* Subscription Plans Live Price Editor */}
+      {/* SUBSCRIPTION PLANS EDITOR */}
+      {!loading && activeTab === 'subscriptions' ? (
+        <View style={styles.tabBody}>
           {subPlans.length > 0 ? (
             <View style={styles.groupBlock}>
               <View style={styles.groupHeaderRow}>

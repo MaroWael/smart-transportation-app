@@ -24,8 +24,10 @@ import { ApiError } from '@/lib/api';
 import {
   BookingRecord,
   fetchMyBookings,
+  fetchMySubscriptions,
   fetchTicketValidations,
   TicketValidationLogItem,
+  UserSubscriptionItem,
 } from '@/lib/transport-api';
 import { localizeTransitText } from '@/lib/transit-ar';
 
@@ -96,6 +98,7 @@ export default function HomeScreen() {
     user?.role === 'STATION_EMPLOYEE' || isMetroStaff || isBrtStaff;
 
   const [recentBookings, setRecentBookings] = useState<BookingRecord[]>([]);
+  const [activeSub, setActiveSub] = useState<UserSubscriptionItem | null>(null);
   const [recentScans, setRecentScans] = useState<TicketValidationLogItem[]>([]);
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -257,6 +260,7 @@ export default function HomeScreen() {
   useEffect(() => {
     if (user?.id && loadedUserId && loadedUserId !== user.id) {
       setRecentBookings([]);
+      setActiveSub(null);
       setRecentScans([]);
       fadeAnim.setValue(0);
     }
@@ -270,8 +274,12 @@ export default function HomeScreen() {
         const scans = await fetchTicketValidations(token);
         setRecentScans(scans);
       } else {
-        const data = await fetchMyBookings(token);
+        const [data, subs] = await Promise.all([
+          fetchMyBookings(token),
+          fetchMySubscriptions(token).catch(() => [] as UserSubscriptionItem[]),
+        ]);
         setRecentBookings(data.slice(0, 4));
+        setActiveSub(subs.find((s) => s.status === 'ACTIVE') ?? null);
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -721,7 +729,18 @@ export default function HomeScreen() {
 
   return (
     <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
-    <Screen scrollable={false}>
+    <Screen
+      scrollable
+      contentContainerStyle={styles.homeScrollContent}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={theme.primary}
+          colors={[theme.primary]}
+        />
+      }
+    >
       {/* Top Bar: User Greeting + Avatar */}
       <Animated.View style={[styles.topHeader, sectionAnimStyle(enterHeader)]}>
         <View style={styles.greetingContainer}>
@@ -952,6 +971,115 @@ export default function HomeScreen() {
         </View>
       </Animated.View>
 
+      {/* Featured Monthly & Quarterly Subscription Pass Card (distinctive dark-gold wallet look) */}
+      <Animated.View style={[styles.section, sectionAnimStyle(enterGrid)]}>
+        <SpringPressable
+          onPress={() => router.push('/subscriptions' as any)}
+          accessibilityLabel={
+            isRtl ? 'الاشتراكات الشهرية والربع سنوية' : 'Monthly & Quarterly Passes'
+          }
+        >
+          {activeSub ? (
+            <View
+              style={[
+                styles.subFeaturedCard,
+                {
+                  backgroundColor:
+                    activeSub.plan.transportType === 'METRO'
+                      ? '#0F172A'
+                      : '#3B0764',
+                },
+              ]}
+            >
+              <View style={styles.subFeaturedTopRow}>
+                <View style={styles.subGoldBadge}>
+                  <Ionicons
+                    name={
+                      activeSub.plan.transportType === 'METRO' ? 'subway' : 'bus'
+                    }
+                    size={12}
+                    color="#FDE68A"
+                  />
+                  <Text style={styles.subGoldBadgeText}>
+                    {isRtl ? 'اشتراكك النشط' : 'ACTIVE PASS'}
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    styles.subQuotaPill,
+                    activeSub.isCheckedIn && { backgroundColor: '#FEF3C7' },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.subQuotaPillText,
+                      activeSub.isCheckedIn && { color: '#B45309' },
+                    ]}
+                  >
+                    {activeSub.isCheckedIn
+                      ? isRtl
+                        ? 'داخل المحطة'
+                        : 'Checked In'
+                      : isRtl
+                        ? `${activeSub.tripsRemaining}/${activeSub.tripsLimit} رحلة`
+                        : `${activeSub.tripsRemaining}/${activeSub.tripsLimit} trips`}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.subFeaturedMainRow}>
+                <View style={{ flex: 1 }}>
+                  <Text numberOfLines={1} style={styles.subFeaturedTitle}>
+                    {isRtl ? activeSub.plan.nameAr : activeSub.plan.nameEn}
+                  </Text>
+                  <Text numberOfLines={1} style={styles.subFeaturedSub}>
+                    {activeSub.passCode} ·{' '}
+                    {isRtl
+                      ? 'اضغط لعرض كود الـ QR للدخول والخروج'
+                      : 'Tap to show QR pass for Check-In / Out'}
+                  </Text>
+                </View>
+                <View style={styles.subQrChip}>
+                  <Ionicons name="qr-code" size={16} color="#0F172A" />
+                  <Text style={styles.subQrChipText}>QR</Text>
+                </View>
+              </View>
+            </View>
+          ) : (
+            <View
+              style={[
+                styles.subFeaturedCard,
+                { backgroundColor: '#0F172A' },
+              ]}
+            >
+              <View style={styles.subFeaturedTopRow}>
+                <View style={styles.subGoldBadge}>
+                  <Ionicons name="sparkles" size={12} color="#FDE68A" />
+                  <Text style={styles.subGoldBadgeText}>
+                    {isRtl ? 'وفّر حتى 60%' : 'SAVE UP TO 60%'}
+                  </Text>
+                </View>
+                <Ionicons
+                  name={isRtl ? 'arrow-back-circle' : 'arrow-forward-circle'}
+                  size={22}
+                  color="#FDE68A"
+                />
+              </View>
+              <Text numberOfLines={1} style={styles.subFeaturedTitle}>
+                {isRtl
+                  ? 'الاشتراكات الشهرية والربع سنوية'
+                  : 'Monthly & Quarterly Passes'}
+              </Text>
+              <Text numberOfLines={1} style={styles.subFeaturedSub}>
+                {isRtl
+                  ? 'مترو القاهرة والترددي · جمهور · طلبة · كبار السن +60'
+                  : 'Official Metro & BRT · Public · Students · Seniors 60+'}
+              </Text>
+            </View>
+          )}
+        </SpringPressable>
+      </Animated.View>
+
       {/* Live Recent Journeys & Active Tickets */}
       <Animated.View style={[styles.section, sectionAnimStyle(enterRecent)]}>
         <View style={styles.sectionHeaderRow}>
@@ -1082,7 +1210,89 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   homeScrollContent: {
-    paddingBottom: spacing.lg,
+    paddingBottom: spacing.md,
+  },
+  subFeaturedCard: {
+    borderRadius: 18,
+    paddingVertical: 13,
+    paddingHorizontal: 15,
+    gap: 6,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  subFeaturedTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  subGoldBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(253, 230, 138, 0.16)',
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 999,
+  },
+  subGoldBadgeText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#FDE68A',
+    includeFontPadding: false,
+  },
+  subQuotaPill: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  subQuotaPillText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#15803D',
+    includeFontPadding: false,
+  },
+  subFeaturedMainRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  subFeaturedTitle: {
+    fontFamily: fontFamily.bold,
+    fontSize: 15.5,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    includeFontPadding: false,
+  },
+  subFeaturedSub: {
+    fontFamily: fontFamily.regular,
+    fontSize: 11.5,
+    color: 'rgba(255, 255, 255, 0.78)',
+    marginTop: 1,
+    includeFontPadding: false,
+  },
+  subQrChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 12,
+  },
+  subQrChipText: {
+    fontFamily: fontFamily.bold,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#0F172A',
+    includeFontPadding: false,
   },
   topHeader: {
     flexDirection: 'row',
