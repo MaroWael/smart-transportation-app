@@ -43,6 +43,7 @@ import {
   TestPaymentOutcome,
   TransportType,
 } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 type PickerKind =
   | 'metro-origin'
@@ -53,7 +54,10 @@ type PickerKind =
   | null;
 
 export default function JourneyPlannerScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
+  const dirStyle = { direction: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
+  const alignStyle = { textAlign: (isRtl ? 'right' : 'left') as 'right' | 'left' };
   const theme = useTheme();
   const { token, logout } = useAuth();
   const router = useRouter();
@@ -135,9 +139,9 @@ export default function JourneyPlannerScreen() {
 
   useEffect(() => {
     if (cancelled === '1') {
-      setInfoNotice('Payment cancelled');
+      setInfoNotice(isRtl ? 'تم إلغاء الدفع' : 'Payment cancelled');
     }
-  }, [cancelled]);
+  }, [cancelled, isRtl]);
 
   const abandonPendingBooking = () => {
     setSheetDismissedPending(false);
@@ -320,7 +324,7 @@ export default function JourneyPlannerScreen() {
     setResult(null);
     setShowStops(false);
     setErrorMessage(null);
-    setInfoNotice('Payment cancelled');
+    setInfoNotice(isRtl ? 'تم إلغاء الدفع' : 'Payment cancelled');
   };
 
   const handlePayNow = async (
@@ -328,7 +332,12 @@ export default function JourneyPlannerScreen() {
     paymentMethodToken: StripeTestCardToken
   ): Promise<{ ok: boolean; error?: string }> => {
     if (!token || !result) {
-      return { ok: false, error: 'Booking session expired. Please try again.' };
+      return {
+        ok: false,
+        error: isRtl
+          ? 'جلسة الحجز انتهت، جرّب تاني.'
+          : 'Booking session expired. Please try again.',
+      };
     }
     setPaying(true);
     setSheetError(null);
@@ -358,7 +367,9 @@ export default function JourneyPlannerScreen() {
         ok: false,
         error:
           confirmed.failureReason ||
-          'Your card was declined by Stripe. Please try another card.',
+          (isRtl
+            ? 'الكارت اترفض من Stripe. جرّب كارت تاني.'
+            : 'Your card was declined by Stripe. Please try another card.'),
       };
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -383,19 +394,30 @@ export default function JourneyPlannerScreen() {
   const pickerItems = useMemo(() => {
     const q = pickerSearch.trim().toLowerCase();
     if (pickerKind === 'metro-origin' || pickerKind === 'metro-dest') {
-      return stations.filter((s) => !q || s.nameEn.toLowerCase().includes(q));
+      return stations.filter(
+        (s) =>
+          !q ||
+          s.nameEn.toLowerCase().includes(q) ||
+          localizeTransitText(s.nameEn, true).toLowerCase().includes(q)
+      );
     }
     if (pickerKind === 'bus-route') {
       return busRoutes.filter(
         (r) =>
           !q ||
           r.nameEn.toLowerCase().includes(q) ||
-          r.code.toLowerCase().includes(q)
+          r.code.toLowerCase().includes(q) ||
+          localizeTransitText(r.nameEn, true).toLowerCase().includes(q)
       );
     }
     if (pickerKind === 'bus-origin' || pickerKind === 'bus-dest') {
       const stops = busRouteDetail?.stops ?? [];
-      return stops.filter((s) => !q || s.nameEn.toLowerCase().includes(q));
+      return stops.filter(
+        (s) =>
+          !q ||
+          s.nameEn.toLowerCase().includes(q) ||
+          localizeTransitText(s.nameEn, true).toLowerCase().includes(q)
+      );
     }
     return [];
   }, [pickerKind, pickerSearch, stations, busRoutes, busRouteDetail]);
@@ -426,7 +448,7 @@ export default function JourneyPlannerScreen() {
   }, [pickerKind, t]);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, dirStyle]}>
     <Screen scrollable contentContainerStyle={styles.container}>
       <ScreenHeader
         title={t('journey.title')}
@@ -492,13 +514,14 @@ export default function JourneyPlannerScreen() {
           >
             <Ionicons name="bus-outline" size={18} color={theme.primary} />
             <View style={styles.fieldTextCol}>
-              <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
+              <Text style={[styles.fieldLabel, alignStyle, { color: theme.textSecondary }]}>
                 {t('journey.selectBusRoute')}
               </Text>
               <Text
                 numberOfLines={1}
                 style={[
                   styles.fieldValue,
+                  alignStyle,
                   {
                     color: selectedBusRoute
                       ? theme.textPrimary
@@ -507,7 +530,7 @@ export default function JourneyPlannerScreen() {
                 ]}
               >
                 {selectedBusRoute
-                  ? `${selectedBusRoute.code} — ${selectedBusRoute.nameEn}`
+                  ? `${selectedBusRoute.code} — ${localizeTransitText(selectedBusRoute.nameEn, isRtl)}`
                   : t('journey.selectPlaceholder')}
               </Text>
             </View>
@@ -540,7 +563,7 @@ export default function JourneyPlannerScreen() {
               <Ionicons name="radio-button-on" size={16} color={theme.primary} />
               <View style={styles.fieldTextCol}>
                 <Text
-                  style={[styles.fieldLabel, { color: theme.textSecondary }]}
+                  style={[styles.fieldLabel, alignStyle, { color: theme.textSecondary }]}
                 >
                   {mode === 'METRO'
                     ? t('journey.originStation')
@@ -550,6 +573,7 @@ export default function JourneyPlannerScreen() {
                   numberOfLines={1}
                   style={[
                     styles.fieldValue,
+                    alignStyle,
                     {
                       color: (mode === 'METRO' ? originStation : originStop)
                         ? theme.textPrimary
@@ -558,8 +582,12 @@ export default function JourneyPlannerScreen() {
                   ]}
                 >
                   {mode === 'METRO'
-                    ? (originStation?.nameEn ?? t('journey.selectPlaceholder'))
-                    : (originStop?.nameEn ?? t('journey.selectPlaceholder'))}
+                    ? originStation
+                      ? localizeTransitText(originStation.nameEn, isRtl)
+                      : t('journey.selectPlaceholder')
+                    : originStop
+                      ? localizeTransitText(originStop.nameEn, isRtl)
+                      : t('journey.selectPlaceholder')}
                 </Text>
               </View>
             </Pressable>
@@ -583,7 +611,7 @@ export default function JourneyPlannerScreen() {
               <Ionicons name="location" size={16} color={theme.error} />
               <View style={styles.fieldTextCol}>
                 <Text
-                  style={[styles.fieldLabel, { color: theme.textSecondary }]}
+                  style={[styles.fieldLabel, alignStyle, { color: theme.textSecondary }]}
                 >
                   {mode === 'METRO'
                     ? t('journey.destinationStation')
@@ -593,6 +621,7 @@ export default function JourneyPlannerScreen() {
                   numberOfLines={1}
                   style={[
                     styles.fieldValue,
+                    alignStyle,
                     {
                       color: (mode === 'METRO' ? destStation : destStop)
                         ? theme.textPrimary
@@ -601,8 +630,12 @@ export default function JourneyPlannerScreen() {
                   ]}
                 >
                   {mode === 'METRO'
-                    ? (destStation?.nameEn ?? t('journey.selectPlaceholder'))
-                    : (destStop?.nameEn ?? t('journey.selectPlaceholder'))}
+                    ? destStation
+                      ? localizeTransitText(destStation.nameEn, isRtl)
+                      : t('journey.selectPlaceholder')
+                    : destStop
+                      ? localizeTransitText(destStop.nameEn, isRtl)
+                      : t('journey.selectPlaceholder')}
                 </Text>
               </View>
             </Pressable>
@@ -654,12 +687,12 @@ export default function JourneyPlannerScreen() {
             <View style={styles.fareHeaderRow}>
               <View>
                 <Text
-                  style={[styles.fareCaption, { color: theme.textSecondary }]}
+                  style={[styles.fareCaption, alignStyle, { color: theme.textSecondary }]}
                 >
                   {t('journey.estimatedFare')}
                 </Text>
-                <Text style={[styles.farePrice, { color: theme.primary }]}>
-                  {result.fare.amount} {result.fare.currency}
+                <Text style={[styles.farePrice, alignStyle, { color: theme.primary }]}>
+                  {result.fare.amount} {isRtl ? 'ج.م' : result.fare.currency}
                 </Text>
               </View>
               <Badge
@@ -721,9 +754,11 @@ export default function JourneyPlannerScreen() {
                   <Ionicons name="checkmark" size={14} color="#16A34A" />
                 </View>
                 <View style={styles.directTextCol}>
-                  <Text style={styles.directTitle}>Direct Route</Text>
-                  <Text style={styles.directSub}>
-                    No line changes required
+                  <Text style={[styles.directTitle, alignStyle]}>
+                    {isRtl ? 'طريق مباشر' : 'Direct Route'}
+                  </Text>
+                  <Text style={[styles.directSub, alignStyle]}>
+                    {isRtl ? 'مفيش تبديل خطوط' : 'No line changes required'}
                   </Text>
                 </View>
                 {result.path[0]?.line ? (
@@ -734,7 +769,9 @@ export default function JourneyPlannerScreen() {
                     ]}
                   >
                     <Text style={styles.lineBadgePillText}>
-                      Line {result.path[0].line.number}
+                      {isRtl
+                        ? `الخط ${result.path[0].line.number}`
+                        : `Line ${result.path[0].line.number}`}
                     </Text>
                   </View>
                 ) : null}
@@ -748,13 +785,17 @@ export default function JourneyPlannerScreen() {
                       { color: theme.textSecondary, marginBottom: 0 },
                     ]}
                   >
-                    INTERCHANGE
+                    {isRtl ? 'تبديل الخطوط' : 'INTERCHANGE'}
                   </Text>
                   <View style={styles.transferCountPill}>
                     <Text style={styles.transferCountText}>
-                      {result.transfers.length === 1
-                        ? '1 transfer'
-                        : `${result.transfers.length} transfers`}
+                      {isRtl
+                        ? result.transfers.length === 1
+                          ? 'تبديل واحد'
+                          : `${result.transfers.length} تبديلات`
+                        : result.transfers.length === 1
+                          ? '1 transfer'
+                          : `${result.transfers.length} transfers`}
                     </Text>
                   </View>
                 </View>
@@ -791,12 +832,16 @@ export default function JourneyPlannerScreen() {
                     <View style={styles.transferBody}>
                       <Text
                         numberOfLines={1}
-                        style={styles.transferStationTitle}
+                        style={[styles.transferStationTitle, alignStyle]}
                       >
-                        Change at {tr.stationName}
+                        {isRtl
+                          ? `بدّل في ${localizeTransitText(tr.stationName, true)}`
+                          : `Change at ${tr.stationName}`}
                       </Text>
-                      <Text style={styles.transferSubText}>
-                        Line {tr.fromLine.number} to Line {tr.toLine.number}
+                      <Text style={[styles.transferSubText, alignStyle]}>
+                        {isRtl
+                          ? `من الخط ${tr.fromLine.number} للخط ${tr.toLine.number}`
+                          : `Line ${tr.fromLine.number} to Line ${tr.toLine.number}`}
                       </Text>
                     </View>
 
@@ -809,11 +854,11 @@ export default function JourneyPlannerScreen() {
                         ]}
                       >
                         <Text style={styles.lineBadgePillText}>
-                          L{tr.fromLine.number}
+                          {isRtl ? `خ${tr.fromLine.number}` : `L${tr.fromLine.number}`}
                         </Text>
                       </View>
                       <Ionicons
-                        name="chevron-forward"
+                        name={isRtl ? 'chevron-back' : 'chevron-forward'}
                         size={14}
                         color="#94A3B8"
                       />
@@ -824,7 +869,7 @@ export default function JourneyPlannerScreen() {
                         ]}
                       >
                         <Text style={styles.lineBadgePillText}>
-                          L{tr.toLine.number}
+                          {isRtl ? `خ${tr.toLine.number}` : `L${tr.toLine.number}`}
                         </Text>
                       </View>
                     </View>
@@ -839,11 +884,13 @@ export default function JourneyPlannerScreen() {
                   <Ionicons name="time" size={17} color="#D97706" />
                 </View>
                 <View style={styles.pendingBannerTextCol}>
-                  <Text style={styles.pendingBannerTitle}>
-                    Payment pending
+                  <Text style={[styles.pendingBannerTitle, alignStyle]}>
+                    {isRtl ? 'الدفع معلق' : 'Payment pending'}
                   </Text>
-                  <Text style={styles.pendingBannerSub}>
-                    Resume below to complete, or cancel.
+                  <Text style={[styles.pendingBannerSub, alignStyle]}>
+                    {isRtl
+                      ? 'كمّل الدفع من تحت أو الغي الحجز.'
+                      : 'Resume below to complete, or cancel.'}
                   </Text>
                 </View>
                 <Pressable
@@ -856,7 +903,7 @@ export default function JourneyPlannerScreen() {
                   ]}
                 >
                   <Text style={styles.pendingCancelText}>
-                    {cancellingPending ? '...' : 'Cancel'}
+                    {cancellingPending ? '...' : isRtl ? 'إلغاء' : 'Cancel'}
                   </Text>
                 </Pressable>
               </View>
@@ -867,8 +914,12 @@ export default function JourneyPlannerScreen() {
               style={styles.bookBtn}
             >
               {sheetDismissedPending && !sheetVisible
-                ? `Resume Payment · ${result.fare.amount} ${result.fare.currency}`
-                : `Pay ${result.fare.amount} ${result.fare.currency}`}
+                ? isRtl
+                  ? `كمّل الدفع · ${result.fare.amount} ج.م`
+                  : `Resume Payment · ${result.fare.amount} ${result.fare.currency}`
+                : isRtl
+                  ? `ادفع ${result.fare.amount} ج.م`
+                  : `Pay ${result.fare.amount} ${result.fare.currency}`}
             </Button>
           </Card>
 
@@ -921,13 +972,14 @@ export default function JourneyPlannerScreen() {
                     <Text
                       style={[
                         styles.pathStopName,
+                        alignStyle,
                         {
                           color: theme.textPrimary,
                           fontWeight: isFirst || isLast ? '700' : '500',
                         },
                       ]}
                     >
-                      {stop.order}. {stop.nameEn}
+                      {stop.order}. {localizeTransitText(stop.nameEn, isRtl)}
                     </Text>
                     {stop.line ? (
                       <View
@@ -957,7 +1009,7 @@ export default function JourneyPlannerScreen() {
         currency={result?.fare.currency ?? 'EGP'}
         subtitle={
           result
-            ? `${result.origin.nameEn} → ${result.destination.nameEn}`
+            ? `${localizeTransitText(result.origin.nameEn, isRtl)} ${isRtl ? '←' : '→'} ${localizeTransitText(result.destination.nameEn, isRtl)}`
             : undefined
         }
         processing={paying}
@@ -974,12 +1026,12 @@ export default function JourneyPlannerScreen() {
         onRequestClose={() => setPickerKind(null)}
       >
         <SafeAreaView
-          style={[styles.modalSafe, { backgroundColor: theme.background }]}
+          style={[styles.modalSafe, dirStyle, { backgroundColor: theme.background }]}
         >
           <View
             style={[styles.modalHeader, { borderBottomColor: theme.border }]}
           >
-            <Text style={[styles.modalTitle, { color: theme.textPrimary }]}>
+            <Text style={[styles.modalTitle, alignStyle, { color: theme.textPrimary }]}>
               {pickerTitle}
             </Text>
             <Pressable
@@ -1009,7 +1061,7 @@ export default function JourneyPlannerScreen() {
                 onChangeText={setPickerSearch}
                 placeholder={pickerPlaceholder}
                 placeholderTextColor={theme.textSecondary}
-                style={[styles.modalSearchInput, { color: theme.textPrimary }]}
+                style={[styles.modalSearchInput, alignStyle, { color: theme.textPrimary }]}
                 autoCorrect={false}
               />
             </View>
@@ -1054,12 +1106,13 @@ export default function JourneyPlannerScreen() {
                   <Text
                     style={[
                       styles.modalRowTitle,
+                      alignStyle,
                       { color: theme.textPrimary },
                     ]}
                   >
                     {'code' in item
-                      ? `${item.code} — ${item.nameEn}`
-                      : item.nameEn}
+                      ? `${item.code} — ${localizeTransitText(item.nameEn, isRtl)}`
+                      : localizeTransitText(item.nameEn, isRtl)}
                   </Text>
                 </View>
                 {'lines' in item && Array.isArray(item.lines) ? (
@@ -1092,7 +1145,7 @@ export default function JourneyPlannerScreen() {
           if (!cancellingPending) setShowCancelConfirm(false);
         }}
       >
-        <View style={styles.confirmOverlay}>
+        <View style={[styles.confirmOverlay, dirStyle]}>
           <Pressable
             style={styles.confirmBackdrop}
             onPress={() => {
@@ -1103,9 +1156,13 @@ export default function JourneyPlannerScreen() {
             <View style={styles.confirmIconCircle}>
               <Ionicons name="alert-circle" size={26} color="#DC2626" />
             </View>
-            <Text style={styles.confirmTitle}>Cancel pending payment?</Text>
+            <Text style={styles.confirmTitle}>
+              {isRtl ? 'تلغي الدفع المعلق؟' : 'Cancel pending payment?'}
+            </Text>
             <Text style={styles.confirmMessage}>
-              Your pending reservation will be cancelled and no charge will be made.
+              {isRtl
+                ? 'الحجز المعلق هيتلغي ومفيش أي مبلغ هيتخصم منك.'
+                : 'Your pending reservation will be cancelled and no charge will be made.'}
             </Text>
             <View style={styles.confirmActions}>
               <Pressable
@@ -1117,7 +1174,9 @@ export default function JourneyPlannerScreen() {
                   pressed && { opacity: 0.75 },
                 ]}
               >
-                <Text style={styles.confirmKeepText}>Keep</Text>
+                <Text style={styles.confirmKeepText}>
+                  {isRtl ? 'خليه' : 'Keep'}
+                </Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -1129,7 +1188,13 @@ export default function JourneyPlannerScreen() {
                 ]}
               >
                 <Text style={styles.confirmCancelText}>
-                  {cancellingPending ? 'Cancelling...' : 'Yes, cancel'}
+                  {cancellingPending
+                    ? isRtl
+                      ? 'جاري الإلغاء...'
+                      : 'Cancelling...'
+                    : isRtl
+                      ? 'أيوة، الغي'
+                      : 'Yes, cancel'}
                 </Text>
               </Pressable>
             </View>
@@ -1145,7 +1210,7 @@ export default function JourneyPlannerScreen() {
       animationType="fade"
       onRequestClose={() => setInfoNotice(null)}
     >
-      <View style={styles.confirmOverlay}>
+      <View style={[styles.confirmOverlay, dirStyle]}>
         <Pressable
           style={styles.confirmBackdrop}
           onPress={() => setInfoNotice(null)}
@@ -1154,9 +1219,13 @@ export default function JourneyPlannerScreen() {
           <View style={styles.confirmIconCircle}>
             <Ionicons name="close-circle" size={28} color="#DC2626" />
           </View>
-          <Text style={styles.confirmTitle}>Payment cancelled</Text>
+          <Text style={styles.confirmTitle}>
+            {isRtl ? 'تم إلغاء الدفع' : 'Payment cancelled'}
+          </Text>
           <Text style={styles.confirmMessage}>
-            Your booking has been cancelled and no charge was made to your card.
+            {isRtl
+              ? 'الحجز اتلغى ومفيش أي مبلغ اتخصم من كارتك.'
+              : 'Your booking has been cancelled and no charge was made to your card.'}
           </Text>
           <Pressable
             accessibilityRole="button"
@@ -1167,7 +1236,7 @@ export default function JourneyPlannerScreen() {
               pressed && { opacity: 0.85 },
             ]}
           >
-            <Text style={styles.cancelledOkText}>Done</Text>
+            <Text style={styles.cancelledOkText}>{isRtl ? 'تمام' : 'Done'}</Text>
           </Pressable>
         </View>
       </View>

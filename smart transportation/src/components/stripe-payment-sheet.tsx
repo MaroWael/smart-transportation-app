@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/hooks/use-theme';
 import { fontFamily } from '@/constants/theme';
 import { StripeTestCardToken, TestPaymentOutcome } from '@/lib/transport-api';
@@ -100,6 +101,11 @@ export function StripePaymentSheet({
   onCancel,
   onSubmit,
 }: StripePaymentSheetProps) {
+  const { i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
+  const dirStyle = { direction: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
+  const alignStyle = { textAlign: (isRtl ? 'right' : 'left') as 'right' | 'left' };
+  const displayCurrency = isRtl && currency === 'EGP' ? 'ج.م' : currency;
   const theme = useTheme();
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -178,21 +184,31 @@ export function StripePaymentSheet({
 
     if (rawCardDigits.length < 15 || !passesLuhnCheck(rawCardDigits)) {
       setErrorField('card');
-      setLocalError('Card number is incomplete or invalid.');
+      setLocalError(
+        isRtl ? 'رقم الكارت ناقص أو مش صحيح.' : 'Card number is incomplete or invalid.'
+      );
       return;
     }
 
     const expDigits = expiry.replace(/\D/g, '');
     if (expDigits.length !== 4) {
       setErrorField('exp');
-      setLocalError('Enter a valid expiration date (MM / YY).');
+      setLocalError(
+        isRtl
+          ? 'اكتب تاريخ الانتهاء صح (MM / YY).'
+          : 'Enter a valid expiration date (MM / YY).'
+      );
       return;
     }
     const expMonth = Number(expDigits.slice(0, 2));
     const expYear = 2000 + Number(expDigits.slice(2, 4));
     if (expMonth < 1 || expMonth > 12) {
       setErrorField('exp');
-      setLocalError('Expiration month must be between 01 and 12.');
+      setLocalError(
+        isRtl
+          ? 'شهر الانتهاء لازم يكون من 01 لـ 12.'
+          : 'Expiration month must be between 01 and 12.'
+      );
       return;
     }
     const now = new Date();
@@ -201,13 +217,17 @@ export function StripePaymentSheet({
       (expYear === now.getFullYear() && expMonth < now.getMonth() + 1)
     ) {
       setErrorField('exp');
-      setLocalError('Your card has expired.');
+      setLocalError(isRtl ? 'الكارت ده منتهي الصلاحية.' : 'Your card has expired.');
       return;
     }
 
     if (cvc.replace(/\D/g, '').length < 3) {
       setErrorField('cvc');
-      setLocalError('Enter a valid 3-digit security code.');
+      setLocalError(
+        isRtl
+          ? 'اكتب كود الأمان (3 أرقام).'
+          : 'Enter a valid 3-digit security code.'
+      );
       return;
     }
 
@@ -227,7 +247,10 @@ export function StripePaymentSheet({
     } else {
       setErrorField('card');
       setLocalError(
-        res.error || 'Your card was declined by Stripe. Please try another card.'
+        res.error ||
+          (isRtl
+            ? 'الكارت اترفض من Stripe. جرّب كارت تاني.'
+            : 'Your card was declined by Stripe. Please try another card.')
       );
     }
   };
@@ -258,7 +281,7 @@ export function StripePaymentSheet({
           }}
         />
 
-        <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+        <View style={[styles.sheet, dirStyle, { backgroundColor: theme.surface }]}>
           <ScrollView
             bounces={false}
             keyboardShouldPersistTaps="handled"
@@ -271,15 +294,15 @@ export function StripePaymentSheet({
           <View style={styles.header}>
             <View style={styles.headerLeft}>
               <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
-                Payment
+                {isRtl ? 'الدفع' : 'Payment'}
               </Text>
               <View style={styles.testBadge}>
-                <Text style={styles.testBadgeText}>TEST</Text>
+                <Text style={styles.testBadgeText}>{isRtl ? 'تجريبي' : 'TEST'}</Text>
               </View>
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close payment sheet"
+              accessibilityLabel={isRtl ? 'إغلاق شاشة الدفع' : 'Close payment sheet'}
               disabled={busy}
               onPress={onClose}
               style={[styles.closeCircle, { backgroundColor: theme.surfaceAlt }]}
@@ -298,9 +321,9 @@ export function StripePaymentSheet({
             <View style={styles.summaryLeft}>
               <Text
                 numberOfLines={1}
-                style={[styles.summaryRoute, { color: theme.textPrimary }]}
+                style={[styles.summaryRoute, alignStyle, { color: theme.textPrimary }]}
               >
-                {subtitle ?? 'Transit Ticket'}
+                {subtitle ?? (isRtl ? 'تذكرة مواصلات' : 'Transit Ticket')}
               </Text>
               <View style={styles.securedRow}>
                 <Ionicons
@@ -311,7 +334,7 @@ export function StripePaymentSheet({
                 <Text
                   style={[styles.securedText, { color: theme.textSecondary }]}
                 >
-                  Secured by Stripe
+                  {isRtl ? 'دفع آمن عبر Stripe' : 'Secured by Stripe'}
                 </Text>
               </View>
             </View>
@@ -322,19 +345,20 @@ export function StripePaymentSheet({
               ]}
             >
               <Text style={[styles.amountText, { color: theme.primary }]}>
-                {amount} {currency}
+                {amount} {displayCurrency}
               </Text>
             </View>
           </View>
 
           {/* Card Details Section */}
-          <Text style={[styles.fieldGroupLabel, { color: theme.textSecondary }]}>
-            CARD DETAILS
+          <Text style={[styles.fieldGroupLabel, alignStyle, { color: theme.textSecondary }]}>
+            {isRtl ? 'بيانات الكارت' : 'CARD DETAILS'}
           </Text>
 
           <View
             style={[
               styles.cardBox,
+              { direction: 'ltr' },
               {
                 backgroundColor: theme.surface,
                 borderColor: errorField
@@ -447,7 +471,7 @@ export function StripePaymentSheet({
               ]}
             >
               <Ionicons name="alert-circle" size={16} color={theme.error} />
-              <Text style={[styles.errorText, { color: theme.error }]}>
+              <Text style={[styles.errorText, alignStyle, { color: theme.error }]}>
                 {displayError}
               </Text>
             </View>
@@ -462,16 +486,24 @@ export function StripePaymentSheet({
                 color={theme.textSecondary}
               />
               <Text
-                style={[styles.policyNoticeText, { color: theme.textSecondary }]}
+                style={[styles.policyNoticeText, alignStyle, { color: theme.textSecondary }]}
               >
-                Non-refundable · Single continuous journey · Valid 24h
+                {isRtl
+                  ? 'غير قابلة للاسترجاع · رحلة واحدة متصلة · صالحة 24 ساعة'
+                  : 'Non-refundable · Single continuous journey · Valid 24h'}
               </Text>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setShowRulesHint((prev) => !prev)}
               >
                 <Text style={[styles.policyLinkText, { color: theme.primary }]}>
-                  {showRulesHint ? 'Hide' : 'Rules'}
+                  {showRulesHint
+                    ? isRtl
+                      ? 'إخفاء'
+                      : 'Hide'
+                    : isRtl
+                      ? 'الشروط'
+                      : 'Rules'}
                 </Text>
               </Pressable>
             </View>
@@ -483,19 +515,25 @@ export function StripePaymentSheet({
                 ]}
               >
                 <Text
-                  style={[styles.policyHintLine, { color: theme.textSecondary }]}
+                  style={[styles.policyHintLine, alignStyle, { color: theme.textSecondary }]}
                 >
-                  • Single-journey tickets cannot be refunded or exchanged (NAT policy).
+                  {isRtl
+                    ? '• تذاكر الرحلة الواحدة لا تُسترد ولا تُستبدل (طبقاً لقواعد الهيئة القومية للأنفاق).'
+                    : '• Single-journey tickets cannot be refunded or exchanged (NAT policy).'}
                 </Text>
                 <Text
-                  style={[styles.policyHintLine, { color: theme.textSecondary }]}
+                  style={[styles.policyHintLine, alignStyle, { color: theme.textSecondary }]}
                 >
-                  • Non-transferable QR pass: Check-In at entry, Check-Out at exit.
+                  {isRtl
+                    ? '• تذكرة الـ QR شخصية: مسح للدخول في المحطة ومسح للخروج عند الوصول.'
+                    : '• Non-transferable QR pass: Check-In at entry, Check-Out at exit.'}
                 </Text>
                 <Text
-                  style={[styles.policyHintLine, { color: theme.textSecondary }]}
+                  style={[styles.policyHintLine, alignStyle, { color: theme.textSecondary }]}
                 >
-                  • Fines: 100 EGP riding without valid ticket · 50 EGP exceeding zone limit.
+                  {isRtl
+                    ? '• الغرامات: 100 ج.م الركوب بدون تذكرة صالحة · 50 ج.م تجاوز عدد المحطات.'
+                    : '• Fines: 100 EGP riding without valid ticket · 50 EGP exceeding zone limit.'}
                 </Text>
               </View>
             ) : null}
@@ -520,7 +558,9 @@ export function StripePaymentSheet({
               <>
                 <Ionicons name="lock-closed" size={15} color="#FFFFFF" />
                 <Text style={styles.payBtnText}>
-                  Pay {amount} {currency}
+                  {isRtl
+                    ? `ادفع ${amount} ${displayCurrency}`
+                    : `Pay ${amount} ${displayCurrency}`}
                 </Text>
               </>
             )}
@@ -537,7 +577,7 @@ export function StripePaymentSheet({
             ]}
           >
             <Text style={[styles.cancelText, { color: theme.textSecondary }]}>
-              Cancel payment
+              {isRtl ? 'إلغاء الدفع' : 'Cancel payment'}
             </Text>
           </Pressable>
           </ScrollView>
@@ -545,7 +585,7 @@ export function StripePaymentSheet({
 
         {/* Centered Cancel Confirmation Dialog (identical style to Journey screen) */}
         {confirmingCancel ? (
-          <View style={styles.confirmOverlay}>
+          <View style={[styles.confirmOverlay, dirStyle]}>
             <Pressable
               style={styles.confirmBackdrop}
               onPress={() => {
@@ -556,9 +596,13 @@ export function StripePaymentSheet({
               <View style={styles.confirmIconCircle}>
                 <Ionicons name="alert-circle" size={26} color="#DC2626" />
               </View>
-              <Text style={styles.confirmTitle}>Cancel payment?</Text>
+              <Text style={styles.confirmTitle}>
+                {isRtl ? 'تلغي الدفع؟' : 'Cancel payment?'}
+              </Text>
               <Text style={styles.confirmMessage}>
-                Your pending reservation will be cancelled and no charge will be made.
+                {isRtl
+                  ? 'الحجز المعلق هيتلغي ومفيش أي مبلغ هيتخصم منك.'
+                  : 'Your pending reservation will be cancelled and no charge will be made.'}
               </Text>
               <View style={styles.confirmActions}>
                 <Pressable
@@ -570,7 +614,9 @@ export function StripePaymentSheet({
                     pressed && { opacity: 0.75 },
                   ]}
                 >
-                  <Text style={styles.confirmKeepText}>Keep</Text>
+                  <Text style={styles.confirmKeepText}>
+                    {isRtl ? 'خليه' : 'Keep'}
+                  </Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -584,7 +630,9 @@ export function StripePaymentSheet({
                   {cancelling ? (
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.confirmCancelText}>Yes, cancel</Text>
+                    <Text style={styles.confirmCancelText}>
+                      {isRtl ? 'أيوة، الغي' : 'Yes, cancel'}
+                    </Text>
                   )}
                 </Pressable>
               </View>
