@@ -356,7 +356,13 @@ export default function MetroLineDetailScreen() {
                           },
                         ]}
                       >
-                        {branchName}
+                        {isAr
+                          ? branchName.includes('Rod El-Farag')
+                            ? 'فرع محور روض الفرج'
+                            : branchName.includes('Cairo University')
+                              ? 'فرع جامعة القاهرة'
+                              : localizeTransitText(branchName, true)
+                          : branchName}
                       </Text>
                     </Pressable>
                   );
@@ -472,7 +478,7 @@ export default function MetroLineDetailScreen() {
                               color: theme.textPrimary,
                               fontWeight:
                                 isTerminal || isBranchHub ? '700' : '600',
-                              textAlign: isAr ? 'right' : 'left',
+                              letterSpacing: isAr ? 0 : -0.2,
                             },
                           ]}
                         >
@@ -677,7 +683,6 @@ export default function MetroLineDetailScreen() {
                                   {
                                     color: theme.textPrimary,
                                     fontWeight: isTerminal ? '700' : '600',
-                                    textAlign: isAr ? 'right' : 'left',
                                   },
                                 ]}
                               >
@@ -820,7 +825,7 @@ export default function MetroLineDetailScreen() {
                               color: theme.textPrimary,
                               fontWeight:
                                 isTerminal || isBranchHub ? '700' : '600',
-                              textAlign: isAr ? 'right' : 'left',
+                              letterSpacing: isAr ? 0 : -0.2,
                             },
                           ]}
                         >
@@ -1162,21 +1167,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
+    gap: spacing.xs,
   },
   stationOrder: {
     fontFamily: fontFamily.regular,
     fontSize: fontSize.caption,
-    marginEnd: spacing.xs,
     fontVariant: ['tabular-nums'],
   },
   stationName: {
     fontFamily: fontFamily.semiBold,
     fontSize: fontSize.body,
-    letterSpacing: -0.2,
   },
-  terminalBadge: {
-    marginStart: spacing.sm,
-  },
+  terminalBadge: {},
   interchangeSection: {
     flexDirection: 'row',
     alignItems: 'center',

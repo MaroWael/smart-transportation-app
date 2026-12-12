@@ -2,7 +2,6 @@ import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
-import { useRtl } from '@/hooks/use-rtl';
 import { Wordmark } from '@/components/ui/wordmark';
 import { spacing } from '@/constants/theme';
 
@@ -16,10 +15,9 @@ export type BrandHeaderProps = {
  */
 export function BrandHeader({ style }: BrandHeaderProps) {
   const theme = useTheme();
-  const { rowDirection } = useRtl();
 
   return (
-    <View style={[styles.container, { flexDirection: rowDirection }, style]}>
+    <View style={[styles.container, style]}>
       <Wordmark />
       <View style={styles.trackContainer}>
         {/* Horizontal transit track line */}

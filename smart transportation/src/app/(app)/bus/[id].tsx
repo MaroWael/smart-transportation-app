@@ -52,8 +52,8 @@ export default function BusRouteDetailScreen() {
       }
     >
       <ScreenHeader
-        title={route ? route.code : t('bus.routeDetail')}
-        subtitle={route ? route.nameEn : undefined}
+        title={route ? localizeTransitText(route.code, isAr) : t('bus.routeDetail')}
+        subtitle={route ? localizeTransitText(route.nameEn, isAr) : undefined}
       />
 
       {loading && !refreshing ? (
@@ -103,7 +103,7 @@ export default function BusRouteDetailScreen() {
           <Card style={styles.headerCard} contentStyle={styles.headerCardContent}>
             <View style={styles.headerTop}>
               <Badge
-                label={route.code}
+                label={localizeTransitText(route.code, isAr)}
                 variant="accent"
                 size="md"
                 style={styles.codeBadge}
@@ -197,7 +197,7 @@ export default function BusRouteDetailScreen() {
                           {
                             color: theme.textPrimary,
                             fontWeight: isTerminal ? '700' : '600',
-                            textAlign: isAr ? 'right' : 'left',
+                            letterSpacing: isAr ? 0 : -0.2,
                           },
                         ]}
                       >
@@ -255,7 +255,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: fontSize.title,
     fontWeight: '700',
-    letterSpacing: -0.3,
     marginTop: spacing.xs,
   },
   timelineList: {
@@ -300,21 +299,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
+    gap: spacing.xs,
   },
   stopOrder: {
     fontFamily: fontFamily.regular,
     fontSize: fontSize.caption,
-    marginEnd: spacing.xs,
     fontVariant: ['tabular-nums'],
   },
   stopName: {
     fontFamily: fontFamily.semiBold,
     fontSize: fontSize.body,
-    letterSpacing: -0.2,
   },
-  terminalBadge: {
-    marginStart: spacing.sm,
-  },
+  terminalBadge: {},
   skeletonSub: {
     marginTop: 8,
   },

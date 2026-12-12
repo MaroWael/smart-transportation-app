@@ -1463,7 +1463,8 @@ export default function AdminWorkspaceScreen() {
                           numberOfLines={1}
                           style={[styles.auditRoute, { color: theme.textPrimary }]}
                         >
-                          {localizeTransitText(b.originName, isAr)} →{' '}
+                          {localizeTransitText(b.originName, isAr)}{' '}
+                          {isAr ? '←' : '→'}{' '}
                           {localizeTransitText(b.destinationName, isAr)}
                         </Text>
                         <Text
@@ -1480,7 +1481,19 @@ export default function AdminWorkspaceScreen() {
                         </Text>
                       </View>
                       <Badge
-                        label={ticket?.status ?? b.status}
+                        label={(() => {
+                          const st = ticket?.status ?? b.status;
+                          if (!isAr) return st;
+                          if (st === 'ACTIVE') return 'نشطة';
+                          if (st === 'CHECKED_IN') return 'تم الدخول';
+                          if (st === 'USED') return 'مستخدمة';
+                          if (st === 'EXPIRED') return 'منتهية';
+                          if (st === 'PENDING') return 'معلقة';
+                          if (st === 'CANCELLED') return 'ملغية';
+                          if (st === 'FAILED') return 'فشلت';
+                          if (st === 'CONFIRMED') return 'مؤكدة';
+                          return st;
+                        })()}
                         variant={
                           ticket?.status === 'ACTIVE' ||
                           ticket?.status === 'CHECKED_IN'

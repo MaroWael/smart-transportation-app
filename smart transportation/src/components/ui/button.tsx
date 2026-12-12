@@ -135,5 +135,7 @@ const styles = StyleSheet.create({
   text: {
     fontFamily: fontFamily.semiBold,
     fontWeight: '600',
+    textAlign: 'center',
+    paddingHorizontal: 4,
   },
 });

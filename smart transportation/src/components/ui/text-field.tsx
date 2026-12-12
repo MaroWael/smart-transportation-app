@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/hooks/use-theme';
-import { useRtl } from '@/hooks/use-rtl';
 import { fontSize, fontFamily, spacing } from '@/constants/theme';
 import { useScreenScroll } from '@/components/ui/screen';
 
@@ -45,8 +44,8 @@ export function TextField({
   onBlur,
   ...rest
 }: TextFieldProps) {
-  const { t } = useTranslation();
-  const { rowDirection, textAlign, writingDirection } = useRtl();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const theme = useTheme();
   const screenScroll = useScreenScroll();
   const fieldRef = useRef<React.ComponentRef<typeof View>>(null);
@@ -67,16 +66,21 @@ export function TextField({
       : theme.textSecondary;
 
   const toggleLabel = isSecure ? t('auth.showPassword') : t('auth.hidePassword');
-  const rtlTextStyle = { textAlign, writingDirection };
+  const rtlTextStyle = {
+    textAlign: (isRtl ? 'right' : 'left') as 'right' | 'left',
+    writingDirection: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr',
+  };
+
+  const dirStyle = { direction: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
 
   return (
-    <View ref={fieldRef} collapsable={false} style={styles.field}>
-      <Text style={[styles.label, rtlTextStyle, { color: theme.textPrimary }]}>{label}</Text>
+    <View ref={fieldRef} collapsable={false} style={[styles.field, dirStyle]}>
+      <Text style={[styles.label, { color: theme.textPrimary }]}>{label}</Text>
       <View
         style={[
           styles.inputContainer,
+          dirStyle,
           {
-            flexDirection: rowDirection,
             borderRadius: theme.radius.input,
             backgroundColor: focused ? theme.surface : theme.surfaceAlt,
             borderColor,
@@ -124,9 +128,9 @@ export function TextField({
         )}
       </View>
       {hasError ? (
-        <Text style={[styles.errorText, rtlTextStyle, { color: theme.error }]}>{error}</Text>
+        <Text style={[styles.errorText, { color: theme.error }]}>{error}</Text>
       ) : helper ? (
-        <Text style={[styles.helperText, rtlTextStyle, { color: theme.textSecondary }]}>
+        <Text style={[styles.helperText, { color: theme.textSecondary }]}>
           {helper}
         </Text>
       ) : null}

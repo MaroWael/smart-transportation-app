@@ -135,7 +135,6 @@ export default function BusRoutesScreen() {
                         styles.routeName,
                         {
                           color: theme.textPrimary,
-                          textAlign: isAr ? 'right' : 'left',
                         },
                       ]}
                     >
@@ -146,7 +145,6 @@ export default function BusRoutesScreen() {
                         styles.stopsCount,
                         {
                           color: theme.textSecondary,
-                          textAlign: isAr ? 'right' : 'left',
                         },
                       ]}
                     >

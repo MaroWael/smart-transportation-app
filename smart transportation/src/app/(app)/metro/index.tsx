@@ -136,7 +136,6 @@ export default function MetroLinesScreen() {
                         styles.lineName,
                         {
                           color: theme.textPrimary,
-                          textAlign: isAr ? 'right' : 'left',
                         },
                       ]}
                     >
@@ -147,7 +146,6 @@ export default function MetroLinesScreen() {
                         styles.stationCount,
                         {
                           color: theme.textSecondary,
-                          textAlign: isAr ? 'right' : 'left',
                         },
                       ]}
                     >

@@ -23,7 +23,6 @@ import {
 } from '@/components/ui';
 import { StripePaymentSheet } from '@/components/stripe-payment-sheet';
 import { useTheme } from '@/hooks/use-theme';
-import { useRtl } from '@/hooks/use-rtl';
 import { fontFamily, fontSize, spacing, Theme } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { ApiError } from '@/lib/api';
@@ -55,10 +54,11 @@ type PickerKind =
   | null;
 
 export default function JourneyPlannerScreen() {
-  const { t } = useTranslation();
-  const { isRtl, rowDirection, textAlign, alignStart } = useRtl();
-  const rowStyle = { flexDirection: rowDirection };
-  const alignStyle = { textAlign };
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
+  const dirStyle = { direction: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
+  const alignStyle = {};
+  const inputAlignStyle = { textAlign: (isRtl ? 'right' : 'left') as 'right' | 'left' };
   const theme = useTheme();
   const { token, logout } = useAuth();
   const router = useRouter();
@@ -449,7 +449,7 @@ export default function JourneyPlannerScreen() {
   }, [pickerKind, t]);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, dirStyle]}>
     <Screen scrollable contentContainerStyle={styles.container}>
       <ScreenHeader
         title={t('journey.title')}
@@ -460,7 +460,6 @@ export default function JourneyPlannerScreen() {
       <View
         style={[
           styles.modeSwitch,
-          rowStyle,
           { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
         ]}
       >
@@ -473,7 +472,6 @@ export default function JourneyPlannerScreen() {
               onPress={() => handleModeChange(tab)}
               style={[
                 styles.modeBtn,
-                rowStyle,
                 isActive && { backgroundColor: theme.primary },
               ]}
             >
@@ -509,7 +507,6 @@ export default function JourneyPlannerScreen() {
             onPress={() => openPicker('bus-route')}
             style={[
               styles.fieldRow,
-              rowStyle,
               {
                 backgroundColor: theme.surfaceAlt,
                 borderColor: theme.border,
@@ -546,7 +543,7 @@ export default function JourneyPlannerScreen() {
           </Pressable>
         ) : null}
 
-        <View style={[styles.endpointsRow, rowStyle]}>
+        <View style={styles.endpointsRow}>
           <View style={styles.endpointsCol}>
             {/* Origin */}
             <Pressable
@@ -557,7 +554,6 @@ export default function JourneyPlannerScreen() {
               }
               style={[
                 styles.fieldRow,
-                rowStyle,
                 {
                   backgroundColor: theme.surfaceAlt,
                   borderColor: theme.border,
@@ -606,7 +602,6 @@ export default function JourneyPlannerScreen() {
               }
               style={[
                 styles.fieldRow,
-                rowStyle,
                 {
                   backgroundColor: theme.surfaceAlt,
                   borderColor: theme.border,
@@ -666,7 +661,7 @@ export default function JourneyPlannerScreen() {
 
         {errorMessage ? (
           <View
-            style={[styles.errorBanner, rowStyle, { backgroundColor: theme.errorSoft }]}
+            style={[styles.errorBanner, { backgroundColor: theme.errorSoft }]}
           >
             <Ionicons name="alert-circle" size={16} color={theme.error} />
             <Text style={[styles.errorBannerText, alignStyle, { color: theme.error }]}>
@@ -676,7 +671,7 @@ export default function JourneyPlannerScreen() {
         ) : null}
 
         {calculating ? (
-          <View style={[styles.autoCalcRow, rowStyle]}>
+          <View style={styles.autoCalcRow}>
             <ActivityIndicator size="small" color={theme.primary} />
             <Text style={[styles.autoCalcText, { color: theme.textSecondary }]}>
               {t('journey.calculating')}
@@ -690,8 +685,8 @@ export default function JourneyPlannerScreen() {
         <View style={styles.resultSection}>
           {/* Fare Summary Card */}
           <Card style={styles.fareCard} contentStyle={styles.fareCardContent}>
-            <View style={[styles.fareHeaderRow, rowStyle]}>
-              <View style={{ alignItems: alignStart }}>
+            <View style={styles.fareHeaderRow}>
+              <View>
                 <Text
                   style={[styles.fareCaption, alignStyle, { color: theme.textSecondary }]}
                 >
@@ -719,11 +714,10 @@ export default function JourneyPlannerScreen() {
             <View
               style={[
                 styles.metricsRow,
-                rowStyle,
                 { borderTopColor: theme.border, borderBottomColor: theme.border },
               ]}
             >
-              <View style={[styles.metricChip, rowStyle]}>
+              <View style={styles.metricChip}>
                 <Ionicons
                   name={result.transportType === 'METRO' ? 'subway' : 'bus'}
                   size={15}
@@ -738,7 +732,7 @@ export default function JourneyPlannerScreen() {
                 </Text>
               </View>
 
-              <View style={[styles.metricChip, rowStyle]}>
+              <View style={styles.metricChip}>
                 <Ionicons
                   name="time-outline"
                   size={15}
@@ -756,7 +750,7 @@ export default function JourneyPlannerScreen() {
 
             {/* Direct Route or Modern Interchange Card */}
             {result.transfers.length === 0 ? (
-              <View style={[styles.directPillBox, rowStyle]}>
+              <View style={styles.directPillBox}>
                 <View style={styles.directIconCircle}>
                   <Ionicons name="checkmark" size={14} color="#16A34A" />
                 </View>
@@ -785,7 +779,7 @@ export default function JourneyPlannerScreen() {
               </View>
             ) : (
               <View style={styles.transfersSection}>
-                <View style={[styles.transfersHeaderRow, rowStyle]}>
+                <View style={styles.transfersHeaderRow}>
                   <Text
                     style={[
                       styles.subHeading,
@@ -810,7 +804,7 @@ export default function JourneyPlannerScreen() {
                 {result.transfers.map((tr) => (
                   <View
                     key={`${tr.stationId}-${tr.toLine.id}`}
-                    style={[styles.transferCard, rowStyle]}
+                    style={styles.transferCard}
                   >
                     {/* Dual-color vertical rail indicator */}
                     <View style={styles.transferRailCol}>
@@ -853,7 +847,7 @@ export default function JourneyPlannerScreen() {
                     </View>
 
                     {/* Crisp Line Pills */}
-                    <View style={[styles.transferBadgesWrap, rowStyle]}>
+                    <View style={styles.transferBadgesWrap}>
                       <View
                         style={[
                           styles.lineBadgePill,
@@ -886,7 +880,7 @@ export default function JourneyPlannerScreen() {
             )}
 
             {sheetDismissedPending && !sheetVisible ? (
-              <View style={[styles.pendingBanner, rowStyle]}>
+              <View style={styles.pendingBanner}>
                 <View style={styles.pendingIconWrap}>
                   <Ionicons name="time" size={17} color="#D97706" />
                 </View>
@@ -935,7 +929,7 @@ export default function JourneyPlannerScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => setShowStops((prev) => !prev)}
-              style={[styles.pathToggleRow, rowStyle]}
+              style={styles.pathToggleRow}
             >
               <Text style={[styles.subHeading, alignStyle, { color: theme.textSecondary, marginBottom: 0 }]}>
                 {`${t('journey.routePathTitle')} (${result.path.length})`}
@@ -952,7 +946,7 @@ export default function JourneyPlannerScreen() {
               const isLast = idx === result.path.length - 1;
               const lineColor = stop.line?.color ?? theme.primary;
               return (
-                <View key={`${stop.id}-${idx}`} style={[styles.pathRow, rowStyle]}>
+                <View key={`${stop.id}-${idx}`} style={styles.pathRow}>
                   <View style={styles.pathTrackCol}>
                     <View
                       style={[
@@ -975,7 +969,7 @@ export default function JourneyPlannerScreen() {
                       ]}
                     />
                   </View>
-                  <View style={[styles.pathStopInfo, rowStyle]}>
+                  <View style={styles.pathStopInfo}>
                     <Text
                       style={[
                         styles.pathStopName,
@@ -1033,10 +1027,10 @@ export default function JourneyPlannerScreen() {
         onRequestClose={() => setPickerKind(null)}
       >
         <SafeAreaView
-          style={[styles.modalSafe, { backgroundColor: theme.background }]}
+          style={[styles.modalSafe, dirStyle, { backgroundColor: theme.background }]}
         >
           <View
-            style={[styles.modalHeader, rowStyle, { borderBottomColor: theme.border }]}
+            style={[styles.modalHeader, dirStyle, { borderBottomColor: theme.border }]}
           >
             <Text style={[styles.modalTitle, alignStyle, { color: theme.textPrimary }]}>
               {pickerTitle}
@@ -1056,7 +1050,7 @@ export default function JourneyPlannerScreen() {
             <View
               style={[
                 styles.modalSearchBox,
-                rowStyle,
+                dirStyle,
                 {
                   backgroundColor: theme.surfaceAlt,
                   borderColor: theme.border,
@@ -1069,7 +1063,7 @@ export default function JourneyPlannerScreen() {
                 onChangeText={setPickerSearch}
                 placeholder={pickerPlaceholder}
                 placeholderTextColor={theme.textSecondary}
-                style={[styles.modalSearchInput, alignStyle, { color: theme.textPrimary }]}
+                style={[styles.modalSearchInput, inputAlignStyle, { color: theme.textPrimary }]}
                 autoCorrect={false}
               />
             </View>
@@ -1104,7 +1098,7 @@ export default function JourneyPlannerScreen() {
                 }}
                 style={[
                   styles.modalRow,
-                  rowStyle,
+                  dirStyle,
                   {
                     backgroundColor: theme.surface,
                     borderBottomColor: theme.border,
@@ -1125,7 +1119,7 @@ export default function JourneyPlannerScreen() {
                   </Text>
                 </View>
                 {'lines' in item && Array.isArray(item.lines) ? (
-                  <View style={[styles.modalLinesRow, rowStyle]}>
+                  <View style={styles.modalLinesRow}>
                     {item.lines.map((ln: any) => (
                       <View
                         key={ln.id}
@@ -1154,7 +1148,7 @@ export default function JourneyPlannerScreen() {
           if (!cancellingPending) setShowCancelConfirm(false);
         }}
       >
-        <View style={styles.confirmOverlay}>
+        <View style={[styles.confirmOverlay, dirStyle]}>
           <Pressable
             style={styles.confirmBackdrop}
             onPress={() => {
@@ -1173,7 +1167,7 @@ export default function JourneyPlannerScreen() {
                 ? 'الحجز المعلق هيتلغي ومفيش أي مبلغ هيتخصم منك.'
                 : 'Your pending reservation will be cancelled and no charge will be made.'}
             </Text>
-            <View style={[styles.confirmActions, rowStyle]}>
+            <View style={styles.confirmActions}>
               <Pressable
                 accessibilityRole="button"
                 disabled={cancellingPending}
@@ -1219,7 +1213,7 @@ export default function JourneyPlannerScreen() {
       animationType="fade"
       onRequestClose={() => setInfoNotice(null)}
     >
-      <View style={styles.confirmOverlay}>
+      <View style={[styles.confirmOverlay, dirStyle]}>
         <Pressable
           style={styles.confirmBackdrop}
           onPress={() => setInfoNotice(null)}
