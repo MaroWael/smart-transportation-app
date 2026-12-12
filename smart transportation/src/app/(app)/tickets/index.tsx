@@ -91,8 +91,8 @@ export default function MyTicketsScreen() {
 
   const getStatusLabel = (b: BookingRecord) => {
     if (b.status === 'CONFIRMED' && b.ticket) {
-      if (b.ticket.status === 'CHECKED_IN') return 'Checked In';
-      if (b.ticket.status === 'ACTIVE') return 'QR Ready';
+      if (b.ticket.status === 'CHECKED_IN') return isAr ? 'تم الدخول' : 'Checked In';
+      if (b.ticket.status === 'ACTIVE') return isAr ? 'التذكرة جاهزة' : 'QR Ready';
       if (b.ticket.status === 'USED') return t('tickets.ticketUsed');
       return t('tickets.ticketExpired');
     }
@@ -128,8 +128,18 @@ export default function MyTicketsScreen() {
       >
         {(
           [
-            { key: 'ACTIVE', label: `Active (${activeBookings.length})` },
-            { key: 'HISTORY', label: `History (${historyBookings.length})` },
+            {
+              key: 'ACTIVE',
+              label: isAr
+                ? `نشطة (${activeBookings.length})`
+                : `Active (${activeBookings.length})`,
+            },
+            {
+              key: 'HISTORY',
+              label: isAr
+                ? `السابقة (${historyBookings.length})`
+                : `History (${historyBookings.length})`,
+            },
           ] as const
         ).map((tab) => {
           const isSelected = activeTab === tab.key;
@@ -192,8 +202,12 @@ export default function MyTicketsScreen() {
           </View>
           <Text style={[styles.emptyTitle, { color: theme.textPrimary }]}>
             {activeTab === 'ACTIVE'
-              ? 'No active tickets'
-              : 'No past bookings yet'}
+              ? isAr
+                ? 'مفيش تذاكر نشطة'
+                : 'No active tickets'
+              : isAr
+                ? 'لسه مفيش حجوزات سابقة'
+                : 'No past bookings yet'}
           </Text>
           <Text style={[styles.emptySub, { color: theme.textSecondary }]}>
             {t('tickets.emptySubtitle')}
@@ -220,7 +234,9 @@ export default function MyTicketsScreen() {
                 onPress={() => router.push(`/tickets/${b.id}` as any)}
                 style={[
                   styles.ticketCard,
-                  { borderLeftWidth: 4, borderLeftColor: modeColor },
+                  isAr
+                    ? { borderRightWidth: 4, borderRightColor: modeColor }
+                    : { borderLeftWidth: 4, borderLeftColor: modeColor },
                 ]}
                 contentStyle={styles.ticketCardContent}
               >
@@ -248,8 +264,16 @@ export default function MyTicketsScreen() {
                   />
                 </View>
 
-                <Text style={[styles.routeTitle, { color: theme.textPrimary }]}>
-                  {localizeTransitText(b.originName, isAr)} →{' '}
+                <Text
+                  style={[
+                    styles.routeTitle,
+                    {
+                      color: theme.textPrimary,
+                      textAlign: isAr ? 'right' : 'left',
+                    },
+                  ]}
+                >
+                  {localizeTransitText(b.originName, isAr)} {isAr ? '←' : '→'}{' '}
                   {localizeTransitText(b.destinationName, isAr)}
                 </Text>
 
@@ -264,7 +288,7 @@ export default function MyTicketsScreen() {
                   <Text
                     style={[styles.priceText, { color: theme.textPrimary }]}
                   >
-                    {b.totalAmount} {b.currency}
+                    {b.totalAmount} {isAr ? 'ج.م' : b.currency}
                   </Text>
                 </View>
               </Card>

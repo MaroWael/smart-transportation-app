@@ -129,11 +129,36 @@ export default function TicketDetailScreen() {
   const isPayable =
     booking?.status === 'PENDING' || booking?.status === 'FAILED';
   const isConfirmed = booking?.status === 'CONFIRMED' && Boolean(booking.ticket);
+  const startAlign = { textAlign: (isAr ? 'right' : 'left') as 'right' | 'left' };
+  const endAlign = { textAlign: (isAr ? 'left' : 'right') as 'right' | 'left' };
+  const dirStyle = { direction: (isAr ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
+
+  const formatTicketStatus = (status: string) => {
+    if (!isAr) return status;
+    if (status === 'ACTIVE') return 'نشطة';
+    if (status === 'CHECKED_IN') return 'تم الدخول';
+    if (status === 'USED') return 'مستخدمة';
+    if (status === 'EXPIRED') return 'منتهية';
+    if (status === 'PENDING') return 'معلق';
+    if (status === 'FAILED') return 'فشل الدفع';
+    if (status === 'CANCELLED') return 'ملغي';
+    return status;
+  };
 
   return (
     <Screen scrollable contentContainerStyle={styles.container}>
       <ScreenHeader
-        title={isConfirmed ? 'Boarding Pass' : isPayable ? 'Checkout' : t('tickets.detailTitle')}
+        title={
+          isConfirmed
+            ? isAr
+              ? 'تذكرة الصعود'
+              : 'Boarding Pass'
+            : isPayable
+              ? isAr
+                ? 'الدفع'
+                : 'Checkout'
+              : t('tickets.detailTitle')
+        }
       />
 
       {loading ? (
@@ -197,17 +222,17 @@ export default function TicketDetailScreen() {
                     </View>
                     <View style={styles.passStatusPill}>
                       <Text style={styles.passStatusText}>
-                        {booking.ticket.status}
+                        {formatTicketStatus(booking.ticket.status)}
                       </Text>
                     </View>
                   </View>
 
                   <View style={styles.passRouteRow}>
                     <View style={styles.passEndpoint}>
-                      <Text style={styles.passEndpointLabel}>
+                      <Text style={[styles.passEndpointLabel, startAlign]}>
                         {isAr ? 'من' : 'FROM'}
                       </Text>
-                      <Text numberOfLines={2} style={styles.passEndpointName}>
+                      <Text numberOfLines={2} style={[styles.passEndpointName, startAlign]}>
                         {localizeTransitText(booking.originName, isAr)}
                       </Text>
                     </View>
@@ -218,12 +243,12 @@ export default function TicketDetailScreen() {
                       style={styles.passArrow}
                     />
                     <View style={[styles.passEndpoint, styles.passEndpointRight]}>
-                      <Text style={styles.passEndpointLabel}>
+                      <Text style={[styles.passEndpointLabel, endAlign]}>
                         {isAr ? 'إلى' : 'TO'}
                       </Text>
                       <Text
                         numberOfLines={2}
-                        style={[styles.passEndpointName, styles.textRight]}
+                        style={[styles.passEndpointName, endAlign]}
                       >
                         {localizeTransitText(booking.destinationName, isAr)}
                       </Text>
@@ -275,24 +300,24 @@ export default function TicketDetailScreen() {
                   >
                     <View style={styles.metaCell}>
                       <Text
-                        style={[styles.metaLabel, { color: theme.textSecondary }]}
+                        style={[styles.metaLabel, startAlign, { color: theme.textSecondary }]}
                       >
                         {isAr ? 'كود التذكرة' : 'TICKET CODE'}
                       </Text>
                       <Text
-                        style={[styles.metaValue, { color: theme.textPrimary }]}
+                        style={[styles.metaValue, startAlign, { color: theme.textPrimary }]}
                       >
                         {booking.ticket.ticketCode}
                       </Text>
                     </View>
                     <View style={[styles.metaCell, styles.metaCellRight]}>
                       <Text
-                        style={[styles.metaLabel, { color: theme.textSecondary }]}
+                        style={[styles.metaLabel, endAlign, { color: theme.textSecondary }]}
                       >
                         {isAr ? 'الأجرة المدفوعة' : 'FARE PAID'}
                       </Text>
                       <Text
-                        style={[styles.metaValue, { color: theme.primary }]}
+                        style={[styles.metaValue, endAlign, { color: theme.primary }]}
                       >
                         {booking.totalAmount} {isAr ? 'ج.م' : booking.currency}
                       </Text>
@@ -302,12 +327,12 @@ export default function TicketDetailScreen() {
                   <View style={styles.metaGridBottom}>
                     <View style={styles.metaCell}>
                       <Text
-                        style={[styles.metaLabel, { color: theme.textSecondary }]}
+                        style={[styles.metaLabel, startAlign, { color: theme.textSecondary }]}
                       >
                         {isAr ? 'المحطات' : 'STOPS'}
                       </Text>
                       <Text
-                        style={[styles.metaValueSmall, { color: theme.textPrimary }]}
+                        style={[styles.metaValueSmall, startAlign, { color: theme.textPrimary }]}
                       >
                         {booking.transportType === 'METRO'
                           ? isAr
@@ -324,12 +349,12 @@ export default function TicketDetailScreen() {
                     </View>
                     <View style={[styles.metaCell, styles.metaCellRight]}>
                       <Text
-                        style={[styles.metaLabel, { color: theme.textSecondary }]}
+                        style={[styles.metaLabel, endAlign, { color: theme.textSecondary }]}
                       >
                         {isAr ? 'صالحة حتى' : 'VALID UNTIL'}
                       </Text>
                       <Text
-                        style={[styles.metaValueSmall, { color: theme.textPrimary }]}
+                        style={[styles.metaValueSmall, endAlign, { color: theme.textPrimary }]}
                       >
                         {new Date(booking.ticket.expiresAt).toLocaleString([], {
                           month: 'short',
@@ -413,17 +438,26 @@ export default function TicketDetailScreen() {
             <>
               <Card contentStyle={styles.cardBody}>
                 <View style={styles.topRow}>
-                  <Badge label={booking.status} variant="neutral" size="sm" />
+                  <Badge
+                    label={formatTicketStatus(booking.status)}
+                    variant="neutral"
+                    size="sm"
+                  />
                   <Text style={[styles.priceTop, { color: theme.primary }]}>
-                    {booking.totalAmount} {booking.currency}
+                    {booking.totalAmount} {isAr ? 'ج.م' : booking.currency}
                   </Text>
                 </View>
-                <Text style={[styles.routeTitle, { color: theme.textPrimary }]}>
-                  {booking.originName} → {booking.destinationName}
+                <Text style={[styles.routeTitle, startAlign, { color: theme.textPrimary }]}>
+                  {localizeTransitText(booking.originName, isAr)} {isAr ? '←' : '→'}{' '}
+                  {localizeTransitText(booking.destinationName, isAr)}
                 </Text>
-                <Text style={[styles.routeSub, { color: theme.textSecondary }]}>
+                <Text style={[styles.routeSub, startAlign, { color: theme.textSecondary }]}>
                   {booking.stopCount}{' '}
-                  {booking.transportType === 'METRO' ? 'stations' : 'stops'}
+                  {isAr
+                    ? 'محطة'
+                    : booking.transportType === 'METRO'
+                      ? 'stations'
+                      : 'stops'}
                 </Text>
               </Card>
 
@@ -434,7 +468,9 @@ export default function TicketDetailScreen() {
                     setSheetVisible(true);
                   }}
                 >
-                  {`Pay ${booking.totalAmount} ${booking.currency}`}
+                  {isAr
+                    ? `ادفع ${booking.totalAmount} ج.م`
+                    : `Pay ${booking.totalAmount} ${booking.currency}`}
                 </Button>
                 <Pressable
                   accessibilityRole="button"
@@ -445,7 +481,7 @@ export default function TicketDetailScreen() {
                   <Text
                     style={[styles.cancelText, { color: theme.textSecondary }]}
                   >
-                    Cancel booking
+                    {isAr ? 'إلغاء الحجز' : 'Cancel booking'}
                   </Text>
                 </Pressable>
               </View>
@@ -467,7 +503,7 @@ export default function TicketDetailScreen() {
                 variant="secondary"
                 onPress={() => router.replace('/journey' as any)}
               >
-                Plan another journey
+                {isAr ? 'خطّط مشوار تاني' : 'Plan another journey'}
               </Button>
             </Card>
           ) : null}
@@ -479,7 +515,9 @@ export default function TicketDetailScreen() {
         amount={booking?.totalAmount ?? 0}
         currency={booking?.currency ?? 'EGP'}
         subtitle={
-          booking ? `${booking.originName} → ${booking.destinationName}` : undefined
+          booking
+            ? `${localizeTransitText(booking.originName, isAr)} ${isAr ? '←' : '→'} ${localizeTransitText(booking.destinationName, isAr)}`
+            : undefined
         }
         processing={paying}
         externalError={sheetError}
@@ -500,7 +538,7 @@ export default function TicketDetailScreen() {
           if (!paying) setShowCancelConfirm(false);
         }}
       >
-        <View style={styles.confirmOverlay}>
+        <View style={[styles.confirmOverlay, dirStyle]}>
           <Pressable
             style={styles.confirmBackdrop}
             onPress={() => {
@@ -511,9 +549,13 @@ export default function TicketDetailScreen() {
             <View style={styles.confirmIconCircle}>
               <Ionicons name="alert-circle" size={26} color="#DC2626" />
             </View>
-            <Text style={styles.confirmTitle}>Cancel payment?</Text>
+            <Text style={styles.confirmTitle}>
+              {isAr ? 'تلغي الدفع؟' : 'Cancel payment?'}
+            </Text>
             <Text style={styles.confirmMessage}>
-              Your pending reservation will be cancelled and no charge will be made.
+              {isAr
+                ? 'الحجز المعلق هيتلغي ومفيش أي مبلغ هيتخصم منك.'
+                : 'Your pending reservation will be cancelled and no charge will be made.'}
             </Text>
             <View style={styles.confirmActions}>
               <Pressable
@@ -525,7 +567,9 @@ export default function TicketDetailScreen() {
                   pressed && { opacity: 0.75 },
                 ]}
               >
-                <Text style={styles.confirmKeepText}>Keep</Text>
+                <Text style={styles.confirmKeepText}>
+                  {isAr ? 'خليه' : 'Keep'}
+                </Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -537,7 +581,13 @@ export default function TicketDetailScreen() {
                 ]}
               >
                 <Text style={styles.confirmCancelText}>
-                  {paying ? 'Cancelling...' : 'Yes, cancel'}
+                  {paying
+                    ? isAr
+                      ? 'جاري الإلغاء...'
+                      : 'Cancelling...'
+                    : isAr
+                      ? 'أيوة، الغي'
+                      : 'Yes, cancel'}
                 </Text>
               </Pressable>
             </View>

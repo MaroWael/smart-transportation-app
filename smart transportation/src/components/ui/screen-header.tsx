@@ -54,7 +54,13 @@ export function ScreenHeader({
   };
 
   return (
-    <View style={[styles.container, style]}>
+    <View
+      style={[
+        styles.container,
+        { direction: isRtl ? 'rtl' : 'ltr' },
+        style,
+      ]}
+    >
       <View style={styles.topRow}>
         {showBack ? (
           <Pressable
@@ -83,7 +89,11 @@ export function ScreenHeader({
             numberOfLines={1}
             style={[
               styles.title,
-              { color: theme.textPrimary },
+              {
+                color: theme.textPrimary,
+                textAlign: isRtl ? 'right' : 'left',
+                letterSpacing: isRtl ? 0 : -0.4,
+              },
               titleStyle,
             ]}
           >
@@ -92,7 +102,13 @@ export function ScreenHeader({
           {subtitle ? (
             <Text
               numberOfLines={1}
-              style={[styles.subtitle, { color: theme.textSecondary }]}
+              style={[
+                styles.subtitle,
+                {
+                  color: theme.textSecondary,
+                  textAlign: isRtl ? 'right' : 'left',
+                },
+              ]}
             >
               {subtitle}
             </Text>
@@ -113,6 +129,7 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
     minHeight: 48,
   },
   backButton: {
@@ -120,7 +137,6 @@ const styles = StyleSheet.create({
     height: 48,
     justifyContent: 'center',
     alignItems: 'center',
-    marginEnd: spacing.sm,
   },
   titleWrapper: {
     flex: 1,
@@ -130,7 +146,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.semiBold,
     fontSize: fontSize.title,
     fontWeight: '600',
-    letterSpacing: -0.4,
   },
   subtitle: {
     fontFamily: fontFamily.regular,
@@ -138,7 +153,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   trailingWrapper: {
-    marginStart: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
   },

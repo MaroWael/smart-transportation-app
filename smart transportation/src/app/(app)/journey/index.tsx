@@ -663,7 +663,7 @@ export default function JourneyPlannerScreen() {
             style={[styles.errorBanner, { backgroundColor: theme.errorSoft }]}
           >
             <Ionicons name="alert-circle" size={16} color={theme.error} />
-            <Text style={[styles.errorBannerText, { color: theme.error }]}>
+            <Text style={[styles.errorBannerText, alignStyle, { color: theme.error }]}>
               {errorMessage}
             </Text>
           </View>
@@ -930,7 +930,7 @@ export default function JourneyPlannerScreen() {
               onPress={() => setShowStops((prev) => !prev)}
               style={styles.pathToggleRow}
             >
-              <Text style={[styles.subHeading, { color: theme.textSecondary, marginBottom: 0 }]}>
+              <Text style={[styles.subHeading, alignStyle, { color: theme.textSecondary, marginBottom: 0 }]}>
                 {`${t('journey.routePathTitle')} (${result.path.length})`}
               </Text>
               <Ionicons
