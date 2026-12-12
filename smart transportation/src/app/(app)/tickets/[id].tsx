@@ -14,6 +14,7 @@ import {
 } from '@/components/ui';
 import { StripePaymentSheet } from '@/components/stripe-payment-sheet';
 import { useTheme } from '@/hooks/use-theme';
+import { useRtl } from '@/hooks/use-rtl';
 import { fontFamily, fontSize, spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { ApiError } from '@/lib/api';
@@ -29,8 +30,9 @@ import { localizeTransitText } from '@/lib/transit-ar';
 
 export default function TicketDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t, i18n } = useTranslation();
-  const isAr = i18n.language === 'ar';
+  const { t } = useTranslation();
+  const { isRtl: isAr, rowDirection, textAlign, oppositeTextAlign, alignStart, alignEnd } = useRtl();
+  const rowStyle = { flexDirection: rowDirection };
   const theme = useTheme();
   const router = useRouter();
   const { token, logout } = useAuth();
@@ -129,9 +131,8 @@ export default function TicketDetailScreen() {
   const isPayable =
     booking?.status === 'PENDING' || booking?.status === 'FAILED';
   const isConfirmed = booking?.status === 'CONFIRMED' && Boolean(booking.ticket);
-  const startAlign = { textAlign: (isAr ? 'right' : 'left') as 'right' | 'left' };
-  const endAlign = { textAlign: (isAr ? 'left' : 'right') as 'right' | 'left' };
-  const dirStyle = { direction: (isAr ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
+  const startAlign = { textAlign };
+  const endAlign = { textAlign: oppositeTextAlign };
 
   const formatTicketStatus = (status: string) => {
     if (!isAr) return status;
@@ -203,8 +204,8 @@ export default function TicketDetailScreen() {
                     },
                   ]}
                 >
-                  <View style={styles.passHeaderTop}>
-                    <View style={styles.passModeBadge}>
+                  <View style={[styles.passHeaderTop, rowStyle]}>
+                    <View style={[styles.passModeBadge, rowStyle]}>
                       <Ionicons
                         name={booking.transportType === 'METRO' ? 'subway' : 'bus'}
                         size={14}
@@ -227,8 +228,8 @@ export default function TicketDetailScreen() {
                     </View>
                   </View>
 
-                  <View style={styles.passRouteRow}>
-                    <View style={styles.passEndpoint}>
+                  <View style={[styles.passRouteRow, rowStyle]}>
+                    <View style={[styles.passEndpoint, { alignItems: alignStart }]}>
                       <Text style={[styles.passEndpointLabel, startAlign]}>
                         {isAr ? 'من' : 'FROM'}
                       </Text>
@@ -242,7 +243,7 @@ export default function TicketDetailScreen() {
                       color="#A7F3D0"
                       style={styles.passArrow}
                     />
-                    <View style={[styles.passEndpoint, styles.passEndpointRight]}>
+                    <View style={[styles.passEndpoint, { alignItems: alignEnd }]}>
                       <Text style={[styles.passEndpointLabel, endAlign]}>
                         {isAr ? 'إلى' : 'TO'}
                       </Text>
@@ -296,9 +297,9 @@ export default function TicketDetailScreen() {
                   </Text>
 
                   <View
-                    style={[styles.metaGrid, { borderTopColor: theme.border }]}
+                    style={[styles.metaGrid, rowStyle, { borderTopColor: theme.border }]}
                   >
-                    <View style={styles.metaCell}>
+                    <View style={[styles.metaCell, { alignItems: alignStart }]}>
                       <Text
                         style={[styles.metaLabel, startAlign, { color: theme.textSecondary }]}
                       >
@@ -310,7 +311,7 @@ export default function TicketDetailScreen() {
                         {booking.ticket.ticketCode}
                       </Text>
                     </View>
-                    <View style={[styles.metaCell, styles.metaCellRight]}>
+                    <View style={[styles.metaCell, { alignItems: alignEnd }]}>
                       <Text
                         style={[styles.metaLabel, endAlign, { color: theme.textSecondary }]}
                       >
@@ -324,8 +325,8 @@ export default function TicketDetailScreen() {
                     </View>
                   </View>
 
-                  <View style={styles.metaGridBottom}>
-                    <View style={styles.metaCell}>
+                  <View style={[styles.metaGridBottom, rowStyle]}>
+                    <View style={[styles.metaCell, { alignItems: alignStart }]}>
                       <Text
                         style={[styles.metaLabel, startAlign, { color: theme.textSecondary }]}
                       >
@@ -347,7 +348,7 @@ export default function TicketDetailScreen() {
                               : `${booking.stopCount} stops`}
                       </Text>
                     </View>
-                    <View style={[styles.metaCell, styles.metaCellRight]}>
+                    <View style={[styles.metaCell, { alignItems: alignEnd }]}>
                       <Text
                         style={[styles.metaLabel, endAlign, { color: theme.textSecondary }]}
                       >
@@ -370,7 +371,7 @@ export default function TicketDetailScreen() {
                   <View
                     style={[styles.policyStrip, { borderTopColor: theme.border }]}
                   >
-                    <View style={styles.policyChipsRow}>
+                    <View style={[styles.policyChipsRow, rowStyle]}>
                       {(isAr
                         ? ['غير قابلة للاسترداد', 'استخدام مرة واحدة', 'شخصية']
                         : ['Non-refundable', 'Single-use', 'Non-transferable']
@@ -396,7 +397,7 @@ export default function TicketDetailScreen() {
                     <Pressable
                       accessibilityRole="button"
                       onPress={() => router.push('/rules' as any)}
-                      style={styles.policyRulesBtn}
+                      style={[styles.policyRulesBtn, rowStyle]}
                     >
                       <Ionicons
                         name="document-text-outline"
@@ -437,7 +438,7 @@ export default function TicketDetailScreen() {
           {isPayable ? (
             <>
               <Card contentStyle={styles.cardBody}>
-                <View style={styles.topRow}>
+                <View style={[styles.topRow, rowStyle]}>
                   <Badge
                     label={formatTicketStatus(booking.status)}
                     variant="neutral"
@@ -538,7 +539,7 @@ export default function TicketDetailScreen() {
           if (!paying) setShowCancelConfirm(false);
         }}
       >
-        <View style={[styles.confirmOverlay, dirStyle]}>
+        <View style={styles.confirmOverlay}>
           <Pressable
             style={styles.confirmBackdrop}
             onPress={() => {
@@ -557,7 +558,7 @@ export default function TicketDetailScreen() {
                 ? 'الحجز المعلق هيتلغي ومفيش أي مبلغ هيتخصم منك.'
                 : 'Your pending reservation will be cancelled and no charge will be made.'}
             </Text>
-            <View style={styles.confirmActions}>
+            <View style={[styles.confirmActions, rowStyle]}>
               <Pressable
                 accessibilityRole="button"
                 disabled={paying}

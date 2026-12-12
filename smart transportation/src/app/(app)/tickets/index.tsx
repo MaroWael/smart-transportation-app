@@ -13,6 +13,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { useRtl } from '@/hooks/use-rtl';
 import { fontFamily, fontSize, spacing, Theme } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { ApiError } from '@/lib/api';
@@ -26,8 +27,9 @@ import { localizeTransitText } from '@/lib/transit-ar';
 type TicketTab = 'ACTIVE' | 'HISTORY';
 
 export default function MyTicketsScreen() {
-  const { t, i18n } = useTranslation();
-  const isAr = i18n.language === 'ar';
+  const { t } = useTranslation();
+  const { isRtl: isAr, rowDirection, textAlign } = useRtl();
+  const rowStyle = { flexDirection: rowDirection };
   const theme = useTheme();
   const router = useRouter();
   const { token, logout } = useAuth();
@@ -123,6 +125,7 @@ export default function MyTicketsScreen() {
       <View
         style={[
           styles.tabBar,
+          rowStyle,
           { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
         ]}
       >
@@ -240,8 +243,8 @@ export default function MyTicketsScreen() {
                 ]}
                 contentStyle={styles.ticketCardContent}
               >
-                <View style={styles.ticketHeaderRow}>
-                  <View style={styles.modeTag}>
+                <View style={[styles.ticketHeaderRow, rowStyle]}>
+                  <View style={[styles.modeTag, rowStyle]}>
                     <Ionicons
                       name={isMetro ? 'subway' : 'bus'}
                       size={15}
@@ -269,7 +272,7 @@ export default function MyTicketsScreen() {
                     styles.routeTitle,
                     {
                       color: theme.textPrimary,
-                      textAlign: isAr ? 'right' : 'left',
+                      textAlign,
                     },
                   ]}
                 >
@@ -277,7 +280,7 @@ export default function MyTicketsScreen() {
                   {localizeTransitText(b.destinationName, isAr)}
                 </Text>
 
-                <View style={styles.ticketFooterRow}>
+                <View style={[styles.ticketFooterRow, rowStyle]}>
                   <Text
                     style={[styles.metaText, { color: theme.textSecondary }]}
                   >

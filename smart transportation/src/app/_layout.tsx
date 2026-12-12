@@ -42,10 +42,8 @@ export default function RootLayout() {
     return null;
   }
 
-  const isRtl = i18n.language === 'ar';
-
   return (
-    <View style={{ flex: 1, direction: isRtl ? 'rtl' : 'ltr' }}>
+    <View style={{ flex: 1 }}>
       <AuthProvider>
         <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
           <AuthGuard>

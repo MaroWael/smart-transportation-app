@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { BrandHeader, Button, Card, Screen, TextField, type TextInputRef } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { useRtl } from '@/hooks/use-rtl';
 import { fontFamily, fontSize, spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { setAppLanguage, type SupportedLanguage } from '@/i18n';
@@ -15,7 +16,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+$/;
 export default function LoginScreen() {
   const { t, i18n } = useTranslation();
   const currentLang: SupportedLanguage = i18n.language === 'ar' ? 'ar' : 'en';
-  const isRtl = currentLang === 'ar';
+  const { isRtl, rowDirection, textAlign } = useRtl();
   const theme = useTheme();
   const { login, error: apiErrorKey, fieldErrors: apiFieldErrors } = useAuth();
 
@@ -82,7 +83,7 @@ export default function LoginScreen() {
   return (
     <Screen contentContainerStyle={styles.screenContent}>
       {/* Top Bar: Brand Header + Language Switcher */}
-      <View style={styles.topHeader}>
+      <View style={[styles.topHeader, { flexDirection: rowDirection }]}>
         <BrandHeader />
         <View
           style={[
@@ -195,6 +196,7 @@ export default function LoginScreen() {
             style={[
               styles.formErrorBanner,
               {
+                flexDirection: rowDirection,
                 backgroundColor: theme.errorSoft,
                 borderRadius: theme.radius.input,
               },
@@ -210,7 +212,7 @@ export default function LoginScreen() {
                 styles.formError,
                 {
                   color: theme.error,
-                  textAlign: isRtl ? 'right' : 'left',
+                  textAlign,
                 },
               ]}
               accessibilityLabel={mainError}

@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/hooks/use-theme';
+import { useRtl } from '@/hooks/use-rtl';
 import { fontSize, fontFamily, spacing } from '@/constants/theme';
 
 export type ScreenHeaderProps = {
@@ -40,10 +41,10 @@ export function ScreenHeader({
   style,
   titleStyle,
 }: ScreenHeaderProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const isRtl = i18n.language === 'ar';
+  const { isRtl, rowDirection, textAlign, alignStart } = useRtl();
 
   const handleBack = () => {
     if (onBack) {
@@ -54,14 +55,8 @@ export function ScreenHeader({
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        { direction: isRtl ? 'rtl' : 'ltr' },
-        style,
-      ]}
-    >
-      <View style={styles.topRow}>
+    <View style={[styles.container, style]}>
+      <View style={[styles.topRow, { flexDirection: rowDirection }]}>
         {showBack ? (
           <Pressable
             accessibilityLabel={t('common.back')}
@@ -84,15 +79,16 @@ export function ScreenHeader({
           </Pressable>
         ) : null}
 
-        <View style={styles.titleWrapper}>
+        <View style={[styles.titleWrapper, { alignItems: alignStart }]}>
           <Text
             numberOfLines={1}
             style={[
               styles.title,
               {
                 color: theme.textPrimary,
-                textAlign: isRtl ? 'right' : 'left',
+                textAlign,
                 letterSpacing: isRtl ? 0 : -0.4,
+                width: '100%',
               },
               titleStyle,
             ]}
@@ -106,7 +102,8 @@ export function ScreenHeader({
                 styles.subtitle,
                 {
                   color: theme.textSecondary,
-                  textAlign: isRtl ? 'right' : 'left',
+                  textAlign,
+                  width: '100%',
                 },
               ]}
             >
@@ -115,7 +112,11 @@ export function ScreenHeader({
           ) : null}
         </View>
 
-        {trailing ? <View style={styles.trailingWrapper}>{trailing}</View> : null}
+        {trailing ? (
+          <View style={[styles.trailingWrapper, { flexDirection: rowDirection }]}>
+            {trailing}
+          </View>
+        ) : null}
       </View>
     </View>
   );

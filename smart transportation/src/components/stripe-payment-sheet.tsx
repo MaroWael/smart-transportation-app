@@ -14,8 +14,8 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/hooks/use-theme';
+import { useRtl } from '@/hooks/use-rtl';
 import { fontFamily } from '@/constants/theme';
 import { StripeTestCardToken, TestPaymentOutcome } from '@/lib/transport-api';
 
@@ -101,10 +101,9 @@ export function StripePaymentSheet({
   onCancel,
   onSubmit,
 }: StripePaymentSheetProps) {
-  const { i18n } = useTranslation();
-  const isRtl = i18n.language === 'ar';
-  const dirStyle = { direction: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
-  const alignStyle = { textAlign: (isRtl ? 'right' : 'left') as 'right' | 'left' };
+  const { isRtl, rowDirection, textAlign } = useRtl();
+  const rowStyle = { flexDirection: rowDirection };
+  const alignStyle = { textAlign };
   const displayCurrency = isRtl && currency === 'EGP' ? 'ج.م' : currency;
   const theme = useTheme();
   const [cardNumber, setCardNumber] = useState('');
@@ -281,7 +280,7 @@ export function StripePaymentSheet({
           }}
         />
 
-        <View style={[styles.sheet, dirStyle, { backgroundColor: theme.surface }]}>
+        <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
           <ScrollView
             bounces={false}
             keyboardShouldPersistTaps="handled"
@@ -291,8 +290,8 @@ export function StripePaymentSheet({
           <View style={styles.handle} />
 
           {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.headerLeft}>
+          <View style={[styles.header, rowStyle]}>
+            <View style={[styles.headerLeft, rowStyle]}>
               <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
                 {isRtl ? 'الدفع' : 'Payment'}
               </Text>
@@ -315,6 +314,7 @@ export function StripePaymentSheet({
           <View
             style={[
               styles.summaryStrip,
+              rowStyle,
               { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
             ]}
           >
@@ -325,7 +325,7 @@ export function StripePaymentSheet({
               >
                 {subtitle ?? (isRtl ? 'تذكرة مواصلات' : 'Transit Ticket')}
               </Text>
-              <View style={styles.securedRow}>
+              <View style={[styles.securedRow, rowStyle]}>
                 <Ionicons
                   name="lock-closed"
                   size={11}
@@ -358,7 +358,6 @@ export function StripePaymentSheet({
           <View
             style={[
               styles.cardBox,
-              { direction: 'ltr' },
               {
                 backgroundColor: theme.surface,
                 borderColor: errorField
@@ -467,6 +466,7 @@ export function StripePaymentSheet({
             <View
               style={[
                 styles.errorBanner,
+                rowStyle,
                 { backgroundColor: theme.errorSoft },
               ]}
             >
@@ -479,7 +479,7 @@ export function StripePaymentSheet({
 
           {/* Official Ticket Terms Notice */}
           <View style={styles.policyNoticeWrap}>
-            <View style={styles.policyNoticeRow}>
+            <View style={[styles.policyNoticeRow, rowStyle]}>
               <Ionicons
                 name="information-circle-outline"
                 size={14}
@@ -546,6 +546,7 @@ export function StripePaymentSheet({
             onPress={() => void handlePay()}
             style={({ pressed }) => [
               styles.payBtn,
+              rowStyle,
               {
                 backgroundColor: theme.primary,
                 opacity: busy ? 0.72 : pressed ? 0.9 : 1,
@@ -585,7 +586,7 @@ export function StripePaymentSheet({
 
         {/* Centered Cancel Confirmation Dialog (identical style to Journey screen) */}
         {confirmingCancel ? (
-          <View style={[styles.confirmOverlay, dirStyle]}>
+          <View style={styles.confirmOverlay}>
             <Pressable
               style={styles.confirmBackdrop}
               onPress={() => {
@@ -604,7 +605,7 @@ export function StripePaymentSheet({
                   ? 'الحجز المعلق هيتلغي ومفيش أي مبلغ هيتخصم منك.'
                   : 'Your pending reservation will be cancelled and no charge will be made.'}
               </Text>
-              <View style={styles.confirmActions}>
+              <View style={[styles.confirmActions, rowStyle]}>
                 <Pressable
                   accessibilityRole="button"
                   disabled={busy}
