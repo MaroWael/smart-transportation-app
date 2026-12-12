@@ -672,9 +672,13 @@ export default function HomeScreen() {
                       >
                         {scan.ticket
                           ? `${localizeTransitText(scan.ticket.booking.originName, isRtl)} ${isRtl ? '←' : '→'} ${localizeTransitText(scan.ticket.booking.destinationName, isRtl)}`
-                          : scan.scannedCode}
+                          : scan.scannedCode.startsWith('STSUB1.') ||
+                              scan.scannedCode.startsWith('SUB-')
+                            ? `${isRtl ? 'اشتراك رقمي' : 'Subscription'} · ${scan.scannedCode.startsWith('STSUB1.') ? (scan.scannedCode.split('.')[1] ?? scan.scannedCode) : scan.scannedCode}`
+                            : scan.scannedCode}
                       </Text>
                       <Text
+                        numberOfLines={1}
                         style={[
                           styles.recentMeta,
                           { color: theme.textSecondary },
@@ -682,7 +686,31 @@ export default function HomeScreen() {
                       >
                         {scan.ticket
                           ? `${scan.ticket.ticketCode} • ${scan.ticket.booking.passengerName}`
-                          : (scan.notes ?? (isRtl ? 'كود مش سليم' : 'Invalid code'))}
+                          : scan.scannedCode.startsWith('STSUB1.') ||
+                              scan.scannedCode.startsWith('SUB-')
+                            ? (() => {
+                                const q = scan.notes?.match(/(\d+\/\d+)/)?.[1];
+                                if (scan.result === 'CHECK_IN') {
+                                  return isRtl
+                                    ? q
+                                      ? `دخول · متبقي ${q} رحلة`
+                                      : 'دخول بالاشتراك'
+                                    : q
+                                      ? `Check-In · ${q} trips left`
+                                      : 'Subscription Check-In';
+                                }
+                                if (scan.result === 'CHECK_OUT') {
+                                  return isRtl
+                                    ? q
+                                      ? `خروج · متبقي ${q} رحلة`
+                                      : 'خروج · اتخصمت رحلة'
+                                    : q
+                                      ? `Check-Out · ${q} trips left`
+                                      : 'Check-Out · 1 trip deducted';
+                                }
+                                return isRtl ? 'فحص اشتراك' : 'Subscription scan';
+                              })()
+                            : (scan.notes ?? (isRtl ? 'كود مش سليم' : 'Invalid code'))}
                       </Text>
                     </View>
                     <Badge

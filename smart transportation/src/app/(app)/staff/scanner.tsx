@@ -275,6 +275,48 @@ export default function StaffScannerScreen() {
   }
 
   const resultVisual = lastResult ? getResultVisuals(lastResult.result) : null;
+  const isSubResult = Boolean(
+    lastResult?.ticket?.ticketCode?.startsWith('SUB-')
+  );
+
+  const formatSubLogDisplay = (log: TicketValidationLogItem) => {
+    const raw = log.scannedCode ?? '';
+    const isSub = raw.startsWith('STSUB1.') || raw.startsWith('SUB-');
+    if (!isSub) return null;
+    const passCode = raw.startsWith('STSUB1.') ? (raw.split('.')[1] ?? raw) : raw;
+    const quotaMatch = log.notes?.match(/(\d+\/\d+)/);
+    const quota = quotaMatch ? quotaMatch[1] : null;
+    const title = isAr
+      ? `اشتراك رقمي · ${passCode}`
+      : `Subscription Pass · ${passCode}`;
+    let subtitle = '';
+    if (log.result === 'CHECK_IN') {
+      subtitle = isAr
+        ? quota
+          ? `دخول بالاشتراك · متبقي ${quota} رحلة`
+          : 'دخول بالاشتراك'
+        : quota
+          ? `Check-In · ${quota} trips left`
+          : 'Subscription Check-In';
+    } else if (log.result === 'CHECK_OUT') {
+      subtitle = isAr
+        ? quota
+          ? `خروج بالاشتراك · اتخصمت رحلة (متبقي ${quota})`
+          : 'خروج بالاشتراك · اتخصمت رحلة'
+        : quota
+          ? `Check-Out · 1 trip deducted (${quota} left)`
+          : 'Subscription Check-Out · 1 trip deducted';
+    } else if (log.result === 'WRONG_TRANSPORT_MODE') {
+      subtitle = isAr ? 'وسيلة مواصلات مختلفة عن البوابة' : 'Transport mode mismatch';
+    } else if (log.result === 'EXPIRED') {
+      subtitle = isAr ? 'اشتراك منتهي الصلاحية' : 'Subscription expired';
+    } else if (log.result === 'ALREADY_USED') {
+      subtitle = isAr ? 'رصيد الرحلات خلص' : 'Trip quota exhausted';
+    } else {
+      subtitle = isAr ? 'اشتراك غير صالح' : 'Invalid subscription pass';
+    }
+    return { title, subtitle };
+  };
 
   return (
     <View style={[styles.root, dirStyle]}>
@@ -562,6 +604,7 @@ export default function StaffScannerScreen() {
             ) : (
               logs.map((log) => {
                 const vis = getResultVisuals(log.result);
+                const subDisplay = !log.ticket ? formatSubLogDisplay(log) : null;
                 return (
                   <Card key={log.id} contentStyle={styles.logCard}>
                     <View style={styles.logTop}>
@@ -583,7 +626,9 @@ export default function StaffScannerScreen() {
                         >
                           {log.ticket
                             ? `${localizeTransitText(log.ticket.booking.originName, isAr)} ${isAr ? '←' : '→'} ${localizeTransitText(log.ticket.booking.destinationName, isAr)}`
-                            : log.scannedCode}
+                            : subDisplay
+                              ? subDisplay.title
+                              : log.scannedCode}
                         </Text>
                         <Text
                           style={[
@@ -593,7 +638,9 @@ export default function StaffScannerScreen() {
                         >
                           {log.ticket
                             ? `${log.ticket.ticketCode} · ${log.ticket.booking.passengerName}`
-                            : (log.notes ?? (isAr ? 'كود غير معروف' : 'Unknown code'))}
+                            : subDisplay
+                              ? subDisplay.subtitle
+                              : (log.notes ?? (isAr ? 'كود غير معروف' : 'Unknown code'))}
                         </Text>
                       </View>
                       <Badge
@@ -641,7 +688,15 @@ export default function StaffScannerScreen() {
 
               <Text style={styles.resultTitle}>{resultVisual.title}</Text>
               <Text style={styles.resultMessage}>
-                {isAr ? resultVisual.arabicMsg : lastResult.message}
+                {isSubResult && isAr
+                  ? lastResult.result === 'CHECK_IN'
+                    ? `تم تسجيل الدخول بالاشتراك بنجاح. امسح الكود عند الخروج لخصم رحلة واحدة (متبقي ${lastResult.ticket?.booking.stopCount ?? 0} رحلة).`
+                    : lastResult.result === 'CHECK_OUT'
+                      ? `تم تسجيل الخروج وخصم رحلة واحدة بنجاح — متبقي ${lastResult.ticket?.booking.stopCount ?? 0} رحلة في اشتراكك.`
+                      : resultVisual.arabicMsg
+                  : isAr
+                    ? resultVisual.arabicMsg
+                    : lastResult.message}
               </Text>
 
               {lastResult.ticket ? (
@@ -656,17 +711,32 @@ export default function StaffScannerScreen() {
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>
-                      {isAr ? 'المسار' : 'Route'}
+                      {isSubResult
+                        ? isAr
+                          ? 'خطة الاشتراك'
+                          : 'Subscription'
+                        : isAr
+                          ? 'المسار'
+                          : 'Route'}
                     </Text>
                     <Text numberOfLines={1} style={styles.detailValue}>
-                      {localizeTransitText(lastResult.ticket.booking.originName, isAr)}{' '}
-                      {isAr ? '←' : '→'}{' '}
-                      {localizeTransitText(lastResult.ticket.booking.destinationName, isAr)}
+                      {isSubResult
+                        ? localizeTransitText(
+                            lastResult.ticket.booking.originName,
+                            isAr
+                          )
+                        : `${localizeTransitText(lastResult.ticket.booking.originName, isAr)} ${isAr ? '←' : '→'} ${localizeTransitText(lastResult.ticket.booking.destinationName, isAr)}`}
                     </Text>
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>
-                      {isAr ? 'كود التذكرة' : 'Ticket Code'}
+                      {isSubResult
+                        ? isAr
+                          ? 'كود الاشتراك'
+                          : 'Pass Code'
+                        : isAr
+                          ? 'كود التذكرة'
+                          : 'Ticket Code'}
                     </Text>
                     <Text style={styles.detailValue}>
                       {lastResult.ticket.ticketCode}
@@ -674,11 +744,20 @@ export default function StaffScannerScreen() {
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>
-                      {isAr ? 'الأجرة' : 'Fare'}
+                      {isSubResult
+                        ? isAr
+                          ? 'الرحلات المتبقية'
+                          : 'Trips Left'
+                        : isAr
+                          ? 'الأجرة'
+                          : 'Fare'}
                     </Text>
                     <Text style={styles.detailValue}>
-                      {lastResult.ticket.booking.totalAmount}{' '}
-                      {isAr ? 'ج.م' : lastResult.ticket.booking.currency}
+                      {isSubResult
+                        ? isAr
+                          ? `${lastResult.ticket.booking.stopCount} رحلة`
+                          : `${lastResult.ticket.booking.stopCount} trips`
+                        : `${lastResult.ticket.booking.totalAmount} ${isAr ? 'ج.م' : lastResult.ticket.booking.currency}`}
                     </Text>
                   </View>
                   {lastResult.ticket.checkedInAt ? (

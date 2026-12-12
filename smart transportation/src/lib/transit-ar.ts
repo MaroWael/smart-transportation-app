@@ -304,6 +304,25 @@ const EXACT_AR: Record<string, string> = {
   '50 EGP': '50 ج.م',
   '250 EGP': '250 ج.م',
   '300 EGP / min': '300 ج.م / دقيقة',
+
+  // ---- Official Subscription Plan Names ----
+  'Metro Monthly · 1 Zone': 'اشتراك مترو شهري · منطقة واحدة',
+  'Metro Monthly · 2 Zones': 'اشتراك مترو شهري · منطقتين',
+  'Metro Monthly · 3–4 Zones': 'اشتراك مترو شهري · 3 أو 4 مناطق',
+  'Metro Monthly · All Lines (5–6 Zones)': 'اشتراك مترو شهري · كل الخطوط',
+  'Metro Quarterly · 1 Zone': 'اشتراك مترو ربع سنوي · منطقة واحدة',
+  'Metro Quarterly · 2 Zones': 'اشتراك مترو ربع سنوي · منطقتين',
+  'Metro Quarterly · 3–4 Zones': 'اشتراك مترو ربع سنوي · 3 أو 4 مناطق',
+  'Metro Quarterly · All Lines': 'اشتراك مترو ربع سنوي · كل الخطوط',
+  'Student Quarterly · 1 Stage': 'اشتراك طلبة ربع سنوي · مرحلة واحدة',
+  'Student Quarterly · 2 Stages': 'اشتراك طلبة ربع سنوي · مرحلتين',
+  'Student Quarterly · 3–4 Stages': 'اشتراك طلبة ربع سنوي · 3 أو 4 مراحل',
+  'Student Quarterly · All Lines': 'اشتراك طلبة ربع سنوي · كل الخطوط',
+  'Seniors (60+) Monthly · 1 Zone': 'اشتراك كبار السن (+60) شهري · منطقة واحدة',
+  'Seniors (60+) Monthly · 2 Zones': 'اشتراك كبار السن (+60) شهري · منطقتين',
+  'Seniors (60+) Monthly · All Lines': 'اشتراك كبار السن (+60) شهري · كل الخطوط',
+  'Ring Road BRT Monthly · Standard': 'اشتراك الأتوبيس الترددي الشهري · عادي',
+  'Ring Road BRT Monthly · Full Ring': 'اشتراك الأتوبيس الترددي الشهري · الدائري كامل',
 };
 
 /**
