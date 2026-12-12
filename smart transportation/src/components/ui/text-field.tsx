@@ -71,12 +71,15 @@ export function TextField({
     writingDirection: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr',
   };
 
+  const dirStyle = { direction: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
+
   return (
-    <View ref={fieldRef} collapsable={false} style={styles.field}>
+    <View ref={fieldRef} collapsable={false} style={[styles.field, dirStyle]}>
       <Text style={[styles.label, rtlTextStyle, { color: theme.textPrimary }]}>{label}</Text>
       <View
         style={[
           styles.inputContainer,
+          dirStyle,
           {
             borderRadius: theme.radius.input,
             backgroundColor: focused ? theme.surface : theme.surfaceAlt,

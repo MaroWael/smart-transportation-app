@@ -27,6 +27,7 @@ import {
   fetchTicketValidations,
   TicketValidationLogItem,
 } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 /**
  * Lightweight 60fps spring-press wrapper for tactile card taps on Home.
@@ -540,7 +541,7 @@ export default function HomeScreen() {
                   numberOfLines={1}
                   style={[styles.actionLabel, { color: theme.textPrimary }]}
                 >
-                  Ring Road BRT
+                  {t('home.buses')}
                 </Text>
               </Card>
             ) : null}
@@ -556,7 +557,7 @@ export default function HomeScreen() {
                       : '/map') as any
                 )
               }
-              accessibilityLabel="Transit Map"
+              accessibilityLabel={t('home.liveMap')}
               style={styles.actionCard}
               contentStyle={styles.actionCardContent}
             >
@@ -572,7 +573,7 @@ export default function HomeScreen() {
                 numberOfLines={1}
                 style={[styles.actionLabel, { color: theme.textPrimary }]}
               >
-                Live Map
+                {t('home.liveMap')}
               </Text>
             </Card>
           </View>
@@ -582,7 +583,7 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeaderRow}>
             <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-              Recent Scans
+              {t('home.recentScans')}
             </Text>
             {recentScans.length > 0 ? (
               <Pressable
@@ -590,7 +591,7 @@ export default function HomeScreen() {
                 onPress={() => router.push('/staff/scanner' as any)}
               >
                 <Text style={[styles.seeAllText, { color: theme.primary }]}>
-                  Open scanner
+                  {t('home.openScanner')}
                 </Text>
               </Pressable>
             ) : null}
@@ -607,12 +608,12 @@ export default function HomeScreen() {
                 <Ionicons name="scan-outline" size={26} color={theme.primary} />
               </View>
               <Text style={[styles.emptyTitle, { color: theme.textPrimary }]}>
-                No scans yet
+                {t('home.noScansYet')}
               </Text>
               <Text
                 style={[styles.emptySubtitle, { color: theme.textSecondary }]}
               >
-                Tap “Scan Passenger Ticket” above to verify QR passes at the gate.
+                {t('home.noScansSub')}
               </Text>
             </Card>
           ) : (
@@ -662,7 +663,7 @@ export default function HomeScreen() {
                         ]}
                       >
                         {scan.ticket
-                          ? `${scan.ticket.booking.originName} → ${scan.ticket.booking.destinationName}`
+                          ? `${localizeTransitText(scan.ticket.booking.originName, isRtl)} ${isRtl ? '←' : '→'} ${localizeTransitText(scan.ticket.booking.destinationName, isRtl)}`
                           : scan.scannedCode}
                       </Text>
                       <Text
@@ -673,11 +674,25 @@ export default function HomeScreen() {
                       >
                         {scan.ticket
                           ? `${scan.ticket.ticketCode} • ${scan.ticket.booking.passengerName}`
-                          : (scan.notes ?? 'Invalid code')}
+                          : (scan.notes ?? (isRtl ? 'كود مش سليم' : 'Invalid code'))}
                       </Text>
                     </View>
                     <Badge
-                      label={scan.result.replace('_', ' ')}
+                      label={
+                        isRtl
+                          ? scan.result === 'CHECK_IN'
+                            ? 'دخول'
+                            : scan.result === 'CHECK_OUT'
+                              ? 'خروج'
+                              : scan.result === 'VALID'
+                                ? 'سليمة'
+                                : scan.result === 'ALREADY_USED'
+                                  ? 'مستخدمة'
+                                  : scan.result === 'WRONG_TRANSPORT_MODE'
+                                    ? 'وسيلة غلط'
+                                    : 'مرفوضة'
+                          : scan.result.replace(/_/g, ' ')
+                      }
                       variant={isValid ? 'success' : 'neutral'}
                       size="sm"
                     />
@@ -1008,23 +1023,48 @@ export default function HomeScreen() {
                       numberOfLines={1}
                       style={[styles.recentRoute, { color: theme.textPrimary }]}
                     >
-                      {b.originName} → {b.destinationName}
+                      {localizeTransitText(b.originName, isRtl)} {isRtl ? '←' : '→'}{' '}
+                      {localizeTransitText(b.destinationName, isRtl)}
                     </Text>
                     <Text
                       style={[styles.recentMeta, { color: theme.textSecondary }]}
                     >
-                      {b.ticket ? b.ticket.ticketCode : b.status} •{' '}
-                      {b.totalAmount} {b.currency}
+                      {b.ticket
+                        ? b.ticket.ticketCode
+                        : isRtl
+                          ? b.status === 'CONFIRMED'
+                            ? 'مؤكدة'
+                            : b.status === 'PENDING'
+                              ? 'قيد الانتظار'
+                              : b.status === 'CANCELLED'
+                                ? 'ملغية'
+                                : b.status
+                          : b.status}{' '}
+                      • {b.totalAmount} {isRtl ? 'ج.م' : b.currency}
                     </Text>
                   </View>
 
                   <Badge
                     label={
                       b.ticket?.status === 'CHECKED_IN'
-                        ? 'Checked In'
+                        ? isRtl
+                          ? 'تم الدخول'
+                          : 'Checked In'
                         : isActive
-                          ? 'QR Ready'
-                          : (b.ticket?.status ?? b.status)
+                          ? isRtl
+                            ? 'التذكرة جاهزة'
+                            : 'QR Ready'
+                          : isRtl
+                            ? (b.ticket?.status ?? b.status) === 'USED'
+                              ? 'مستخدمة'
+                              : (b.ticket?.status ?? b.status) === 'EXPIRED'
+                                ? 'منتهية'
+                                : (b.ticket?.status ?? b.status) === 'CANCELLED'
+                                  ? 'ملغية'
+                                  : (b.ticket?.status ?? b.status) === 'PENDING'
+                                    ? 'قيد الانتظار'
+                                    : 'مؤكدة'
+                            : (b.ticket?.status ?? b.status)
                     }
                     variant={isActive ? 'accent' : 'neutral'}
                     size="sm"

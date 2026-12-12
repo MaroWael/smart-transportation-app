@@ -23,6 +23,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/hooks/use-theme';
 import { spacing } from '@/constants/theme';
@@ -69,6 +70,9 @@ export function Screen({
   scrollable = true,
   refreshControl,
 }: ScreenProps) {
+  const { i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
+  const dirStyle = { direction: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
   const theme = useTheme();
   const [fadeAnim] = useState(() => new Animated.Value(0));
   const [slideAnim] = useState(() => new Animated.Value(12));
@@ -259,7 +263,7 @@ export function Screen({
   const innerContent = (
     <Animated.View style={animatedStyle}>
       <View style={styles.center}>
-        <View style={styles.maxWidthContainer}>{children}</View>
+        <View style={[styles.maxWidthContainer, dirStyle]}>{children}</View>
       </View>
     </Animated.View>
   );
@@ -269,6 +273,7 @@ export function Screen({
       <SafeAreaView
         style={[
           styles.safeArea,
+          dirStyle,
           { backgroundColor: theme.background },
           style,
         ]}
