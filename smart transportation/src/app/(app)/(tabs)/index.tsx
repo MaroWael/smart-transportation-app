@@ -721,7 +721,18 @@ export default function HomeScreen() {
 
   return (
     <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
-    <Screen scrollable={false}>
+    <Screen
+      scrollable
+      contentContainerStyle={styles.homeScrollContent}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={theme.primary}
+          colors={[theme.primary]}
+        />
+      }
+    >
       {/* Top Bar: User Greeting + Avatar */}
       <Animated.View style={[styles.topHeader, sectionAnimStyle(enterHeader)]}>
         <View style={styles.greetingContainer}>
@@ -1081,6 +1092,9 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  homeScrollContent: {
+    paddingBottom: spacing.lg,
+  },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',

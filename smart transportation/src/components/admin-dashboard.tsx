@@ -264,7 +264,7 @@ export function AdminDashboard() {
   const firstName = user?.fullName?.trim()?.split(/\s+/)?.[0] ?? 'Admin';
 
   return (
-    <Screen scrollable>
+    <Screen scrollable contentContainerStyle={styles.dashboardScrollContent}>
       {/* Top Executive Header */}
       <Animated.View style={[styles.topHeader, sectionAnim(enterHeader)]}>
         <View style={{ flex: 1 }}>
@@ -637,6 +637,9 @@ export function AdminDashboard() {
 }
 
 const styles = StyleSheet.create({
+  dashboardScrollContent: {
+    paddingBottom: spacing.lg,
+  },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -659,17 +662,18 @@ const styles = StyleSheet.create({
   rolePillText: {
     fontFamily: fontFamily.bold,
     fontSize: 10,
-    letterSpacing: 0.7,
+    includeFontPadding: false,
   },
   greetingTitle: {
     fontFamily: fontFamily.bold,
     fontSize: 22,
-    letterSpacing: -0.4,
+    includeFontPadding: false,
   },
   greetingSub: {
     fontFamily: fontFamily.regular,
     fontSize: 12.5,
     marginTop: 1,
+    includeFontPadding: false,
   },
   heroWrap: {
     marginBottom: spacing.md,
@@ -710,13 +714,14 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: 10,
     color: '#FFFFFF',
-    letterSpacing: 0.8,
+    includeFontPadding: false,
   },
   heroPeriod: {
     fontFamily: fontFamily.regular,
     fontSize: 12,
     color: 'rgba(255,255,255,0.85)',
     flexShrink: 1,
+    includeFontPadding: false,
   },
   kpiGrid: {
     flexDirection: 'row',
