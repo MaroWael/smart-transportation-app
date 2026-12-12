@@ -25,10 +25,12 @@ import {
   StripeTestCardToken,
   TestPaymentOutcome,
 } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 export default function TicketDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const router = useRouter();
   const { token, logout } = useAuth();
@@ -185,8 +187,12 @@ export default function TicketDetailScreen() {
                       />
                       <Text style={styles.passModeText}>
                         {booking.transportType === 'METRO'
-                          ? 'CAIRO METRO PASS'
-                          : `RING ROAD BRT · ${booking.busRoute?.code ?? 'BRT'}`}
+                          ? isAr
+                            ? 'تذكرة مترو القاهرة'
+                            : 'CAIRO METRO PASS'
+                          : isAr
+                            ? `الأتوبيس الترددي · ${localizeTransitText(booking.busRoute?.code ?? 'BRT', true)}`
+                            : `RING ROAD BRT · ${booking.busRoute?.code ?? 'BRT'}`}
                       </Text>
                     </View>
                     <View style={styles.passStatusPill}>
@@ -198,24 +204,28 @@ export default function TicketDetailScreen() {
 
                   <View style={styles.passRouteRow}>
                     <View style={styles.passEndpoint}>
-                      <Text style={styles.passEndpointLabel}>FROM</Text>
+                      <Text style={styles.passEndpointLabel}>
+                        {isAr ? 'من' : 'FROM'}
+                      </Text>
                       <Text numberOfLines={2} style={styles.passEndpointName}>
-                        {booking.originName}
+                        {localizeTransitText(booking.originName, isAr)}
                       </Text>
                     </View>
                     <Ionicons
-                      name="arrow-forward"
+                      name={isAr ? 'arrow-back' : 'arrow-forward'}
                       size={20}
                       color="#A7F3D0"
                       style={styles.passArrow}
                     />
                     <View style={[styles.passEndpoint, styles.passEndpointRight]}>
-                      <Text style={styles.passEndpointLabel}>TO</Text>
+                      <Text style={styles.passEndpointLabel}>
+                        {isAr ? 'إلى' : 'TO'}
+                      </Text>
                       <Text
                         numberOfLines={2}
                         style={[styles.passEndpointName, styles.textRight]}
                       >
-                        {booking.destinationName}
+                        {localizeTransitText(booking.destinationName, isAr)}
                       </Text>
                     </View>
                   </View>
@@ -255,7 +265,9 @@ export default function TicketDetailScreen() {
                   <Text
                     style={[styles.qrCaption, { color: theme.textSecondary }]}
                   >
-                    Scan at station gate or show to ticket inspector
+                    {isAr
+                      ? 'امسح الكود عند البوابة أو اعرضه للمفتش'
+                      : 'Scan at station gate or show to ticket inspector'}
                   </Text>
 
                   <View
@@ -265,7 +277,7 @@ export default function TicketDetailScreen() {
                       <Text
                         style={[styles.metaLabel, { color: theme.textSecondary }]}
                       >
-                        TICKET CODE
+                        {isAr ? 'كود التذكرة' : 'TICKET CODE'}
                       </Text>
                       <Text
                         style={[styles.metaValue, { color: theme.textPrimary }]}
@@ -277,12 +289,12 @@ export default function TicketDetailScreen() {
                       <Text
                         style={[styles.metaLabel, { color: theme.textSecondary }]}
                       >
-                        FARE PAID
+                        {isAr ? 'الأجرة المدفوعة' : 'FARE PAID'}
                       </Text>
                       <Text
                         style={[styles.metaValue, { color: theme.primary }]}
                       >
-                        {booking.totalAmount} {booking.currency}
+                        {booking.totalAmount} {isAr ? 'ج.م' : booking.currency}
                       </Text>
                     </View>
                   </View>
@@ -292,23 +304,29 @@ export default function TicketDetailScreen() {
                       <Text
                         style={[styles.metaLabel, { color: theme.textSecondary }]}
                       >
-                        STOPS
+                        {isAr ? 'المحطات' : 'STOPS'}
                       </Text>
                       <Text
                         style={[styles.metaValueSmall, { color: theme.textPrimary }]}
                       >
                         {booking.transportType === 'METRO'
-                          ? `${booking.stopCount} stations`
+                          ? isAr
+                            ? `${booking.stopCount} محطة`
+                            : `${booking.stopCount} stations`
                           : booking.distanceKm !== null
-                            ? `${booking.stopCount} stops • ${booking.distanceKm} km`
-                            : `${booking.stopCount} stops`}
+                            ? isAr
+                              ? `${booking.stopCount} محطة • ${booking.distanceKm} كم`
+                              : `${booking.stopCount} stops • ${booking.distanceKm} km`
+                            : isAr
+                              ? `${booking.stopCount} محطة`
+                              : `${booking.stopCount} stops`}
                       </Text>
                     </View>
                     <View style={[styles.metaCell, styles.metaCellRight]}>
                       <Text
                         style={[styles.metaLabel, { color: theme.textSecondary }]}
                       >
-                        VALID UNTIL
+                        {isAr ? 'صالحة حتى' : 'VALID UNTIL'}
                       </Text>
                       <Text
                         style={[styles.metaValueSmall, { color: theme.textPrimary }]}
@@ -328,26 +346,27 @@ export default function TicketDetailScreen() {
                     style={[styles.policyStrip, { borderTopColor: theme.border }]}
                   >
                     <View style={styles.policyChipsRow}>
-                      {['Non-refundable', 'Single-use', 'Non-transferable'].map(
-                        (tag) => (
-                          <View
-                            key={tag}
+                      {(isAr
+                        ? ['غير قابلة للاسترداد', 'استخدام مرة واحدة', 'شخصية']
+                        : ['Non-refundable', 'Single-use', 'Non-transferable']
+                      ).map((tag) => (
+                        <View
+                          key={tag}
+                          style={[
+                            styles.policyChip,
+                            { backgroundColor: theme.surfaceAlt },
+                          ]}
+                        >
+                          <Text
                             style={[
-                              styles.policyChip,
-                              { backgroundColor: theme.surfaceAlt },
+                              styles.policyChipText,
+                              { color: theme.textSecondary },
                             ]}
                           >
-                            <Text
-                              style={[
-                                styles.policyChipText,
-                                { color: theme.textSecondary },
-                              ]}
-                            >
-                              {tag}
-                            </Text>
-                          </View>
-                        )
-                      )}
+                            {tag}
+                          </Text>
+                        </View>
+                      ))}
                     </View>
                     <Pressable
                       accessibilityRole="button"
@@ -362,10 +381,10 @@ export default function TicketDetailScreen() {
                       <Text
                         style={[styles.policyRulesText, { color: theme.primary }]}
                       >
-                        Transit Rules & Fines
+                        {isAr ? 'قواعد وغرامات النقل' : 'Transit Rules & Fines'}
                       </Text>
                       <Ionicons
-                        name="chevron-forward"
+                        name={isAr ? 'chevron-back' : 'chevron-forward'}
                         size={14}
                         color={theme.primary}
                       />
@@ -377,13 +396,13 @@ export default function TicketDetailScreen() {
               {/* Clean Post-Booking Navigation Actions */}
               <View style={styles.doneActions}>
                 <Button onPress={() => router.replace('/(app)/(tabs)' as any)}>
-                  Back to Home
+                  {isAr ? 'العودة للرئيسية' : 'Back to Home'}
                 </Button>
                 <Button
                   variant="secondary"
                   onPress={() => router.replace('/tickets' as any)}
                 >
-                  View All Tickets
+                  {isAr ? 'عرض كل التذاكر' : 'View All Tickets'}
                 </Button>
               </View>
             </>

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -20,6 +21,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { fontFamily, spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { ApiError } from '@/lib/api';
+import { localizeTransitText } from '@/lib/transit-ar';
 import {
   BusRouteDetail,
   CongestionLevel,
@@ -628,6 +630,8 @@ function buildMapLibreWebViewHtml(
 }
 
 export default function InteractiveMapScreen() {
+  const { i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ layer?: string }>();
@@ -908,16 +912,20 @@ export default function InteractiveMapScreen() {
             pressed && { opacity: 0.8 },
           ]}
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons
+            name={isAr ? 'arrow-forward' : 'arrow-back'}
+            size={20}
+            color="#0F172A"
+          />
         </Pressable>
 
         <View style={styles.layerPillGroup}>
           {(
             [
-              { key: 'ALL', label: 'All' },
-              { key: 'METRO', label: 'Metro' },
-              { key: 'BRT', label: 'BRT' },
-              { key: 'TRAFFIC', label: 'Traffic' },
+              { key: 'ALL', label: isAr ? 'الكل' : 'All' },
+              { key: 'METRO', label: isAr ? 'المترو' : 'Metro' },
+              { key: 'BRT', label: isAr ? 'الترددي' : 'BRT' },
+              { key: 'TRAFFIC', label: isAr ? 'المرور' : 'Traffic' },
             ] as const
           ).map((tab) => {
             const active = layerMode === tab.key;
@@ -974,10 +982,14 @@ export default function InteractiveMapScreen() {
           <View style={styles.metroFilterPillRow}>
             {(
               [
-                { num: null, label: 'All Lines', color: theme.primary },
-                { num: 1, label: 'Line 1', color: '#1565C0' },
-                { num: 2, label: 'Line 2', color: '#D32F2F' },
-                { num: 3, label: 'Line 3', color: '#2E7D32' },
+                {
+                  num: null,
+                  label: isAr ? 'كل الخطوط' : 'All Lines',
+                  color: theme.primary,
+                },
+                { num: 1, label: isAr ? 'الخط 1' : 'Line 1', color: '#1565C0' },
+                { num: 2, label: isAr ? 'الخط 2' : 'Line 2', color: '#D32F2F' },
+                { num: 3, label: isAr ? 'الخط 3' : 'Line 3', color: '#2E7D32' },
               ] as const
             ).map((opt) => {
               const active = selectedMetroLine === opt.num;
@@ -1026,9 +1038,21 @@ export default function InteractiveMapScreen() {
           <View style={styles.metroFilterPillRow}>
             {(
               [
-                { code: null, label: 'All BRT', color: '#7C3AED' },
-                { code: 'BRT-1', label: 'Phase 1', color: '#7C3AED' },
-                { code: 'BRT-2', label: 'Phase 2', color: '#A855F7' },
+                {
+                  code: null,
+                  label: isAr ? 'كل الترددي' : 'All BRT',
+                  color: '#7C3AED',
+                },
+                {
+                  code: 'BRT-1',
+                  label: isAr ? 'المرحلة 1' : 'Phase 1',
+                  color: '#7C3AED',
+                },
+                {
+                  code: 'BRT-2',
+                  label: isAr ? 'المرحلة 2' : 'Phase 2',
+                  color: '#A855F7',
+                },
               ] as const
             ).map((opt) => {
               const active = selectedBrtCode === opt.code;
@@ -1094,20 +1118,26 @@ export default function InteractiveMapScreen() {
                 <View style={styles.liveRow}>
                   <View style={styles.liveDot} />
                   <Text style={[styles.liveEyebrow, { color: theme.primary }]}>
-                    LIVE CAIRO TRAFFIC
+                    {isAr ? 'مرور القاهرة المباشر' : 'LIVE CAIRO TRAFFIC'}
                   </Text>
                 </View>
                 <Text
                   numberOfLines={1}
                   style={[styles.periodTitle, { color: theme.textPrimary }]}
                 >
-                  {traffic.context.periodLabel}
+                  {localizeTransitText(traffic.context.periodLabel, isAr)}
                 </Text>
               </View>
 
               <View style={styles.expandChip}>
                 <Text style={styles.expandChipText}>
-                  {sheetExpanded ? 'Hide' : `${traffic.segments.length} routes`}
+                  {sheetExpanded
+                    ? isAr
+                      ? 'إخفاء'
+                      : 'Hide'
+                    : isAr
+                      ? `${traffic.segments.length} محور`
+                      : `${traffic.segments.length} routes`}
                 </Text>
                 <Ionicons
                   name={sheetExpanded ? 'chevron-down' : 'chevron-up'}
@@ -1122,17 +1152,21 @@ export default function InteractiveMapScreen() {
               <View style={styles.miniSummaryGroup}>
                 <View style={styles.miniDotItem}>
                   <View style={[styles.dot, { backgroundColor: '#DC2626' }]} />
-                  <Text style={styles.miniCount}>{traffic.summary.high} High</Text>
+                  <Text style={styles.miniCount}>
+                    {traffic.summary.high} {isAr ? 'مرتفع' : 'High'}
+                  </Text>
                 </View>
                 <View style={styles.miniDotItem}>
                   <View style={[styles.dot, { backgroundColor: '#D97706' }]} />
                   <Text style={styles.miniCount}>
-                    {traffic.summary.moderate} Mod
+                    {traffic.summary.moderate} {isAr ? 'متوسط' : 'Mod'}
                   </Text>
                 </View>
                 <View style={styles.miniDotItem}>
                   <View style={[styles.dot, { backgroundColor: '#16A34A' }]} />
-                  <Text style={styles.miniCount}>{traffic.summary.low} Low</Text>
+                  <Text style={styles.miniCount}>
+                    {traffic.summary.low} {isAr ? 'منخفض' : 'Low'}
+                  </Text>
                 </View>
               </View>
 
@@ -1140,7 +1174,9 @@ export default function InteractiveMapScreen() {
                 <View style={[styles.metroLineDot, { backgroundColor: '#1565C0' }]} />
                 <View style={[styles.metroLineDot, { backgroundColor: '#D32F2F' }]} />
                 <View style={[styles.metroLineDot, { backgroundColor: '#2E7D32' }]} />
-                <Text style={styles.metroLegendLbl}>M1·2·3</Text>
+                <Text style={styles.metroLegendLbl}>
+                  {isAr ? 'مترو 1·2·3' : 'M1·2·3'}
+                </Text>
               </View>
             </View>
           </Pressable>
@@ -1153,6 +1189,13 @@ export default function InteractiveMapScreen() {
           >
             {traffic.segments.map((seg) => {
               const c = TRAFFIC_COLORS[seg.congestionLevel];
+              const levelLabel = !isAr
+                ? c.label
+                : seg.congestionLevel === 'HIGH'
+                  ? 'مرتفع'
+                  : seg.congestionLevel === 'MODERATE'
+                    ? 'متوسط'
+                    : 'منخفض';
               return (
                 <Pressable
                   key={seg.id}
@@ -1177,10 +1220,11 @@ export default function InteractiveMapScreen() {
                           { color: theme.primary },
                         ]}
                       >
-                        {seg.busRouteCode}
+                        {localizeTransitText(seg.busRouteCode, isAr)}
                       </Text>
                       <Text style={styles.corridorStats}>
-                        {seg.averageSpeedKmh} km/h · +{seg.delayMinutes} min
+                        {seg.averageSpeedKmh} {isAr ? 'كم/س' : 'km/h'} · +
+                        {seg.delayMinutes} {isAr ? 'د' : 'min'}
                       </Text>
                     </View>
                     <Text
@@ -1190,12 +1234,12 @@ export default function InteractiveMapScreen() {
                         { color: theme.textPrimary },
                       ]}
                     >
-                      {seg.segmentName}
+                      {localizeTransitText(seg.segmentName, isAr)}
                     </Text>
                   </View>
                   <View style={[styles.levelPill, { backgroundColor: c.bg }]}>
                     <Text style={[styles.levelPillText, { color: c.fg }]}>
-                      {c.label}
+                      {levelLabel}
                     </Text>
                   </View>
                 </Pressable>

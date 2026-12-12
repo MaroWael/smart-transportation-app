@@ -23,6 +23,7 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { fontSize, fontFamily, spacing, Theme } from '@/constants/theme';
 import { useMetroLine } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 const LINE3_ROD_EL_FARAG_STATIONS = new Set([
   'sudan',
@@ -48,7 +49,8 @@ const LINE3_CAIRO_UNI_STATIONS = new Set([
 
 export default function MetroLineDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const { data: line, loading, error, refetch } = useMetroLine(id);
 
@@ -134,7 +136,8 @@ export default function MetroLineDetailScreen() {
     const query = searchQuery.trim().toLowerCase();
     if (!query) return branchFiltered;
     return branchFiltered.filter((s) =>
-      s.nameEn.toLowerCase().includes(query)
+      s.nameEn.toLowerCase().includes(query) ||
+      localizeTransitText(s.nameEn, true).includes(query)
     );
   }, [normalizedStations, selectedBranch, searchQuery]);
 
@@ -172,7 +175,7 @@ export default function MetroLineDetailScreen() {
       }
     >
       <ScreenHeader
-        title={line ? line.nameEn : t('metro.lineDetail')}
+        title={line ? localizeTransitText(line.nameEn, isAr) : t('metro.lineDetail')}
         subtitle={
           line
             ? t('metro.stationsCount', { count: totalStations })
@@ -238,7 +241,7 @@ export default function MetroLineDetailScreen() {
                 <Text
                   style={[styles.headerTitle, { color: theme.textPrimary }]}
                 >
-                  {line.nameEn}
+                  {localizeTransitText(line.nameEn, isAr)}
                 </Text>
                 <Text
                   style={[styles.headerSubtitle, { color: theme.textSecondary }]}
@@ -472,7 +475,7 @@ export default function MetroLineDetailScreen() {
                             },
                           ]}
                         >
-                          {station.nameEn}
+                          {localizeTransitText(station.nameEn, isAr)}
                         </Text>
                         {isTerminal ? (
                           <Badge
@@ -676,7 +679,7 @@ export default function MetroLineDetailScreen() {
                                   },
                                 ]}
                               >
-                                {station.nameEn}
+                                {localizeTransitText(station.nameEn, isAr)}
                               </Text>
 
                               {(isTerminal || station.isInterchange) ? (
@@ -818,7 +821,7 @@ export default function MetroLineDetailScreen() {
                             },
                           ]}
                         >
-                          {station.nameEn}
+                          {localizeTransitText(station.nameEn, isAr)}
                         </Text>
                         {isTerminal ? (
                           <Badge

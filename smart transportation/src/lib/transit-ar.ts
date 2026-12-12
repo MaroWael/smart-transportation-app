@@ -5,21 +5,29 @@
  */
 
 const EXACT_AR: Record<string, string> = {
-  // ---- Metro Lines ----
+  // ---- Metro Lines (exact DB strings) ----
   'Line 1': 'الخط الأول',
   'Line 2': 'الخط الثاني',
   'Line 3': 'الخط الثالث',
   'Metro Line 1': 'مترو الخط الأول',
   'Metro Line 2': 'مترو الخط الثاني',
   'Metro Line 3': 'مترو الخط الثالث',
+  'Line 1 (Helwan - New El-Marg)': 'الخط الأول (حلوان – المرج الجديدة)',
+  'Line 2 (Shubra El-Kheima - El-Mounib)': 'الخط الثاني (شبرا الخيمة – المنيب)',
+  'Line 3 (Adly Mansour - Rod El-Farag Corridor / Cairo University)':
+    'الخط الثالث (عدلي منصور – محور روض الفرج / جامعة القاهرة)',
   'Line 1 (Helwan – New El-Marg)': 'الخط الأول (حلوان – المرج الجديدة)',
   'Line 2 (Shubra El-Kheima – El-Moneib)': 'الخط الثاني (شبرا الخيمة – المنيب)',
   'Line 3 (Adly Mansour – Kit Kat / Rod El-Farag / Cairo Univ.)':
     'الخط الثالث (عدلي منصور – الكيت كات / روض الفرج / جامعة القاهرة)',
 
-  // ---- Ring Road BRT Routes ----
+  // ---- Ring Road BRT Routes (exact DB strings) ----
   'Ring Road BRT Phase 1': 'الأتوبيس الترددي — المرحلة الأولى',
   'Ring Road BRT Phase 2': 'الأتوبيس الترددي — المرحلة الثانية',
+  'Ring Road BRT Phase 1 (Alexandria Agric. Rd - Police Academy)':
+    'الأتوبيس الترددي م1 (إسكندرية الزراعي – أكاديمية الشرطة)',
+  'Ring Road BRT Phase 2 (Police Academy - Maadi - GEM)':
+    'الأتوبيس الترددي م2 (أكاديمية الشرطة – المعادي – المتحف الكبير)',
   'BRT-1': 'ترددي 1',
   'BRT-2': 'ترددي 2',
   M1: 'مترو 1',
@@ -137,6 +145,36 @@ const EXACT_AR: Record<string, string> = {
   'Boulak El-Dakrour': 'بولاق الدكرور',
   Mohandessin: 'المهندسين',
   Ramses: 'رمسيس',
+
+  // Exact DB spelling variants for Metro stations
+  Abbassiya: 'العباسية',
+  'Bab El-Shaariya': 'باب الشعرية',
+  'El-Bohi': 'البوهي',
+  'El-Khalafawy': 'الخلفاوي',
+  'El-Mazallat': 'المظلات',
+  'El-Mounib': 'المنيب',
+  'El-Shams Club': 'نادي الشمس',
+  'Gamaat El-Dowal': 'جامعة الدول العربية',
+  'Helmeyat El-Zaitoun': 'حلمية الزيتون',
+  Massara: 'مسرة',
+  Matareya: 'المطرية',
+
+  // Exact DB spelling variants for Ring Road BRT stops
+  'Alexandria Agricultural Road': 'طريق إسكندرية الزراعي',
+  'Adly Mansour (Metro L3 & LRT)': 'عدلي منصور (مترو 3 والقطار الكهربائي)',
+  'Autostrad Maadi': 'أوتوستراد المعادي',
+  Bahtim: 'بهتيم',
+  'Dar El-Salam (Ring Road)': 'دار السلام (الدائري)',
+  'El-Marg (Metro L1)': 'المرج (مترو الخط 1)',
+  'El-Moneib (Metro L2)': 'المنيب (مترو الخط 2)',
+  'El-Qalag': 'القلج',
+  'El-Remaya Square': 'ميدان الرماية',
+  'El-Sharqawya (Col. Ahmed Abdel Rahim)': 'الشرقاوية (العميد أحمد عبد الرحيم)',
+  'General Ibrahim El-Oraby': 'اللواء إبراهيم العرابي',
+  'Grand Egyptian Museum (GEM)': 'المتحف المصري الكبير',
+  'New Cairo (90th Street)': 'القاهرة الجديدة (شارع التسعين)',
+  'Shubra - Banha': 'شبرا – بنها',
+  'Zakat Foundation': 'مؤسسة الزكاة',
 
   // ---- Ring Road BRT Stops ----
   'Alexandria Agric. Rd': 'طريق إسكندرية الزراعي',

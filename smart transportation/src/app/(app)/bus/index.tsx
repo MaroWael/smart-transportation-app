@@ -20,9 +20,11 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { fontSize, fontFamily, spacing } from '@/constants/theme';
 import { useBusRoutes } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 export default function BusRoutesScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
   const theme = useTheme();
   const router = useRouter();
   const { data: routes, loading, error, refetch } = useBusRoutes();
@@ -119,7 +121,7 @@ export default function BusRoutesScreen() {
                 <View style={styles.row}>
                   {/* Bus Code Chip */}
                   <Badge
-                    label={route.code}
+                    label={localizeTransitText(route.code, isAr)}
                     variant="accent"
                     size="md"
                     style={styles.codeBadge}
@@ -131,7 +133,7 @@ export default function BusRoutesScreen() {
                       numberOfLines={1}
                       style={[styles.routeName, { color: theme.textPrimary }]}
                     >
-                      {route.nameEn}
+                      {localizeTransitText(route.nameEn, isAr)}
                     </Text>
                     <Text
                       style={[styles.stopsCount, { color: theme.textSecondary }]}
@@ -141,7 +143,7 @@ export default function BusRoutesScreen() {
                   </View>
 
                   <Ionicons
-                    name="chevron-forward"
+                    name={isAr ? 'chevron-back' : 'chevron-forward'}
                     size={20}
                     color={theme.textSecondary}
                     style={styles.chevron}
