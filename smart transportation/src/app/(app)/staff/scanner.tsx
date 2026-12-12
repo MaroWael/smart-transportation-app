@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -44,10 +44,13 @@ export default function StaffScannerScreen() {
   const dirStyle = { direction: (isAr ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
   const theme = useTheme();
   const router = useRouter();
+  const { tab: initialTab } = useLocalSearchParams<{ tab?: string }>();
   const { user, token, logout } = useAuth();
   const [permission, requestPermission] = useCameraPermissions();
 
-  const [activeTab, setActiveTab] = useState<StaffTab>('SCAN');
+  const [activeTab, setActiveTab] = useState<StaffTab>(
+    initialTab === 'HISTORY' ? 'HISTORY' : 'SCAN'
+  );
   const [torchOn, setTorchOn] = useState(false);
   const [scanLocked, setScanLocked] = useState(false);
   const [validating, setValidating] = useState(false);
@@ -458,7 +461,7 @@ export default function StaffScannerScreen() {
                       </Pressable>
                     </View>
 
-                    <View style={styles.reticleBox}>
+                    <View style={[styles.reticleBox, { direction: 'ltr' }]}>
                       <View style={[styles.corner, styles.cornerTL]} />
                       <View style={[styles.corner, styles.cornerTR]} />
                       <View style={[styles.corner, styles.cornerBL]} />

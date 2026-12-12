@@ -588,10 +588,10 @@ export default function HomeScreen() {
             {recentScans.length > 0 ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => router.push('/staff/scanner' as any)}
+                onPress={() => router.push('/staff/scanner?tab=HISTORY' as any)}
               >
                 <Text style={[styles.seeAllText, { color: theme.primary }]}>
-                  {t('home.openScanner')}
+                  {isRtl ? 'عرض الكل' : t('home.seeAll')}
                 </Text>
               </Pressable>
             ) : null}
