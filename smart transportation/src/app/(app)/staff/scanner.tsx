@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
 import {
@@ -33,10 +34,14 @@ import {
   validateTicketApi,
   ValidationResultType,
 } from '@/lib/transport-api';
+import { localizeTransitText } from '@/lib/transit-ar';
 
 type StaffTab = 'SCAN' | 'HISTORY';
 
 export default function StaffScannerScreen() {
+  const { i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
+  const dirStyle = { direction: (isAr ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
   const theme = useTheme();
   const router = useRouter();
   const { user, token, logout } = useAuth();
@@ -105,8 +110,12 @@ export default function StaffScannerScreen() {
       const key = getStatusErrorKey(err);
       setScanError(
         key === 'errors.networkError'
-          ? 'Network error. Please check your connection and try again.'
-          : 'Could not validate ticket. Please try again.'
+          ? isAr
+            ? 'مشكلة في النت، اتأكد من الاتصال وجرّب تاني.'
+            : 'Network error. Please check your connection and try again.'
+          : isAr
+            ? 'مقدرناش نفحص التذكرة، جرّب تاني.'
+            : 'Could not validate ticket. Please try again.'
       );
       setScanLocked(false);
     } finally {
@@ -132,7 +141,11 @@ export default function StaffScannerScreen() {
   const handleManualSubmit = () => {
     const trimmed = manualCode.trim();
     if (!trimmed) {
-      setScanError('Enter a ticket code (e.g. ST-A1B2C3D4).');
+      setScanError(
+        isAr
+          ? 'اكتب كود التذكرة الأول (مثال: ST-A1B2C3D4).'
+          : 'Enter a ticket code (e.g. ST-A1B2C3D4).'
+      );
       return;
     }
     if (trimmed.startsWith('ST1.')) {
@@ -155,7 +168,9 @@ export default function StaffScannerScreen() {
           icon: 'enter-outline' as const,
           color: '#0B4F8A',
           bg: '#DBEAFE',
-          title: 'Checked In · Entry Granted',
+          title: isAr ? 'تم الدخول · البوابة مفتوحة' : 'Checked In · Entry Granted',
+          badgeLabel: isAr ? 'دخول' : 'CHECK IN',
+          arabicMsg: 'تم تسجيل دخول الراكب بنجاح. التذكرة هتتسجل خروج عند الوصول.',
           badgeVariant: 'accent' as const,
         };
       case 'CHECK_OUT':
@@ -163,7 +178,9 @@ export default function StaffScannerScreen() {
           icon: 'checkmark-done-circle' as const,
           color: '#16A34A',
           bg: '#DCFCE7',
-          title: 'Checked Out · Exit Granted',
+          title: isAr ? 'تم الخروج · الرحلة خلصت' : 'Checked Out · Exit Granted',
+          badgeLabel: isAr ? 'خروج' : 'CHECK OUT',
+          arabicMsg: 'تم تسجيل خروج الراكب بنجاح وانتهت صلاحية التذكرة.',
           badgeVariant: 'success' as const,
         };
       case 'VALID':
@@ -171,7 +188,9 @@ export default function StaffScannerScreen() {
           icon: 'checkmark-circle' as const,
           color: '#16A34A',
           bg: '#DCFCE7',
-          title: 'Valid Ticket',
+          title: isAr ? 'تذكرة سليمة' : 'Valid Ticket',
+          badgeLabel: isAr ? 'سليمة' : 'VALID',
+          arabicMsg: 'التذكرة صالحة للاستخدام.',
           badgeVariant: 'success' as const,
         };
       case 'ALREADY_USED':
@@ -179,7 +198,9 @@ export default function StaffScannerScreen() {
           icon: 'alert-circle' as const,
           color: '#D97706',
           bg: '#FEF3C7',
-          title: 'Already Used',
+          title: isAr ? 'مستخدمة قبل كده' : 'Already Used',
+          badgeLabel: isAr ? 'مستخدمة' : 'ALREADY USED',
+          arabicMsg: 'التذكرة دي اتستخدمت قبل كده ومش صالحة لدخول تاني.',
           badgeVariant: 'neutral' as const,
         };
       case 'EXPIRED':
@@ -187,7 +208,9 @@ export default function StaffScannerScreen() {
           icon: 'time' as const,
           color: '#EA580C',
           bg: '#FFEDD5',
-          title: 'Ticket Expired',
+          title: isAr ? 'التذكرة منتهية' : 'Ticket Expired',
+          badgeLabel: isAr ? 'منتهية' : 'EXPIRED',
+          arabicMsg: 'صلاحية التذكرة انتهت ومش مسموح بالمرور بيها.',
           badgeVariant: 'neutral' as const,
         };
       case 'WRONG_TRANSPORT_MODE':
@@ -195,7 +218,13 @@ export default function StaffScannerScreen() {
           icon: 'swap-horizontal' as const,
           color: '#B91C1C',
           bg: '#FEE2E2',
-          title: 'Wrong Gate · Mode Mismatch',
+          title: isAr ? 'بوابة غلط · وسيلة مختلفة' : 'Wrong Gate · Mode Mismatch',
+          badgeLabel: isAr ? 'وسيلة غلط' : 'WRONG MODE',
+          arabicMsg: isMetroStaff
+            ? 'دي تذكرة أتوبيس ترددي، مش تذكرة مترو القاهرة.'
+            : isBrtStaff
+              ? 'دي تذكرة مترو القاهرة، مش تذكرة الأتوبيس الترددي.'
+              : 'التذكرة دي لوسيلة مواصلات مختلفة عن البوابة دي.',
           badgeVariant: 'neutral' as const,
         };
       default:
@@ -203,7 +232,9 @@ export default function StaffScannerScreen() {
           icon: 'close-circle' as const,
           color: '#DC2626',
           bg: '#FEE2E2',
-          title: 'Invalid Ticket',
+          title: isAr ? 'تذكرة غير صالحة' : 'Invalid Ticket',
+          badgeLabel: isAr ? 'مرفوضة' : 'INVALID',
+          arabicMsg: 'كود التذكرة غير صحيح أو مش موجود في النظام.',
           badgeVariant: 'neutral' as const,
         };
     }
@@ -213,21 +244,28 @@ export default function StaffScannerScreen() {
     return (
       <Screen contentContainerStyle={styles.container}>
         <ScreenHeader
-          title="Staff Scanner"
-          subtitle="Authorized station personnel only"
+          title={isAr ? 'ماسح الموظفين' : 'Staff Scanner'}
+          subtitle={
+            isAr
+              ? 'لموظفي المحطات المصرح لهم فقط'
+              : 'Authorized station personnel only'
+          }
         />
         <Card contentStyle={styles.restrictedCard}>
           <View style={styles.restrictedIcon}>
             <Ionicons name="shield-outline" size={30} color={theme.primary} />
           </View>
           <Text style={[styles.restrictedTitle, { color: theme.textPrimary }]}>
-            Station Staff Access Required
+            {isAr ? 'صلاحية موظف المحطة مطلوبة' : 'Station Staff Access Required'}
           </Text>
           <Text style={[styles.restrictedSub, { color: theme.textSecondary }]}>
-            Sign in with a Station Employee or Admin account to validate
-            passenger QR tickets.
+            {isAr
+              ? 'سجّل دخول بحساب موظف محطة عشان تقدر تفحص تذاكر الـ QR.'
+              : 'Sign in with a Station Employee or Admin account to validate passenger QR tickets.'}
           </Text>
-          <Button onPress={() => router.back()}>Go Back</Button>
+          <Button onPress={() => router.back()}>
+            {isAr ? 'رجوع' : 'Go Back'}
+          </Button>
         </Card>
       </Screen>
     );
@@ -236,7 +274,7 @@ export default function StaffScannerScreen() {
   const resultVisual = lastResult ? getResultVisuals(lastResult.result) : null;
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, dirStyle]}>
       <Screen
         scrollable
         contentContainerStyle={styles.container}
@@ -257,17 +295,29 @@ export default function StaffScannerScreen() {
         <ScreenHeader
           title={
             isMetroStaff
-              ? 'Metro Gate Scanner'
+              ? isAr
+                ? 'ماسح بوابة المترو'
+                : 'Metro Gate Scanner'
               : isBrtStaff
-                ? 'BRT Gate Scanner'
-                : 'Ticket Scanner'
+                ? isAr
+                  ? 'ماسح بوابة الترددي'
+                  : 'BRT Gate Scanner'
+                : isAr
+                  ? 'ماسح التذاكر'
+                  : 'Ticket Scanner'
           }
           subtitle={
             isMetroStaff
-              ? 'Validates Cairo Metro QR passes only'
+              ? isAr
+                ? 'يفحص تذاكر مترو القاهرة فقط'
+                : 'Validates Cairo Metro QR passes only'
               : isBrtStaff
-                ? 'Validates Ring Road BRT QR passes only'
-                : 'Scan passenger QR pass or enter code'
+                ? isAr
+                  ? 'يفحص تذاكر الأتوبيس الترددي فقط'
+                  : 'Validates Ring Road BRT QR passes only'
+                : isAr
+                  ? 'امسح تذكرة الراكب أو اكتب الكود'
+                  : 'Scan passenger QR pass or enter code'
           }
         />
 
@@ -280,8 +330,13 @@ export default function StaffScannerScreen() {
         >
           {(
             [
-              { key: 'SCAN', label: 'QR Scanner' },
-              { key: 'HISTORY', label: `Recent Scans (${logs.length})` },
+              { key: 'SCAN', label: isAr ? 'ماسح الـ QR' : 'QR Scanner' },
+              {
+                key: 'HISTORY',
+                label: isAr
+                  ? `آخر المسح (${logs.length})`
+                  : `Recent Scans (${logs.length})`,
+              },
             ] as const
           ).map((tab) => {
             const selected = activeTab === tab.key;
@@ -325,11 +380,12 @@ export default function StaffScannerScreen() {
                 <View style={styles.permissionBox}>
                   <Ionicons name="qr-code-outline" size={34} color="#94A3B8" />
                   <Text style={styles.permissionTitle}>
-                    Camera unavailable on Web
+                    {isAr ? 'الكاميرا غير متاحة على الويب' : 'Camera unavailable on Web'}
                   </Text>
                   <Text style={styles.permissionSub}>
-                    Use Expo Go on your phone for live QR scanning, or enter the
-                    ticket code below.
+                    {isAr
+                      ? 'استخدم Expo Go على موبايلك للمسح المباشر، أو اكتب كود التذكرة تحت.'
+                      : 'Use Expo Go on your phone for live QR scanning, or enter the ticket code below.'}
                   </Text>
                 </View>
               ) : !permission ? (
@@ -340,10 +396,12 @@ export default function StaffScannerScreen() {
                 <View style={styles.permissionBox}>
                   <Ionicons name="camera-outline" size={36} color="#FFFFFF" />
                   <Text style={styles.permissionTitle}>
-                    Camera access needed
+                    {isAr ? 'محتاجين صلاحية الكاميرا' : 'Camera access needed'}
                   </Text>
                   <Text style={styles.permissionSub}>
-                    Allow camera access to scan passenger QR boarding passes.
+                    {isAr
+                      ? 'اسمح بالوصول للكاميرا عشان تقدر تمسح تذاكر الـ QR.'
+                      : 'Allow camera access to scan passenger QR boarding passes.'}
                   </Text>
                   <Pressable
                     accessibilityRole="button"
@@ -353,7 +411,9 @@ export default function StaffScannerScreen() {
                       { backgroundColor: theme.primary },
                     ]}
                   >
-                    <Text style={styles.grantBtnText}>Enable Camera</Text>
+                    <Text style={styles.grantBtnText}>
+                      {isAr ? 'تفعيل الكاميرا' : 'Enable Camera'}
+                    </Text>
                   </Pressable>
                 </View>
               ) : (
@@ -375,12 +435,18 @@ export default function StaffScannerScreen() {
                       <View style={styles.livePill}>
                         <View style={styles.liveDot} />
                         <Text style={styles.liveText}>
-                          {validating ? 'Validating...' : 'Ready to scan'}
+                          {validating
+                            ? isAr
+                              ? 'جاري الفحص...'
+                              : 'Validating...'
+                            : isAr
+                              ? 'جاهز للمسح'
+                              : 'Ready to scan'}
                         </Text>
                       </View>
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel="Toggle flashlight"
+                        accessibilityLabel={isAr ? 'تشغيل الكشاف' : 'Toggle flashlight'}
                         onPress={() => setTorchOn((prev) => !prev)}
                         style={styles.torchBtn}
                       >
@@ -400,7 +466,9 @@ export default function StaffScannerScreen() {
                     </View>
 
                     <Text style={styles.cameraHint}>
-                      Align the passenger QR code inside the frame
+                      {isAr
+                        ? 'ظبّط كود الـ QR بتاع الراكب جوّه الإطار'
+                        : 'Align the passenger QR code inside the frame'}
                     </Text>
                   </View>
                 </View>
@@ -410,7 +478,7 @@ export default function StaffScannerScreen() {
             {/* Manual Ticket Code Fallback (for 1-phone testing or cracked screens) */}
             <Card contentStyle={styles.manualCardBody}>
               <Text style={[styles.manualLabel, { color: theme.textSecondary }]}>
-                MANUAL TICKET CODE
+                {isAr ? 'كود التذكرة اليدوي' : 'MANUAL TICKET CODE'}
               </Text>
               <View style={styles.manualRow}>
                 <TextInput
@@ -419,7 +487,7 @@ export default function StaffScannerScreen() {
                     setManualCode(val);
                     setScanError(null);
                   }}
-                  placeholder="e.g. ST-A1B2C3D4"
+                  placeholder={isAr ? 'مثال: ST-A1B2C3D4' : 'e.g. ST-A1B2C3D4'}
                   placeholderTextColor={theme.textSecondary}
                   autoCapitalize="characters"
                   autoCorrect={false}
@@ -429,6 +497,7 @@ export default function StaffScannerScreen() {
                       backgroundColor: theme.surfaceAlt,
                       borderColor: theme.border,
                       color: theme.textPrimary,
+                      textAlign: isAr ? 'right' : 'left',
                     },
                   ]}
                 />
@@ -447,7 +516,9 @@ export default function StaffScannerScreen() {
                   {validating ? (
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.manualSubmitText}>Verify</Text>
+                    <Text style={styles.manualSubmitText}>
+                      {isAr ? 'فحص' : 'Verify'}
+                    </Text>
                   )}
                 </Pressable>
               </View>
@@ -475,12 +546,14 @@ export default function StaffScannerScreen() {
                 <Text
                   style={[styles.emptyTitle, { color: theme.textPrimary }]}
                 >
-                  No scans yet
+                  {isAr ? 'لسه مفيش عمليات مسح' : 'No scans yet'}
                 </Text>
                 <Text
                   style={[styles.emptySub, { color: theme.textSecondary }]}
                 >
-                  Validated tickets will appear here with their status and time.
+                  {isAr
+                    ? 'التذاكر اللي اتفحصت هتظهر هنا بحالتها والوقت بتاعها.'
+                    : 'Validated tickets will appear here with their status and time.'}
                 </Text>
               </Card>
             ) : (
@@ -506,7 +579,7 @@ export default function StaffScannerScreen() {
                           ]}
                         >
                           {log.ticket
-                            ? `${log.ticket.booking.originName} → ${log.ticket.booking.destinationName}`
+                            ? `${localizeTransitText(log.ticket.booking.originName, isAr)} ${isAr ? '←' : '→'} ${localizeTransitText(log.ticket.booking.destinationName, isAr)}`
                             : log.scannedCode}
                         </Text>
                         <Text
@@ -517,17 +590,19 @@ export default function StaffScannerScreen() {
                         >
                           {log.ticket
                             ? `${log.ticket.ticketCode} · ${log.ticket.booking.passengerName}`
-                            : (log.notes ?? 'Unknown code')}
+                            : (log.notes ?? (isAr ? 'كود غير معروف' : 'Unknown code'))}
                         </Text>
                       </View>
                       <Badge
-                        label={log.result.replace('_', ' ')}
+                        label={vis.badgeLabel}
                         variant={vis.badgeVariant}
                         size="sm"
                       />
                     </View>
                     <Text style={[styles.logTime, { color: theme.textSecondary }]}>
-                      {new Date(log.validatedAt).toLocaleString()}
+                      {new Date(log.validatedAt).toLocaleString(
+                        isAr ? 'ar-EG' : 'en-US'
+                      )}
                     </Text>
                   </Card>
                 );
@@ -544,7 +619,7 @@ export default function StaffScannerScreen() {
         animationType="fade"
         onRequestClose={handleCloseResult}
       >
-        <View style={styles.resultOverlay}>
+        <View style={[styles.resultOverlay, dirStyle]}>
           <Pressable style={styles.resultBackdrop} onPress={handleCloseResult} />
           {lastResult && resultVisual ? (
             <View style={styles.resultDialog}>
@@ -562,49 +637,68 @@ export default function StaffScannerScreen() {
               </View>
 
               <Text style={styles.resultTitle}>{resultVisual.title}</Text>
-              <Text style={styles.resultMessage}>{lastResult.message}</Text>
+              <Text style={styles.resultMessage}>
+                {isAr ? resultVisual.arabicMsg : lastResult.message}
+              </Text>
 
               {lastResult.ticket ? (
                 <View style={styles.resultDetailBox}>
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Passenger</Text>
+                    <Text style={styles.detailLabel}>
+                      {isAr ? 'الراكب' : 'Passenger'}
+                    </Text>
                     <Text style={styles.detailValue}>
                       {lastResult.ticket.booking.passengerName}
                     </Text>
                   </View>
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Route</Text>
+                    <Text style={styles.detailLabel}>
+                      {isAr ? 'المسار' : 'Route'}
+                    </Text>
                     <Text numberOfLines={1} style={styles.detailValue}>
-                      {lastResult.ticket.booking.originName} →{' '}
-                      {lastResult.ticket.booking.destinationName}
+                      {localizeTransitText(lastResult.ticket.booking.originName, isAr)}{' '}
+                      {isAr ? '←' : '→'}{' '}
+                      {localizeTransitText(lastResult.ticket.booking.destinationName, isAr)}
                     </Text>
                   </View>
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Ticket Code</Text>
+                    <Text style={styles.detailLabel}>
+                      {isAr ? 'كود التذكرة' : 'Ticket Code'}
+                    </Text>
                     <Text style={styles.detailValue}>
                       {lastResult.ticket.ticketCode}
                     </Text>
                   </View>
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Fare</Text>
+                    <Text style={styles.detailLabel}>
+                      {isAr ? 'الأجرة' : 'Fare'}
+                    </Text>
                     <Text style={styles.detailValue}>
                       {lastResult.ticket.booking.totalAmount}{' '}
-                      {lastResult.ticket.booking.currency}
+                      {isAr ? 'ج.م' : lastResult.ticket.booking.currency}
                     </Text>
                   </View>
                   {lastResult.ticket.checkedInAt ? (
                     <View style={styles.detailRow}>
-                      <Text style={styles.detailLabel}>Checked In</Text>
+                      <Text style={styles.detailLabel}>
+                        {isAr ? 'وقت الدخول' : 'Checked In'}
+                      </Text>
                       <Text style={styles.detailValue}>
-                        {new Date(lastResult.ticket.checkedInAt).toLocaleTimeString()}
+                        {new Date(lastResult.ticket.checkedInAt).toLocaleTimeString(
+                          isAr ? 'ar-EG' : 'en-US'
+                        )}
                       </Text>
                     </View>
                   ) : null}
                   {lastResult.ticket.usedAt ? (
                     <View style={styles.detailRow}>
-                      <Text style={styles.detailLabel}>Checked Out</Text>
+                      <Text style={styles.detailLabel}>
+                        {isAr ? 'وقت الخروج' : 'Checked Out'}
+                      </Text>
                       <Text style={styles.detailValue}>
-                        {new Date(lastResult.ticket.usedAt).toLocaleTimeString()}
+                        {new Date(lastResult.ticket.usedAt).toLocaleTimeString(
+                          isAr ? 'ar-EG' : 'en-US'
+                        )}
                       </Text>
                     </View>
                   ) : null}
@@ -620,7 +714,9 @@ export default function StaffScannerScreen() {
                   pressed && { opacity: 0.85 },
                 ]}
               >
-                <Text style={styles.resultDoneText}>Scan Next Ticket</Text>
+                <Text style={styles.resultDoneText}>
+                  {isAr ? 'امسح التذكرة الجاية' : 'Scan Next Ticket'}
+                </Text>
               </Pressable>
             </View>
           ) : null}
