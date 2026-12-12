@@ -618,7 +618,7 @@ export default function HomeScreen() {
             </Card>
           ) : (
             <View style={styles.recentList}>
-              {recentScans.slice(0, 5).map((scan) => {
+              {recentScans.slice(0, 2).map((scan) => {
                 const isCheckIn = scan.result === 'CHECK_IN';
                 const isValid = isValidScan(scan.result);
                 const iconBg = isCheckIn
