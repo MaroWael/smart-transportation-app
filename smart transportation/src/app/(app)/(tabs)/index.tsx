@@ -721,18 +721,7 @@ export default function HomeScreen() {
 
   return (
     <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
-    <Screen
-      scrollable
-      contentContainerStyle={styles.homeScrollContent}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={theme.primary}
-          colors={[theme.primary]}
-        />
-      }
-    >
+    <Screen scrollable={false}>
       {/* Top Bar: User Greeting + Avatar */}
       <Animated.View style={[styles.topHeader, sectionAnimStyle(enterHeader)]}>
         <View style={styles.greetingContainer}>
@@ -792,8 +781,8 @@ export default function HomeScreen() {
               ))}
             </View>
           </View>
-          <Text style={styles.heroTitle}>{t('home.whereTo')}</Text>
-          <Text style={styles.heroSubtitle}>{t('home.heroSubtitle')}</Text>
+          <Text numberOfLines={1} style={styles.heroTitle}>{t('home.whereTo')}</Text>
+          <Text numberOfLines={1} style={styles.heroSubtitle}>{t('home.heroSubtitle')}</Text>
           <View style={styles.heroCtaBtn}>
             <Ionicons name="navigate" size={17} color={theme.primary} />
             <Text
@@ -1109,12 +1098,13 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: fontSize.display,
     fontWeight: '700',
-    letterSpacing: -0.6,
+    includeFontPadding: false,
   },
   greetingSubtitle: {
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
     marginTop: spacing.xs,
+    includeFontPadding: false,
   },
   staffRolePill: {
     alignSelf: 'flex-start',
@@ -1210,8 +1200,8 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: 10.5,
     fontWeight: '700',
-    letterSpacing: 1,
     color: 'rgba(255, 255, 255, 0.78)',
+    includeFontPadding: false,
   },
   heroLineDots: {
     flexDirection: 'row',
@@ -1227,13 +1217,14 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     color: '#FFFFFF',
-    letterSpacing: -0.4,
+    includeFontPadding: false,
   },
   heroSubtitle: {
     fontFamily: fontFamily.regular,
     fontSize: 12.5,
     color: 'rgba(255, 255, 255, 0.84)',
     marginBottom: 4,
+    includeFontPadding: false,
   },
   heroCtaBtn: {
     flexDirection: 'row',
@@ -1250,6 +1241,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: 14.5,
     fontWeight: '700',
+    includeFontPadding: false,
   },
   heroGoCircle: {
     width: 30,
