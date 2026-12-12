@@ -73,6 +73,24 @@ enum RuleCategory {
   FINE
 }
 
+enum SubscriptionPeriod {
+  MONTHLY
+  QUARTERLY
+}
+
+enum SubscriptionAudience {
+  PUBLIC
+  STUDENT
+  SENIOR
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
 model User {
   id           String             @id @default(uuid())
   fullName     String
@@ -82,8 +100,9 @@ model User {
   isActive     Boolean            @default(true)
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
-  bookings     Booking[]
-  validations  TicketValidation[]
+  bookings      Booking[]
+  validations   TicketValidation[]
+  subscriptions UserSubscription[]
 
   @@index([role])
 }
@@ -302,4 +321,55 @@ model TransitRule {
 
   @@unique([category, title])
   @@index([category, sortOrder])
+}
+
+model SubscriptionPlan {
+  id            String               @id @default(uuid())
+  code          String               @unique
+  transportType TransportType
+  audience      SubscriptionAudience @default(PUBLIC)
+  period        SubscriptionPeriod
+  nameEn        String
+  nameAr        String
+  zoneLabelEn   String
+  zoneLabelAr   String
+  descriptionEn String
+  descriptionAr String
+  maxZones      Int
+  tripsLimit    Int
+  durationDays  Int
+  price         Float
+  currency      String               @default("EGP")
+  isActive      Boolean              @default(true)
+  sortOrder     Int                  @default(0)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  subscriptions UserSubscription[]
+
+  @@index([transportType, audience, period, isActive])
+  @@index([sortOrder])
+}
+
+model UserSubscription {
+  id                    String             @id @default(uuid())
+  userId                String
+  planId                String
+  passCode              String             @unique
+  qrPayload             String             @unique
+  status                SubscriptionStatus @default(PENDING)
+  tripsLimit            Int
+  tripsUsed             Int                @default(0)
+  amountPaid            Float
+  currency              String             @default("EGP")
+  stripePaymentIntentId String?            @unique
+  startsAt              DateTime
+  expiresAt             DateTime
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  user User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan SubscriptionPlan @relation(fields: [planId], references: [id])
+
+  @@index([userId, status])
+  @@index([expiresAt])
 }

@@ -302,7 +302,39 @@ export default function ProfileScreen() {
 
               <View style={[styles.rowDivider, { backgroundColor: theme.surfaceAlt }]} />
 
-              {/* Row 3: Official Transit Rules & Fines */}
+              {/* Row 3: Monthly & Quarterly Subscriptions (Passengers) */}
+              {user.role === 'PASSENGER' ? (
+                <>
+                  <ListRow
+                    title={
+                      currentLang === 'ar'
+                        ? 'الاشتراكات الشهرية والربع سنوية'
+                        : 'Monthly & Quarterly Passes'
+                    }
+                    subtitle={
+                      currentLang === 'ar'
+                        ? 'اشتراكات مترو القاهرة والأتوبيس الترددي'
+                        : 'Official Cairo Metro & Ring Road BRT plans'
+                    }
+                    leading={
+                      <Ionicons
+                        name="card-outline"
+                        size={20}
+                        color={theme.primary}
+                      />
+                    }
+                    onPress={() => router.push('/subscriptions' as any)}
+                  />
+                  <View
+                    style={[
+                      styles.rowDivider,
+                      { backgroundColor: theme.surfaceAlt },
+                    ]}
+                  />
+                </>
+              ) : null}
+
+              {/* Row 4: Official Transit Rules & Fines */}
               <ListRow
                 title={t('profile.rulesTitle')}
                 subtitle={t('profile.rulesSubtitle')}

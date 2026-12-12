@@ -1204,5 +1204,124 @@ export async function deleteTransitRuleApi(
   return deleteWithAuth<{ id: string; deleted: boolean }>(`/rules/${ruleId}`, token);
 }
 
+// ---------------------------------------------------------------------------
+// Official Egyptian Metro & BRT Subscriptions API
+// ---------------------------------------------------------------------------
+
+export type SubscriptionPeriod = 'MONTHLY' | 'QUARTERLY';
+export type SubscriptionAudience = 'PUBLIC' | 'STUDENT' | 'SENIOR';
+export type SubscriptionStatus = 'PENDING' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
+
+export type SubscriptionPlanItem = {
+  id: string;
+  code: string;
+  transportType: TransportType;
+  audience: SubscriptionAudience;
+  period: SubscriptionPeriod;
+  nameEn: string;
+  nameAr: string;
+  zoneLabelEn: string;
+  zoneLabelAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
+  maxZones: number;
+  tripsLimit: number;
+  durationDays: number;
+  price: number;
+  currency: string;
+  isActive: boolean;
+  sortOrder: number;
+};
+
+export type UserSubscriptionItem = {
+  id: string;
+  passCode: string;
+  qrPayload: string;
+  qrImageDataUrl: string | null;
+  status: SubscriptionStatus;
+  tripsLimit: number;
+  tripsUsed: number;
+  tripsRemaining: number;
+  amountPaid: number;
+  currency: string;
+  startsAt: string;
+  expiresAt: string;
+  createdAt: string;
+  failureReason?: string;
+  plan: SubscriptionPlanItem;
+};
+
+export async function fetchSubscriptionPlans(
+  token: string,
+  includeInactive = false,
+  signal?: AbortSignal
+): Promise<SubscriptionPlanItem[]> {
+  const qs = includeInactive ? '?includeInactive=true' : '';
+  return fetchWithAuth<SubscriptionPlanItem[]>(
+    `/subscriptions/plans${qs}`,
+    token,
+    signal
+  );
+}
+
+export async function fetchMySubscriptions(
+  token: string,
+  signal?: AbortSignal
+): Promise<UserSubscriptionItem[]> {
+  return fetchWithAuth<UserSubscriptionItem[]>('/subscriptions/me', token, signal);
+}
+
+export async function createSubscriptionApi(
+  planId: string,
+  token: string
+): Promise<{
+  subscription: UserSubscriptionItem;
+  stripe: { paymentIntentId: string; clientSecret: string; mode: string };
+}> {
+  return postWithAuth('/subscriptions', { planId }, token);
+}
+
+export async function confirmSubscriptionPaymentApi(
+  subscriptionId: string,
+  outcome: TestPaymentOutcome,
+  token: string,
+  paymentMethodToken?: StripeTestCardToken
+): Promise<UserSubscriptionItem> {
+  return postWithAuth<UserSubscriptionItem>(
+    `/subscriptions/${subscriptionId}/confirm-payment`,
+    { outcome, paymentMethodToken },
+    token
+  );
+}
+
+export async function cancelSubscriptionApi(
+  subscriptionId: string,
+  token: string
+): Promise<UserSubscriptionItem> {
+  return postWithAuth<UserSubscriptionItem>(
+    `/subscriptions/${subscriptionId}/cancel`,
+    {},
+    token
+  );
+}
+
+export async function updateSubscriptionPlanApi(
+  planId: string,
+  payload: {
+    price?: number;
+    tripsLimit?: number;
+    durationDays?: number;
+    isActive?: boolean;
+  },
+  token: string
+): Promise<SubscriptionPlanItem> {
+  return patchWithAuth<SubscriptionPlanItem>(
+    `/subscriptions/plans/${planId}`,
+    payload,
+    token
+  );
+}
+
+
 
 

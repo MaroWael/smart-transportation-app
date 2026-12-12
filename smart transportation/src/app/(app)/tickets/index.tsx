@@ -119,6 +119,37 @@ export default function MyTicketsScreen() {
         subtitle={t('tickets.subtitle')}
       />
 
+      {/* Egyptian Monthly & Quarterly Subscriptions Banner */}
+      <Card
+        onPress={() => router.push('/subscriptions' as any)}
+        style={[
+          styles.subBannerCard,
+          { backgroundColor: theme.accentSoft, borderColor: theme.border },
+        ]}
+        contentStyle={styles.subBannerContent}
+      >
+        <View
+          style={[styles.subBannerIcon, { backgroundColor: theme.primary }]}
+        >
+          <Ionicons name="card-outline" size={18} color="#FFFFFF" />
+        </View>
+        <View style={styles.subBannerTextCol}>
+          <Text style={[styles.subBannerTitle, { color: theme.textPrimary }]}>
+            {isAr ? 'الاشتراكات الشهرية والربع سنوية' : 'Monthly & Quarterly Passes'}
+          </Text>
+          <Text style={[styles.subBannerSub, { color: theme.textSecondary }]}>
+            {isAr
+              ? 'اشتراكات المترو والترددي (جمهور · طلبة · كبار السن +60)'
+              : 'Official Metro & BRT passes (Public · Students · Seniors 60+)'}
+          </Text>
+        </View>
+        <Ionicons
+          name={isAr ? 'chevron-back' : 'chevron-forward'}
+          size={18}
+          color={theme.primary}
+        />
+      </Card>
+
       {/* Segmented Tabs: Active | History */}
       <View
         style={[
@@ -300,6 +331,36 @@ export default function MyTicketsScreen() {
 const styles = StyleSheet.create({
   container: {
     paddingBottom: spacing.xl,
+  },
+  subBannerCard: {
+    marginBottom: spacing.md,
+    borderWidth: 1,
+  },
+  subBannerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.sm + 4,
+    gap: spacing.sm,
+  },
+  subBannerIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  subBannerTextCol: {
+    flex: 1,
+  },
+  subBannerTitle: {
+    fontFamily: fontFamily.bold,
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  subBannerSub: {
+    fontFamily: fontFamily.regular,
+    fontSize: 11.5,
+    marginTop: 1,
   },
   tabBar: {
     flexDirection: 'row',

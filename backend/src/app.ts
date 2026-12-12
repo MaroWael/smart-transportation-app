@@ -32,6 +32,7 @@ import ticketRouter from './routes/ticket.route';
 import trafficRouter from './routes/traffic.route';
 import adminRouter from './routes/admin.route';
 import rulesRouter from './routes/rules.route';
+import subscriptionRouter from './routes/subscription.route';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 
 export const app: Application = express();
@@ -79,6 +80,7 @@ app.use('/api/tickets', ticketRouter);
 app.use('/api/traffic', trafficRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/rules', rulesRouter);
+app.use('/api/subscriptions', subscriptionRouter);
 app.use('/api', docsRouter);
 
 // 5. 404 handler (after routes)

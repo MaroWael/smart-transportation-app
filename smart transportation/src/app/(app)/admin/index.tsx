@@ -29,17 +29,20 @@ import {
   fetchAdminBookings,
   fetchAdminFareRules,
   fetchAdminUsers,
+  fetchSubscriptionPlans,
   fetchTicketValidations,
   fetchTrafficOverview,
   fetchTransitRules,
   RuleCategory,
   simulateTrafficRefresh,
+  SubscriptionPlanItem,
   TicketValidationLogItem,
   TrafficOverview,
   TransitRuleItem,
   updateAdminFareRulePrice,
   updateAdminUserRole,
   updateAdminUserStatus,
+  updateSubscriptionPlanApi,
   updateTransitRuleApi,
 } from '@/lib/transport-api';
 
@@ -233,6 +236,8 @@ export default function AdminWorkspaceScreen() {
 
   const [fareRules, setFareRules] = useState<AdminFareRuleItem[]>([]);
   const [fareDrafts, setFareDrafts] = useState<Record<string, string>>({});
+  const [subPlans, setSubPlans] = useState<SubscriptionPlanItem[]>([]);
+  const [subDrafts, setSubDrafts] = useState<Record<string, string>>({});
   const [traffic, setTraffic] = useState<TrafficOverview | null>(null);
   const [users, setUsers] = useState<AdminUserItem[]>([]);
   const [bookings, setBookings] = useState<AdminBookingItem[]>([]);
@@ -277,19 +282,31 @@ export default function AdminWorkspaceScreen() {
     }
 
     try {
-      const [faresRes, trafficRes, usersRes, bookingsRes, logsRes, rulesRes] =
-        await Promise.all([
-          fetchAdminFareRules(token),
-          fetchTrafficOverview(token),
-          fetchAdminUsers(token),
-          fetchAdminBookings(token),
-          fetchTicketValidations(token),
-          fetchTransitRules(token, true),
-        ]);
+      const [
+        faresRes,
+        trafficRes,
+        usersRes,
+        bookingsRes,
+        logsRes,
+        rulesRes,
+        plansRes,
+      ] = await Promise.all([
+        fetchAdminFareRules(token),
+        fetchTrafficOverview(token),
+        fetchAdminUsers(token),
+        fetchAdminBookings(token),
+        fetchTicketValidations(token),
+        fetchTransitRules(token, true),
+        fetchSubscriptionPlans(token, true),
+      ]);
 
       setFareRules(faresRes);
       setFareDrafts(
         Object.fromEntries(faresRes.map((rule) => [rule.id, String(rule.price)]))
+      );
+      setSubPlans(plansRes);
+      setSubDrafts(
+        Object.fromEntries(plansRes.map((p) => [p.id, String(p.price)]))
       );
       setTraffic(trafficRes);
       setUsers(usersRes);
@@ -315,6 +332,53 @@ export default function AdminWorkspaceScreen() {
   const onRefresh = async () => {
     setRefreshing(true);
     await loadAll();
+  };
+
+  const adjustSubDraft = (planId: string, delta: number) => {
+    const current = Number(subDrafts[planId] ?? 0);
+    const next = Math.max(
+      10,
+      Math.min(20000, (Number.isFinite(current) ? current : 0) + delta)
+    );
+    setSubDrafts((prev) => ({ ...prev, [planId]: String(next) }));
+  };
+
+  const handleSaveSubPlan = async (plan: SubscriptionPlanItem) => {
+    if (!token) return;
+    const parsed = Number(subDrafts[plan.id]);
+    if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 20000) {
+      showBanner(
+        'error',
+        isAr ? 'اكتب سعر اشتراك صحيح.' : 'Enter a valid subscription price.'
+      );
+      return;
+    }
+
+    setBusyId(plan.id);
+    try {
+      const updated = await updateSubscriptionPlanApi(
+        plan.id,
+        { price: parsed },
+        token
+      );
+      setSubPlans((prev) =>
+        prev.map((p) => (p.id === updated.id ? updated : p))
+      );
+      setSubDrafts((prev) => ({ ...prev, [updated.id]: String(updated.price) }));
+      showBanner(
+        'success',
+        isAr
+          ? `تم تحديث سعر ${updated.nameAr} إلى ${updated.price} ج.م`
+          : `Updated ${updated.nameEn} to ${updated.price} EGP`
+      );
+    } catch {
+      showBanner(
+        'error',
+        isAr ? 'تعذر تحديث سعر الاشتراك.' : 'Could not update subscription price.'
+      );
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const adjustFareDraft = (ruleId: string, delta: number) => {
@@ -819,6 +883,165 @@ export default function AdminWorkspaceScreen() {
               })}
             </View>
           ))}
+
+          {/* Subscription Plans Live Price Editor */}
+          {subPlans.length > 0 ? (
+            <View style={styles.groupBlock}>
+              <View style={styles.groupHeaderRow}>
+                <View
+                  style={[
+                    styles.groupIconBadge,
+                    { backgroundColor: '#EDE9FE' },
+                  ]}
+                >
+                  <Ionicons name="card-outline" size={16} color="#6D28D9" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[styles.groupTitle, { color: theme.textPrimary }]}
+                  >
+                    {isAr
+                      ? 'خطط الاشتراكات الشهرية والربع سنوية'
+                      : 'Monthly & Quarterly Subscription Plans'}
+                  </Text>
+                  <Text
+                    style={[styles.groupSub, { color: theme.textSecondary }]}
+                  >
+                    {isAr
+                      ? `${subPlans.length} خطة رسمية للمترو والأتوبيس الترددي`
+                      : `${subPlans.length} official Metro & BRT subscription tiers`}
+                  </Text>
+                </View>
+              </View>
+
+              {subPlans.map((plan) => {
+                const draft = subDrafts[plan.id] ?? String(plan.price);
+                const isDirty = Number(draft) !== plan.price;
+                const isBusy = busyId === plan.id;
+                const accent =
+                  plan.transportType === 'METRO' ? theme.primary : '#6D28D9';
+
+                return (
+                  <Card
+                    key={plan.id}
+                    style={[
+                      styles.itemCard,
+                      { borderStartWidth: 3.5, borderStartColor: accent },
+                    ]}
+                    contentStyle={styles.fareRowContent}
+                  >
+                    <View style={styles.fareInfo}>
+                      <Text
+                        numberOfLines={1}
+                        style={[styles.fareTier, { color: theme.textPrimary }]}
+                      >
+                        {isAr ? plan.nameAr : plan.nameEn}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.fareCurrent,
+                          { color: theme.textSecondary },
+                        ]}
+                      >
+                        {isAr
+                          ? `${plan.tripsLimit} رحلة · الحالي: ${plan.price} ${currencyLabel}`
+                          : `${plan.tripsLimit} trips · Current: ${plan.price} ${currencyLabel}`}
+                      </Text>
+                    </View>
+
+                    <View style={styles.fareControls}>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => adjustSubDraft(plan.id, -10)}
+                        style={[
+                          styles.stepBtn,
+                          {
+                            backgroundColor: theme.surfaceAlt,
+                            borderColor: theme.border,
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name="remove"
+                          size={16}
+                          color={theme.textPrimary}
+                        />
+                      </Pressable>
+
+                      <TextInput
+                        value={draft}
+                        onChangeText={(txt) =>
+                          setSubDrafts((prev) => ({
+                            ...prev,
+                            [plan.id]: txt.replace(/[^0-9.]/g, ''),
+                          }))
+                        }
+                        keyboardType="numeric"
+                        maxLength={5}
+                        style={[
+                          styles.fareInput,
+                          {
+                            color: theme.textPrimary,
+                            borderColor: isDirty ? theme.primary : theme.border,
+                            backgroundColor: theme.surface,
+                          },
+                        ]}
+                      />
+
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => adjustSubDraft(plan.id, 10)}
+                        style={[
+                          styles.stepBtn,
+                          {
+                            backgroundColor: theme.surfaceAlt,
+                            borderColor: theme.border,
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name="add"
+                          size={16}
+                          color={theme.textPrimary}
+                        />
+                      </Pressable>
+
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={!isDirty || isBusy}
+                        onPress={() => void handleSaveSubPlan(plan)}
+                        style={[
+                          styles.saveBtn,
+                          {
+                            backgroundColor: isDirty
+                              ? theme.primary
+                              : theme.surfaceAlt,
+                          },
+                        ]}
+                      >
+                        {isBusy ? (
+                          <ActivityIndicator size="small" color="#FFFFFF" />
+                        ) : (
+                          <Text
+                            style={[
+                              styles.saveBtnText,
+                              {
+                                color: isDirty
+                                  ? '#FFFFFF'
+                                  : theme.textSecondary,
+                              },
+                            ]}
+                          >
+                            {isAr ? 'حفظ' : 'Save'}
+                          </Text>
+                        )}
+                      </Pressable>
+                    </View>
+                  </Card>
+                );
+              })}
+            </View>
+          ) : null}
         </View>
       ) : null}
 

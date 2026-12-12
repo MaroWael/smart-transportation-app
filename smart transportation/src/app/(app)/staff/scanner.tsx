@@ -129,7 +129,7 @@ export default function StaffScannerScreen() {
   const handleBarcodeScanned = ({ data }: { data: string }) => {
     if (scanLocked || validating || !data?.trim()) return;
     const raw = data.trim();
-    if (raw.startsWith('ST1.')) {
+    if (raw.startsWith('ST1.') || raw.startsWith('STSUB1.')) {
       const parts = raw.split('.');
       if (parts[1]) {
         setManualCode(parts[1]);
@@ -151,7 +151,7 @@ export default function StaffScannerScreen() {
       );
       return;
     }
-    if (trimmed.startsWith('ST1.')) {
+    if (trimmed.startsWith('ST1.') || trimmed.startsWith('STSUB1.')) {
       void submitValidation({ qrPayload: trimmed });
     } else {
       void submitValidation({ ticketCode: trimmed });
