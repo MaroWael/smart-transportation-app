@@ -106,6 +106,7 @@ export function Button({
             {
               color: getTextColor(),
               fontSize: fontSize.body,
+              fontFamily: isRtl ? undefined : fontFamily.semiBold,
               letterSpacing: isRtl ? 0 : -0.2,
             },
             textStyle,
@@ -126,6 +127,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   contentRow: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -133,9 +135,8 @@ const styles = StyleSheet.create({
   },
   spinner: {},
   text: {
-    fontFamily: fontFamily.semiBold,
     fontWeight: '600',
     textAlign: 'center',
-    paddingHorizontal: 4,
+    flexShrink: 1,
   },
 });
