@@ -741,45 +741,28 @@ export default function HomeScreen() {
           </Text>
         </View>
         <View style={styles.headerRightGroup}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              isRtl ? 'الاشتراكات الشهرية والربع سنوية' : 'Subscriptions'
-            }
-            onPress={() =>
-              router.push(
-                (activeSub
-                  ? '/subscriptions?view=pass'
-                  : '/subscriptions?view=plans') as any
-              )
-            }
-            style={({ pressed }) => [
-              styles.headerSubPill,
-              {
-                backgroundColor: activeSub
-                  ? activeSub.plan.transportType === 'METRO'
-                    ? '#0F172A'
-                    : '#3B0764'
-                  : '#0F172A',
-                opacity: pressed ? 0.85 : 1,
-              },
-            ]}
-          >
-            <Ionicons
-              name={activeSub ? 'qr-code' : 'sparkles'}
-              size={14}
-              color="#FDE68A"
-            />
-            <Text style={styles.headerSubPillText}>
-              {activeSub
-                ? isRtl
-                  ? 'اشتراكي'
-                  : 'My Pass'
-                : isRtl
-                  ? 'الاشتراكات'
-                  : 'Passes'}
-            </Text>
-          </Pressable>
+          {activeSub ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isRtl ? 'كارت اشتراكي' : 'My Pass'}
+              onPress={() => router.push('/subscriptions?view=pass' as any)}
+              style={({ pressed }) => [
+                styles.headerSubPill,
+                {
+                  backgroundColor:
+                    activeSub.plan.transportType === 'METRO'
+                      ? '#0F172A'
+                      : '#3B0764',
+                  opacity: pressed ? 0.85 : 1,
+                },
+              ]}
+            >
+              <Ionicons name="qr-code" size={14} color="#FDE68A" />
+              <Text style={styles.headerSubPillText}>
+                {isRtl ? 'اشتراكي' : 'My Pass'}
+              </Text>
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/(app)/(tabs)/profile' as any)}
@@ -1001,6 +984,41 @@ export default function HomeScreen() {
         </View>
       </Animated.View>
 
+      {/* Compact Subscriptions Promo Strip (only shown when user has NO active pass yet) */}
+      {!activeSub ? (
+        <Animated.View style={[styles.subPromoWrap, sectionAnimStyle(enterGrid)]}>
+          <SpringPressable
+            onPress={() => router.push('/subscriptions?view=plans' as any)}
+            accessibilityLabel={
+              isRtl ? 'الاشتراكات الشهرية والربع سنوية' : 'Monthly & Quarterly Passes'
+            }
+          >
+            <View style={styles.subPromoStrip}>
+              <View style={styles.subPromoIconWrap}>
+                <Ionicons name="sparkles" size={16} color="#FDE68A" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} style={styles.subPromoTitle}>
+                  {isRtl
+                    ? 'الاشتراكات الشهرية والربع سنوية'
+                    : 'Monthly & Quarterly Passes'}
+                </Text>
+                <Text numberOfLines={1} style={styles.subPromoSub}>
+                  {isRtl
+                    ? 'وفّر حتى 60% · مترو · ترددي · طلبة · +60'
+                    : 'Save up to 60% · Metro · BRT · Students · 60+'}
+                </Text>
+              </View>
+              <Ionicons
+                name={isRtl ? 'chevron-back' : 'chevron-forward'}
+                size={16}
+                color="#FDE68A"
+              />
+            </View>
+          </SpringPressable>
+        </Animated.View>
+      ) : null}
+
       {/* Live Recent Journeys & Active Tickets */}
       <Animated.View style={[styles.section, sectionAnimStyle(enterRecent)]}>
         <View style={styles.sectionHeaderRow}>
@@ -1156,6 +1174,40 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: '#FDE68A',
+    includeFontPadding: false,
+  },
+  subPromoWrap: {
+    marginBottom: spacing.md,
+  },
+  subPromoStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#0F172A',
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  subPromoIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: 'rgba(253, 230, 138, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  subPromoTitle: {
+    fontFamily: fontFamily.bold,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    includeFontPadding: false,
+  },
+  subPromoSub: {
+    fontFamily: fontFamily.regular,
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.78)',
+    marginTop: 1,
     includeFontPadding: false,
   },
   topHeader: {

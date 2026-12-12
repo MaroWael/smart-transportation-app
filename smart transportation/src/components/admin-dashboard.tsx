@@ -414,6 +414,44 @@ export function AdminDashboard() {
           {t('admin.controlModules')}
         </Text>
 
+        {/* Featured Full-Width Subscriptions Management Module (prominently above cards) */}
+        <SpringTile
+          onPress={() => router.push('/admin?section=subscriptions' as any)}
+          accessibilityLabel={
+            isRtl
+              ? 'إدارة الاشتراكات الشهرية والربع سنوية'
+              : 'Manage Monthly and Quarterly Subscriptions'
+          }
+          style={styles.subModuleWrap}
+        >
+          <View style={styles.subModuleCard}>
+            <View style={styles.subModuleIconWrap}>
+              <Ionicons name="card" size={20} color="#FDE68A" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} style={styles.subModuleTitle}>
+                {isRtl
+                  ? 'الاشتراكات الشهرية والربع سنوية'
+                  : 'Monthly & Quarterly Subscriptions'}
+              </Text>
+              <Text numberOfLines={1} style={styles.subModuleSub}>
+                {stats?.subscriptions
+                  ? isRtl
+                    ? `${stats.subscriptions.active} اشتراك نشط · ${stats.subscriptions.plans} خطة رسمية`
+                    : `${stats.subscriptions.active} active passes · ${stats.subscriptions.plans} official plans`
+                  : isRtl
+                    ? 'إدارة أسعار اشتراكات المترو والترددي'
+                    : 'Manage official Metro & BRT pass pricing'}
+              </Text>
+            </View>
+            <Ionicons
+              name={isRtl ? 'chevron-back' : 'chevron-forward'}
+              size={18}
+              color="#FDE68A"
+            />
+          </View>
+        </SpringTile>
+
         <View style={styles.gridWrap}>
           {/* Row 1: Fare Pricing & Traffic Monitor */}
           <View style={styles.gridRow}>
@@ -630,44 +668,6 @@ export function AdminDashboard() {
               </Card>
             </SpringTile>
           </View>
-
-          {/* Featured Full-Width Subscriptions Management Module */}
-          <SpringTile
-            onPress={() => router.push('/admin?section=subscriptions' as any)}
-            accessibilityLabel={
-              isRtl
-                ? 'إدارة الاشتراكات الشهرية والربع سنوية'
-                : 'Manage Monthly and Quarterly Subscriptions'
-            }
-            style={styles.subModuleWrap}
-          >
-            <View style={styles.subModuleCard}>
-              <View style={styles.subModuleIconWrap}>
-                <Ionicons name="card" size={20} color="#FDE68A" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={styles.subModuleTitle}>
-                  {isRtl
-                    ? 'الاشتراكات الشهرية والربع سنوية'
-                    : 'Monthly & Quarterly Subscriptions'}
-                </Text>
-                <Text numberOfLines={1} style={styles.subModuleSub}>
-                  {stats?.subscriptions
-                    ? isRtl
-                      ? `${stats.subscriptions.active} اشتراك نشط · ${stats.subscriptions.plans} خطة رسمية`
-                      : `${stats.subscriptions.active} active passes · ${stats.subscriptions.plans} official plans`
-                    : isRtl
-                      ? 'إدارة أسعار اشتراكات المترو والترددي'
-                      : 'Manage official Metro & BRT pass pricing'}
-                </Text>
-              </View>
-              <Ionicons
-                name={isRtl ? 'chevron-back' : 'chevron-forward'}
-                size={18}
-                color="#FDE68A"
-              />
-            </View>
-          </SpringTile>
         </View>
       </Animated.View>
     </Screen>
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
   },
   subModuleWrap: {
     width: '100%',
-    marginTop: 2,
+    marginBottom: 10,
   },
   subModuleCard: {
     flexDirection: 'row',

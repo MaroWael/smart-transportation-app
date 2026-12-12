@@ -53,6 +53,13 @@ export default function SubscriptionsScreen() {
   );
   const [viewInitialized, setViewInitialized] = useState(Boolean(view));
 
+  useEffect(() => {
+    if (view === 'pass' || view === 'plans') {
+      setActiveView(view);
+      setViewInitialized(true);
+    }
+  }, [view]);
+
   const [plans, setPlans] = useState<SubscriptionPlanItem[]>([]);
   const [mySubs, setMySubs] = useState<UserSubscriptionItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -240,7 +247,7 @@ export default function SubscriptionsScreen() {
               ? 'كارت اشتراكي'
               : 'My Subscription Pass'
             : isAr
-              ? 'شراء اشتراك جديد'
+              ? 'الاشتراكات الشهرية'
               : 'Transit Subscriptions'
         }
         subtitle={
@@ -253,55 +260,6 @@ export default function SubscriptionsScreen() {
               : 'Official Cairo Metro & Ring Road BRT passes'
         }
       />
-
-      {/* Clean Separation: My QR Pass | Buy New Subscription */}
-      <View
-        style={[
-          styles.periodBar,
-          {
-            backgroundColor: theme.surfaceAlt,
-            borderColor: theme.border,
-            marginBottom: spacing.md,
-          },
-        ]}
-      >
-        {(
-          [
-            {
-              key: 'pass',
-              label: isAr
-                ? `كارت اشتراكي (${activeSubs.length})`
-                : `My Pass (${activeSubs.length})`,
-            },
-            {
-              key: 'plans',
-              label: isAr ? 'شراء اشتراك' : 'Buy Plan',
-            },
-          ] as const
-        ).map((tab) => {
-          const selected = activeView === tab.key;
-          return (
-            <Pressable
-              key={tab.key}
-              accessibilityRole="button"
-              onPress={() => setActiveView(tab.key)}
-              style={[
-                styles.periodBtn,
-                selected && { backgroundColor: theme.primary },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.periodBtnText,
-                  { color: selected ? '#FFFFFF' : theme.textPrimary },
-                ]}
-              >
-                {tab.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
 
       {loading && !refreshing ? (
         <View style={styles.centerBox}>
