@@ -285,5 +285,36 @@
     "tabBrt": "BRT",
     "tabFines": "Fines",
     "emptyCategory": "No rules listed under {{category}} yet."
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "continue": "Continue",
+    "getStarted": "Get Started",
+    "slide1Badge": "SMART TRANSIT",
+    "slide1Title": "Plan Smarter\nAcross Cairo",
+    "slide1Sub": "Explore Cairo Metro Lines 1–3, interchanges, and Ring Road BRT with instant fare & route calculation.",
+    "slide1Chip1": "Line 1",
+    "slide1Chip2": "Line 2",
+    "slide1Chip3": "Line 3",
+    "slide1Chip4": "BRT",
+    "slide2Badge": "DIGITAL TICKETING",
+    "slide2Title": "Pay in Seconds,\nBoard with QR",
+    "slide2Sub": "Complete secure in-app checkout and receive a tamper-proof digital QR boarding pass immediately.",
+    "slide2Chip1": "Instant Checkout",
+    "slide2Chip2": "Signed QR Pass",
+    "slide3Badge": "GATE OPERATIONS",
+    "slide3Title": "Seamless Gate\nVerification",
+    "slide3Sub": "Built for passengers, Metro & BRT gate staff, and admins with real-time QR scanning and live traffic.",
+    "slide3Chip1": "Passenger App",
+    "slide3Chip2": "Gate Scanner"
+  },
+  "loadingScreen": {
+    "adminPill": "ADMIN COMMAND CENTER",
+    "staffPill": "STATION STAFF",
+    "brandPill": "SMART TRANSIT",
+    "welcome": "Welcome, {{name}}",
+    "adminSub": "Loading network telemetry & control modules...",
+    "staffSub": "Loading gate scanner & recent validations...",
+    "passengerSub": "Loading your tickets & Cairo transit network..."
   }
 }

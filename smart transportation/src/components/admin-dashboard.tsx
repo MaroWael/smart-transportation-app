@@ -264,7 +264,7 @@ export function AdminDashboard() {
   const firstName = user?.fullName?.trim()?.split(/\s+/)?.[0] ?? 'Admin';
 
   return (
-    <Screen scrollable={false}>
+    <Screen scrollable>
       {/* Top Executive Header */}
       <Animated.View style={[styles.topHeader, sectionAnim(enterHeader)]}>
         <View style={{ flex: 1 }}>

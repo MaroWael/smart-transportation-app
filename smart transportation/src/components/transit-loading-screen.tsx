@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@/hooks/use-theme';
@@ -16,6 +17,7 @@ export function TransitLoadingScreen({
   isAdmin = false,
   userName,
 }: TransitLoadingScreenProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   const pulse1 = useRef(new Animated.Value(0)).current;
@@ -169,23 +171,25 @@ export function TransitLoadingScreen({
             style={[styles.brandPillText, { color: theme.primary }]}
           >
             {isAdmin
-              ? 'ADMIN COMMAND CENTER'
+              ? t('loadingScreen.adminPill')
               : isStaff
-                ? 'STATION STAFF'
-                : 'SMART TRANSIT'}
+                ? t('loadingScreen.staffPill')
+                : t('loadingScreen.brandPill')}
           </Text>
         </View>
 
         {/* Greeting & Status */}
         <Text style={[styles.title, { color: theme.textPrimary }]}>
-          {firstName ? `Welcome, ${firstName}` : 'Smart Transit'}
+          {firstName
+            ? t('loadingScreen.welcome', { name: firstName })
+            : t('common.appName')}
         </Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
           {isAdmin
-            ? 'Loading network telemetry & control modules...'
+            ? t('loadingScreen.adminSub')
             : isStaff
-              ? 'Loading gate scanner & recent validations...'
-              : 'Loading your tickets & Cairo transit network...'}
+              ? t('loadingScreen.staffSub')
+              : t('loadingScreen.passengerSub')}
         </Text>
 
         {/* Animated 3-Dot Wave */}

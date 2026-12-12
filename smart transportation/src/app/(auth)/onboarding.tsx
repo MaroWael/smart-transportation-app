@@ -9,11 +9,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@/hooks/use-theme';
 import { fontFamily, spacing } from '@/constants/theme';
 import { storage } from '@/lib/storage';
+import { setAppLanguage, type SupportedLanguage } from '@/i18n';
 
 type Slide = {
   key: string;
@@ -26,57 +28,57 @@ type Slide = {
   chips: { label: string; color: string }[];
 };
 
-const SLIDES: Slide[] = [
-  {
-    key: 'network',
-    badge: 'SMART TRANSIT',
-    title: 'Plan Smarter\nAcross Cairo',
-    subtitle:
-      'Explore Cairo Metro Lines 1–3, interchanges, and bus routes with instant fare & route calculation.',
-    icon: 'subway',
-    accentBg: '#E0F2FE',
-    accentColor: '#0B4F8A',
-    chips: [
-      { label: 'Line 1', color: '#D32F2F' },
-      { label: 'Line 2', color: '#1976D2' },
-      { label: 'Line 3', color: '#2E7D32' },
-      { label: 'Bus', color: '#0B4F8A' },
-    ],
-  },
-  {
-    key: 'pass',
-    badge: 'DIGITAL TICKETING',
-    title: 'Pay in Seconds,\nBoard with QR',
-    subtitle:
-      'Complete secure in-app checkout and receive a tamper-proof digital QR boarding pass immediately.',
-    icon: 'qr-code',
-    accentBg: '#ECFDF5',
-    accentColor: '#059669',
-    chips: [
-      { label: 'Instant Checkout', color: '#0B4F8A' },
-      { label: 'Signed QR Pass', color: '#059669' },
-    ],
-  },
-  {
-    key: 'verify',
-    badge: 'GATE OPERATIONS',
-    title: 'Seamless Gate\nVerification',
-    subtitle:
-      'Built for both passengers and station staff with real-time QR scanning and single-use ticket protection.',
-    icon: 'shield-checkmark',
-    accentBg: '#EFF6FF',
-    accentColor: '#1D4ED8',
-    chips: [
-      { label: 'Passenger App', color: '#0B4F8A' },
-      { label: 'Staff Scanner', color: '#1D4ED8' },
-    ],
-  },
-];
-
 export default function OnboardingScreen() {
+  const { t, i18n } = useTranslation();
+  const currentLang: SupportedLanguage = i18n.language === 'ar' ? 'ar' : 'en';
+  const isRtl = currentLang === 'ar';
   const theme = useTheme();
   const router = useRouter();
   const { width } = useWindowDimensions();
+
+  const slides: Slide[] = [
+    {
+      key: 'network',
+      badge: t('onboarding.slide1Badge'),
+      title: t('onboarding.slide1Title'),
+      subtitle: t('onboarding.slide1Sub'),
+      icon: 'subway',
+      accentBg: '#E0F2FE',
+      accentColor: '#0B4F8A',
+      chips: [
+        { label: t('onboarding.slide1Chip1'), color: '#D32F2F' },
+        { label: t('onboarding.slide1Chip2'), color: '#1976D2' },
+        { label: t('onboarding.slide1Chip3'), color: '#2E7D32' },
+        { label: t('onboarding.slide1Chip4'), color: '#0B4F8A' },
+      ],
+    },
+    {
+      key: 'pass',
+      badge: t('onboarding.slide2Badge'),
+      title: t('onboarding.slide2Title'),
+      subtitle: t('onboarding.slide2Sub'),
+      icon: 'qr-code',
+      accentBg: '#ECFDF5',
+      accentColor: '#059669',
+      chips: [
+        { label: t('onboarding.slide2Chip1'), color: '#0B4F8A' },
+        { label: t('onboarding.slide2Chip2'), color: '#059669' },
+      ],
+    },
+    {
+      key: 'verify',
+      badge: t('onboarding.slide3Badge'),
+      title: t('onboarding.slide3Title'),
+      subtitle: t('onboarding.slide3Sub'),
+      icon: 'shield-checkmark',
+      accentBg: '#EFF6FF',
+      accentColor: '#1D4ED8',
+      chips: [
+        { label: t('onboarding.slide3Chip1'), color: '#0B4F8A' },
+        { label: t('onboarding.slide3Chip2'), color: '#1D4ED8' },
+      ],
+    },
+  ];
 
   const listRef = useRef<FlatList<Slide>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -100,7 +102,7 @@ export default function OnboardingScreen() {
   };
 
   const handleNext = () => {
-    if (activeIndex < SLIDES.length - 1) {
+    if (activeIndex < slides.length - 1) {
       listRef.current?.scrollToIndex({
         index: activeIndex + 1,
         animated: true,
@@ -110,13 +112,18 @@ export default function OnboardingScreen() {
     }
   };
 
-  const isLast = activeIndex === SLIDES.length - 1;
+  const handleSwitchLang = async (nextLang: SupportedLanguage) => {
+    if (nextLang === currentLang) return;
+    await setAppLanguage(nextLang);
+  };
+
+  const isLast = activeIndex === slides.length - 1;
 
   return (
     <SafeAreaView
       style={[styles.safe, { backgroundColor: theme.background }]}
     >
-      {/* Top Bar: Brand + Skip */}
+      {/* Top Bar: Brand + Language Toggle + Skip */}
       <View style={styles.topBar}>
         <View style={styles.brandRow}>
           <View
@@ -125,33 +132,69 @@ export default function OnboardingScreen() {
             <Ionicons name="subway" size={14} color="#FFFFFF" />
           </View>
           <Text style={[styles.brandName, { color: theme.textPrimary }]}>
-            Smart Transit
+            {t('common.appName')}
           </Text>
         </View>
 
-        {!isLast ? (
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={10}
-            onPress={() => void finishOnboarding()}
-            style={({ pressed }) => [
-              styles.skipBtn,
-              pressed && { opacity: 0.65 },
+        <View style={styles.topRightGroup}>
+          <View
+            style={[
+              styles.langSwitchWrap,
+              { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
             ]}
           >
-            <Text style={[styles.skipText, { color: theme.textSecondary }]}>
-              Skip
-            </Text>
-          </Pressable>
-        ) : (
-          <View style={styles.skipPlaceholder} />
-        )}
+            {(
+              [
+                { code: 'en', label: 'EN' },
+                { code: 'ar', label: 'عربي' },
+              ] as const
+            ).map((opt) => {
+              const active = currentLang === opt.code;
+              return (
+                <Pressable
+                  key={opt.code}
+                  accessibilityRole="button"
+                  onPress={() => void handleSwitchLang(opt.code)}
+                  style={[
+                    styles.langPill,
+                    active && { backgroundColor: theme.primary },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.langPillText,
+                      { color: active ? '#FFFFFF' : theme.textSecondary },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {!isLast ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={10}
+              onPress={() => void finishOnboarding()}
+              style={({ pressed }) => [
+                styles.skipBtn,
+                pressed && { opacity: 0.65 },
+              ]}
+            >
+              <Text style={[styles.skipText, { color: theme.textSecondary }]}>
+                {t('onboarding.skip')}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       {/* Swipeable Slides */}
       <FlatList
         ref={listRef}
-        data={SLIDES}
+        data={slides}
         keyExtractor={(item) => item.key}
         horizontal
         pagingEnabled
@@ -218,7 +261,7 @@ export default function OnboardingScreen() {
       {/* Footer: Pagination Dots + Primary CTA */}
       <View style={styles.footer}>
         <View style={styles.dotsRow}>
-          {SLIDES.map((s, idx) => {
+          {slides.map((s, idx) => {
             const active = idx === activeIndex;
             return (
               <View
@@ -245,10 +288,16 @@ export default function OnboardingScreen() {
           ]}
         >
           <Text style={styles.ctaText}>
-            {isLast ? 'Get Started' : 'Continue'}
+            {isLast ? t('onboarding.getStarted') : t('onboarding.continue')}
           </Text>
           <Ionicons
-            name={isLast ? 'checkmark-circle' : 'arrow-forward'}
+            name={
+              isLast
+                ? 'checkmark-circle'
+                : isRtl
+                  ? 'arrow-back'
+                  : 'arrow-forward'
+            }
             size={18}
             color="#FFFFFF"
           />
@@ -274,6 +323,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  topRightGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  langSwitchWrap: {
+    flexDirection: 'row',
+    padding: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+    gap: 2,
+  },
+  langPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 999,
+  },
+  langPillText: {
+    fontFamily: fontFamily.semiBold,
+    fontSize: 11.5,
   },
   brandMiniIcon: {
     width: 26,
