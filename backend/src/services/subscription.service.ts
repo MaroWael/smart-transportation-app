@@ -21,6 +21,16 @@ export async function listSubscriptionPlans(includeInactive = false) {
   });
 }
 
+export async function getSubscriptionPlanById(planId: string) {
+  const plan = await prisma.subscriptionPlan.findUnique({
+    where: { id: planId },
+  });
+  if (!plan) {
+    throw new AppError('Subscription plan not found', 404);
+  }
+  return plan;
+}
+
 async function formatSubscription(sub: any) {
   const tripsRemaining = Math.max(0, sub.tripsLimit - sub.tripsUsed);
   const qrImageDataUrl =

@@ -1311,13 +1311,32 @@ export async function cancelSubscriptionApi(
   );
 }
 
+export async function fetchSubscriptionPlanById(
+  planId: string,
+  token: string,
+  signal?: AbortSignal
+): Promise<SubscriptionPlanItem> {
+  return fetchWithAuth<SubscriptionPlanItem>(
+    `/subscriptions/plans/${planId}`,
+    token,
+    signal
+  );
+}
+
 export async function updateSubscriptionPlanApi(
   planId: string,
   payload: {
     price?: number;
     tripsLimit?: number;
     durationDays?: number;
+    maxZones?: number;
     isActive?: boolean;
+    nameEn?: string;
+    nameAr?: string;
+    zoneLabelEn?: string;
+    zoneLabelAr?: string;
+    descriptionEn?: string;
+    descriptionAr?: string;
   },
   token: string
 ): Promise<SubscriptionPlanItem> {

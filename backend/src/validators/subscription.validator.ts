@@ -22,9 +22,14 @@ export const updateSubscriptionPlanSchema = z.object({
   price: z.number().positive().max(20000).optional(),
   tripsLimit: z.number().int().positive().max(1000).optional(),
   durationDays: z.number().int().positive().max(365).optional(),
+  maxZones: z.number().int().min(1).max(20).optional(),
   isActive: z.boolean().optional(),
   nameEn: z.string().trim().min(2).max(120).optional(),
   nameAr: z.string().trim().min(2).max(120).optional(),
+  zoneLabelEn: z.string().trim().min(2).max(160).optional(),
+  zoneLabelAr: z.string().trim().min(2).max(160).optional(),
+  descriptionEn: z.string().trim().min(2).max(320).optional(),
+  descriptionAr: z.string().trim().min(2).max(320).optional(),
 });
 
 export type CreateSubscriptionInput = z.infer<typeof createSubscriptionSchema>;

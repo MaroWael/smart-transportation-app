@@ -5,6 +5,7 @@ import * as subscriptionController from '../controllers/subscription.controller'
 const router = Router();
 
 router.get('/plans', authenticate, subscriptionController.getPlans);
+router.get('/plans/:id', authenticate, subscriptionController.getPlanById);
 router.get('/me', authenticate, subscriptionController.getMySubscriptions);
 router.post('/', authenticate, subscriptionController.createSubscription);
 router.post(

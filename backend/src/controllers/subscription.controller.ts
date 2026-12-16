@@ -23,6 +23,21 @@ export async function getPlans(
   }
 }
 
+export async function getPlanById(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const plan = await subscriptionService.getSubscriptionPlanById(
+      String(req.params.id)
+    );
+    res.status(200).json({ status: 'ok', data: plan });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function getMySubscriptions(
   req: Request,
   res: Response,

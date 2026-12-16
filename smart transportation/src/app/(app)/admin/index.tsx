@@ -8,7 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -351,6 +351,12 @@ export default function AdminWorkspaceScreen() {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadAll();
+    }, [loadAll])
+  );
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -1135,127 +1141,93 @@ export default function AdminWorkspaceScreen() {
               </View>
 
               {subPlans.map((plan) => {
-                const draft = subDrafts[plan.id] ?? String(plan.price);
-                const isDirty = Number(draft) !== plan.price;
-                const isBusy = busyId === plan.id;
                 const accent =
                   plan.transportType === 'METRO' ? theme.primary : '#6D28D9';
 
                 return (
                   <Card
                     key={plan.id}
+                    onPress={() =>
+                      router.push(`/admin/subscription-plan/${plan.id}` as any)
+                    }
                     style={[
                       styles.itemCard,
-                      { borderStartWidth: 3.5, borderStartColor: accent },
+                      {
+                        borderStartWidth: 3.5,
+                        borderStartColor: accent,
+                        opacity: plan.isActive ? 1 : 0.6,
+                      },
                     ]}
-                    contentStyle={styles.fareRowContent}
+                    contentStyle={styles.auditItemContent}
                   >
-                    <View style={styles.fareInfo}>
-                      <Text
-                        numberOfLines={1}
-                        style={[styles.fareTier, { color: theme.textPrimary }]}
+                    <View style={styles.auditTopRow}>
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          numberOfLines={1}
+                          style={[styles.fareTier, { color: theme.textPrimary }]}
+                        >
+                          {isAr ? plan.nameAr : plan.nameEn}
+                        </Text>
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            styles.fareCurrent,
+                            { color: theme.textSecondary },
+                          ]}
+                        >
+                          {isAr ? plan.zoneLabelAr : plan.zoneLabelEn}
+                        </Text>
+                      </View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
+                        }}
                       >
-                        {isAr ? plan.nameAr : plan.nameEn}
-                      </Text>
+                        <Badge
+                          label={`${plan.price} ${currencyLabel}`}
+                          variant="accent"
+                          size="sm"
+                        />
+                        <Ionicons
+                          name={isAr ? 'chevron-back' : 'chevron-forward'}
+                          size={16}
+                          color={theme.textSecondary}
+                        />
+                      </View>
+                    </View>
+
+                    <View style={styles.auditBottomRow}>
                       <Text
                         style={[
-                          styles.fareCurrent,
+                          styles.ticketCodeText,
                           { color: theme.textSecondary },
                         ]}
                       >
                         {isAr
-                          ? `${plan.tripsLimit} رحلة · الحالي: ${plan.price} ${currencyLabel}`
-                          : `${plan.tripsLimit} trips · Current: ${plan.price} ${currencyLabel}`}
+                          ? `${plan.tripsLimit} رحلة · ${plan.durationDays} يوم · ${plan.maxZones} منطقة`
+                          : `${plan.tripsLimit} trips · ${plan.durationDays} days · ${plan.maxZones} zone(s)`}
                       </Text>
-                    </View>
-
-                    <View style={styles.fareControls}>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => adjustSubDraft(plan.id, -10)}
+                      <Text
                         style={[
-                          styles.stepBtn,
+                          styles.ticketCodeText,
                           {
-                            backgroundColor: theme.surfaceAlt,
-                            borderColor: theme.border,
-                          },
-                        ]}
-                      >
-                        <Ionicons
-                          name="remove"
-                          size={16}
-                          color={theme.textPrimary}
-                        />
-                      </Pressable>
-
-                      <TextInput
-                        value={draft}
-                        onChangeText={(txt) =>
-                          setSubDrafts((prev) => ({
-                            ...prev,
-                            [plan.id]: txt.replace(/[^0-9.]/g, ''),
-                          }))
-                        }
-                        keyboardType="numeric"
-                        maxLength={5}
-                        style={[
-                          styles.fareInput,
-                          {
-                            color: theme.textPrimary,
-                            borderColor: isDirty ? theme.primary : theme.border,
-                            backgroundColor: theme.surface,
-                          },
-                        ]}
-                      />
-
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => adjustSubDraft(plan.id, 10)}
-                        style={[
-                          styles.stepBtn,
-                          {
-                            backgroundColor: theme.surfaceAlt,
-                            borderColor: theme.border,
-                          },
-                        ]}
-                      >
-                        <Ionicons
-                          name="add"
-                          size={16}
-                          color={theme.textPrimary}
-                        />
-                      </Pressable>
-
-                      <Pressable
-                        accessibilityRole="button"
-                        disabled={!isDirty || isBusy}
-                        onPress={() => void handleSaveSubPlan(plan)}
-                        style={[
-                          styles.saveBtn,
-                          {
-                            backgroundColor: isDirty
+                            color: plan.isActive
                               ? theme.primary
-                              : theme.surfaceAlt,
+                              : theme.textSecondary,
+                            fontWeight: '600',
                           },
                         ]}
                       >
-                        {isBusy ? (
-                          <ActivityIndicator size="small" color="#FFFFFF" />
-                        ) : (
-                          <Text
-                            style={[
-                              styles.saveBtnText,
-                              {
-                                color: isDirty
-                                  ? '#FFFFFF'
-                                  : theme.textSecondary,
-                              },
-                            ]}
-                          >
-                            {isAr ? 'حفظ' : 'Save'}
-                          </Text>
-                        )}
-                      </Pressable>
+                        {plan.isActive
+                          ? isAr
+                            ? 'تعديل الخطة'
+                            : 'Edit plan'
+                          : isAr
+                            ? 'متوقفة'
+                            : 'Paused'}
+                      </Text>
                     </View>
                   </Card>
                 );
