@@ -127,7 +127,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   contentRow: {
-    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -137,6 +136,5 @@ const styles = StyleSheet.create({
   text: {
     fontWeight: '600',
     textAlign: 'center',
-    flexShrink: 1,
   },
 });
