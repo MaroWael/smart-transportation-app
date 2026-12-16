@@ -119,19 +119,29 @@ export default function OnboardingScreen() {
 
   const isLast = activeIndex === slides.length - 1;
 
+  const dirStyle = { direction: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr' };
+
   return (
     <SafeAreaView
       style={[styles.safe, { backgroundColor: theme.background }]}
     >
       {/* Top Bar: Brand + Language Toggle + Skip */}
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, dirStyle]}>
         <View style={styles.brandRow}>
           <View
             style={[styles.brandMiniIcon, { backgroundColor: theme.primary }]}
           >
             <Ionicons name="subway" size={14} color="#FFFFFF" />
           </View>
-          <Text style={[styles.brandName, { color: theme.textPrimary }]}>
+          <Text
+            style={[
+              styles.brandName,
+              {
+                color: theme.textPrimary,
+                letterSpacing: isRtl ? 0 : -0.2,
+              },
+            ]}
+          >
             {t('common.appName')}
           </Text>
         </View>
@@ -140,7 +150,11 @@ export default function OnboardingScreen() {
           <View
             style={[
               styles.langSwitchWrap,
-              { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+              {
+                direction: 'ltr',
+                backgroundColor: theme.surfaceAlt,
+                borderColor: theme.border,
+              },
             ]}
           >
             {(
@@ -230,7 +244,7 @@ export default function OnboardingScreen() {
                 </View>
               </View>
 
-              <View style={styles.chipsRow}>
+              <View style={[styles.chipsRow, dirStyle]}>
                 {item.chips.map((chip) => (
                   <View
                     key={chip.label}
@@ -244,10 +258,26 @@ export default function OnboardingScreen() {
 
             {/* Copy */}
             <View style={styles.copyBlock}>
-              <Text style={[styles.badgeText, { color: theme.primary }]}>
+              <Text
+                style={[
+                  styles.badgeText,
+                  {
+                    color: theme.primary,
+                    letterSpacing: isRtl ? 0 : 1.1,
+                  },
+                ]}
+              >
                 {item.badge}
               </Text>
-              <Text style={[styles.title, { color: theme.textPrimary }]}>
+              <Text
+                style={[
+                  styles.title,
+                  {
+                    color: theme.textPrimary,
+                    letterSpacing: isRtl ? 0 : -0.5,
+                  },
+                ]}
+              >
                 {item.title}
               </Text>
               <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
@@ -259,7 +289,7 @@ export default function OnboardingScreen() {
       />
 
       {/* Footer: Pagination Dots + Primary CTA */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, dirStyle]}>
         <View style={styles.dotsRow}>
           {slides.map((s, idx) => {
             const active = idx === activeIndex;
@@ -287,7 +317,12 @@ export default function OnboardingScreen() {
             pressed && { opacity: 0.88 },
           ]}
         >
-          <Text style={styles.ctaText}>
+          <Text
+            style={[
+              styles.ctaText,
+              { fontFamily: isRtl ? undefined : fontFamily.bold },
+            ]}
+          >
             {isLast ? t('onboarding.getStarted') : t('onboarding.continue')}
           </Text>
           <Ionicons
@@ -356,7 +391,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: 15,
     fontWeight: '700',
-    letterSpacing: -0.2,
   },
   skipBtn: {
     paddingHorizontal: 10,
@@ -437,7 +471,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 1.1,
   },
   title: {
     fontFamily: fontFamily.bold,
@@ -445,7 +478,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     lineHeight: 35,
-    letterSpacing: -0.5,
   },
   subtitle: {
     fontFamily: fontFamily.regular,
