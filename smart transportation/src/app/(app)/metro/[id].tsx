@@ -596,7 +596,7 @@ export default function MetroLineDetailScreen() {
                           { color: theme.textPrimary },
                         ]}
                       >
-                        {group.shortName}
+                        {localizeTransitText(group.shortName, isAr)}
                       </Text>
                     </View>
 
